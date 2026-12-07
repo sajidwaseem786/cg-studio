@@ -66,7 +66,7 @@
                 @if (! $projectId)
                     <button type="button" class="primary" wire:click="createProject" wire:loading.attr="disabled">Create project</button>
                 @else
-                    <a href="{{ route('projects.overview', $projectId) }}" wire:navigate class="btn primary">Open Production Overview →</a>
+                    <a href="{{ route('projects.show', $projectId) }}" wire:navigate class="btn primary">Open project workspace →</a>
                 @endif
             </div>
         </div>

@@ -15,7 +15,7 @@ class Overview extends Component
 
     public function mount(Project $project): void
     {
-        abort_unless($project->user_id === auth()->id(), 404);
+        $this->authorize('view', $project);
 
         $this->project = $project;
     }

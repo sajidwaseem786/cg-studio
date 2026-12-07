@@ -29,7 +29,13 @@
                         <button type="button" wire:click="setStage('{{ $s->stage }}', 'pending')">Reset</button>
                     @endif
 
-                    <button type="button" disabled>Open →</button>
+                    @if (in_array($s->stage, ['script', 'breakdown'], true))
+                        <a href="{{ route('screenplay.index', $project) }}" wire:navigate class="btn">Open →</a>
+                    @elseif ($s->stage === 'storyboard')
+                        <a href="{{ route('storyboards.index', $project) }}" wire:navigate class="btn">Open →</a>
+                    @else
+                        <button type="button" disabled title="Arrives with a later module">Open →</button>
+                    @endif
                 </div>
             </div>
         @endforeach

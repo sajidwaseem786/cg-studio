@@ -51,4 +51,15 @@ class User extends Authenticatable
     {
         return $this->hasMany(Project::class);
     }
+
+    public function storageLimitBytes(): int
+    {
+        return $this->storage_limit_bytes ?: config('cgstudio.default_storage_limit_mb') * 1024 * 1024;
+    }
+
+    public function storageUsedBytes(): int
+    {
+        return (int) AssetVersion::whereIn('asset_id', Asset::whereIn('project_id', $this->projects()->withTrashed()->select('id'))->select('id'))
+            ->sum('size_bytes');
+    }
 }

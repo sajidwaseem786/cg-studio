@@ -73,6 +73,8 @@ class Project extends Model
             $project->stages()->createMany(
                 collect(array_keys(self::STAGES))->map(fn($s) => ['stage' => $s])->all()
             );
+            $project->createDefaultFolders();
+            Activity::log($project, 'project.created', 'Project created');
         });
     }
 
@@ -84,6 +86,114 @@ class Project extends Model
     public function stages(): HasMany
     {
         return $this->hasMany(ProductionStage::class);
+    }
+
+    public function folders(): HasMany
+    {
+        return $this->hasMany(ProjectFolder::class)->orderBy('position')->orderBy('name');
+    }
+
+    public function rootFolders(): HasMany
+    {
+        return $this->folders()->whereNull('parent_id');
+    }
+
+    public function assets(): HasMany
+    {
+        return $this->hasMany(Asset::class);
+    }
+
+    public function activities(): HasMany
+    {
+        return $this->hasMany(Activity::class)->latest('id');
+    }
+
+    public function characters(): HasMany
+    {
+        return $this->hasMany(Character::class)->orderBy('position')->orderBy('name');
+    }
+
+    public function storyboards(): HasMany
+    {
+        return $this->hasMany(Storyboard::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function shots(): HasMany
+    {
+        return $this->hasMany(Shot::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function bridgeShots(): HasMany
+    {
+        return $this->hasMany(BridgeShot::class);
+    }
+
+    public function upscaleJobs(): HasMany
+    {
+        return $this->hasMany(UpscaleJob::class)->latest('id');
+    }
+
+    public function titleAnimations(): HasMany
+    {
+        return $this->hasMany(TitleAnimation::class)->orderBy('position')->orderBy('id');
+    }
+
+    public function resolveExports(): HasMany
+    {
+        return $this->hasMany(ResolveExport::class)->latest('id');
+    }
+
+    public function reviewComments(): HasMany
+    {
+        return $this->hasMany(ReviewComment::class);
+    }
+
+    public function analyses(): HasMany
+    {
+        return $this->hasMany(ScreenplayAnalysis::class)->latest('id');
+    }
+
+    /** The approved screenplay breakdown later modules build on (characters, storyboards, shots). */
+    public function approvedAnalysis(): \Illuminate\Database\Eloquent\Relations\HasOne
+    {
+        return $this->hasOne(ScreenplayAnalysis::class)->where('status', 'approved')->latestOfMany('approved_at');
+    }
+
+    public function createDefaultFolders(): void
+    {
+        foreach (config('cgstudio.default_folders') as $i => $f) {
+            $this->folders()->firstOrCreate(
+                ['parent_id' => null, 'name' => $f['name']],
+                ['code' => $f['code'], 'purpose' => $f['purpose'], 'position' => $i + 1, 'is_default' => true]
+            );
+        }
+    }
+
+    /** Flattened folder tree for selects: [id => indented name]. */
+    public function folderOptions(): array
+    {
+        $folders = $this->folders->groupBy(fn ($f) => $f->parent_id ?? 0);
+        $out = [];
+        $walk = function ($parentId, $depth) use (&$walk, &$out, $folders) {
+            foreach ($folders->get($parentId, []) as $f) {
+                $out[$f->id] = str_repeat('— ', $depth) . $f->name;
+                $walk($f->id, $depth + 1);
+            }
+        };
+        $walk(0, 0);
+
+        return $out;
+    }
+
+    /** Short project code used in generated filenames, e.g. P001. */
+    public function code(): string
+    {
+        return 'P' . str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);
+    }
+
+    public function storageBytes(): int
+    {
+        return (int) AssetVersion::whereIn('asset_id', $this->assets()->select('id'))->sum('size_bytes');
     }
 
     public function genre(): BelongsTo
