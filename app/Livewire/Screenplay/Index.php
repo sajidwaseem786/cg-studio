@@ -13,7 +13,7 @@ use Livewire\Component;
 use RuntimeException;
 
 #[Layout('layouts.app')]
-#[Title('Screenplay & Analysis')]
+#[Title('Script')]
 class Index extends Component
 {
     public Project $project;

@@ -1,10 +1,11 @@
 <div @if ($building) wire:poll.3s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>DaVinci Resolve handoff</h1>
-            <p class="muted">A ZIP with the timeline (FCPXML 1.9 for Resolve, plus a CMX 3600 EDL), every clip named by shot, dialogue per character, title animations, timing cue sheets (CSV + JSON) and a README. <b>Straight cuts only — no transitions are ever added</b>; do those in Resolve.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Export for DaVinci Resolve</h1>
+            <p class="muted">Recommended professional finishing and delivery route. A ZIP with the timeline (FCPXML 1.9 for Resolve, plus a CMX 3600 EDL), every clip named by shot, dialogue per character, title animations, timing cue sheets (CSV + JSON) and a README. <b>Straight cuts only — no transitions are ever added</b>; do those in Resolve.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.post-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif

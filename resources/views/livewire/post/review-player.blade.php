@@ -1,8 +1,8 @@
 <div>
 <div x-data="{ seek(t) { const v = $refs.player; if (v) { v.currentTime = t; v.play().catch(function () {}); } }, now() { const v = $refs.player; return v ? v.currentTime.toFixed(2) : ''; } }">
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }} / REVIEW</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }} / REVIEW</div>
             <h1>{{ $m instanceof \App\Models\Shot ? $m->code() : 'Bridge · ' . $m->label() }}</h1>
             <p class="muted">{{ $m instanceof \App\Models\Shot ? $m->action : $m->notes }}</p>
         </div>

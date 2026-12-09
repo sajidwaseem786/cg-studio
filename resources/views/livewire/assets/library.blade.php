@@ -1,9 +1,9 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Asset Library</h1>
-            <p class="muted">Every screenplay, reference, frame, audio file and output for this project.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Production Assets</h1>
+            <p class="muted">Build the approved visual and audio world. Every screenplay, reference, frame, audio file and output of this project.</p>
         </div>
         <a href="{{ route('folders.show', $project) }}" wire:navigate class="btn">▤ Folder view</a>
     </div>

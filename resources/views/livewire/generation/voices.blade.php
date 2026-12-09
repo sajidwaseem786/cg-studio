@@ -1,10 +1,11 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Character voices</h1>
-            <p class="muted">Give each character a default voice. Every shot’s audio track uses it, unless that track picks a different voice. Recorded audio can always be uploaded instead of generated.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Dialogue &amp; Performance</h1>
+            <p class="muted">Prepare independent character performance and sound. Each character gets a default voice; any track can use another voice or a recording.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.generation-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
@@ -29,7 +30,7 @@
                     <label class="field">Speed<input type="number" step="0.05" min="{{ $vm['speed'][0] ?? 0.5 }}" max="{{ $vm['speed'][1] ?? 2 }}" wire:model="voices.{{ $c->id }}.speed"></label>
                     @if (($vm['adapter'] ?? '') === 'minimax')
                         <label class="field">Pitch<input type="number" step="1" min="-12" max="12" wire:model="voices.{{ $c->id }}.pitch"></label>
-                        <label class="field">Emotion<select wire:model="voices.{{ $c->id }}.emotion"><option value="">Auto</option>@foreach ($vm['emotions'] ?? [] as $e)<option value="{{ $e }}">{{ ucfirst($e) }}</option>@endforeach</select></label>
+                        <label class="field">Emotion<select wire:model="voices.{{ $c->id }}.emotion"><option value="">Auto</option>@foreach ($vm['emotions'] ?? [] as $e)<option value="{{ $e }}">{{ ucfirst($e) }}</option>@endforeach</select><x-preset-field fields="asset|voice|emotion" title="Emotion" /></label>
                     @endif
                 </div>
                 @error("voice_{$c->id}")<p class="error">{{ $message }}</p>@enderror

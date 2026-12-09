@@ -1,10 +1,11 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Review queue</h1>
             <p class="muted">Every shot and bridge shot in edit order. Approve or reject the current take here, or open the review player to watch it, leave time-coded notes and regenerate. Only approved takes are upscaled and exported.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.post-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif

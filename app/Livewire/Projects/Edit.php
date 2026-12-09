@@ -41,6 +41,9 @@ class Edit extends Component
 
     public string $visibility = '';
 
+    /** Chosen cover (an approved image of this project); empty = automatic. */
+    public $cover_asset_id = null;
+
     public string $status = '';
 
     public string $notice = '';
@@ -76,6 +79,8 @@ class Edit extends Component
             'target_delivery_date' => ['nullable', 'date'],
             'visibility' => ['required', Rule::in(array_keys(Project::VISIBILITIES))],
             'status' => ['required', Rule::in(Project::STATUSES)],
+            'cover_asset_id' => ['nullable', Rule::exists('assets', 'id')->where(fn ($q) => $q->where('project_id', $this->project->id)
+                ->where('type', 'image')->where('status', 'approved'))],
         ];
     }
 
@@ -83,7 +88,7 @@ class Edit extends Component
     {
         $this->authorize('update', $this->project);
         $data = $this->validate();
-        foreach (['genre_preset_id', 'target_audience_preset_id', 'brief_preset_id', 'visual_approach_preset_id', 'target_delivery_date'] as $k) {
+        foreach (['genre_preset_id', 'target_audience_preset_id', 'brief_preset_id', 'visual_approach_preset_id', 'target_delivery_date', 'cover_asset_id'] as $k) {
             $data[$k] = $data[$k] ?: null;
         }
         $this->project->update($data);
@@ -107,6 +112,10 @@ class Edit extends Component
 
     public function render()
     {
-        return view('livewire.projects.edit');
+        return view('livewire.projects.edit', [
+            'coverChoices' => $this->project->assets()->where('type', 'image')->where('status', 'approved')
+                ->orderBy('folder_id')->orderBy('title')->get(['id', 'title', 'context']),
+            'cover' => $this->project->refresh()->coverVersion(),
+        ]);
     }
 }

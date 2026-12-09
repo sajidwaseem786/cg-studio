@@ -57,6 +57,7 @@ class Project extends Model
         'target_budget_coins',
         'target_delivery_date',
         'visibility',
+        'cover_asset_id',
         'status',
     ];
 
@@ -196,6 +197,17 @@ class Project extends Model
         return (int) AssetVersion::whereIn('asset_id', $this->assets()->select('id'))->sum('size_bytes');
     }
 
+    public function stories(): \Illuminate\Database\Eloquent\Relations\HasMany
+    {
+        return $this->hasMany(ProjectStory::class);
+    }
+
+    /** Latest Story & Synopsis version (draft or approved). */
+    public function story(): ?ProjectStory
+    {
+        return $this->stories()->orderByDesc('version')->first();
+    }
+
     public function genre(): BelongsTo
     {
         return $this->belongsTo(Preset::class, 'genre_preset_id');
@@ -228,5 +240,39 @@ class Project extends Model
         $pending = $this->stages->firstWhere('status', 'pending');
 
         return $pending ? 'Approve ' . strtolower(self::STAGES[$pending->stage]) : null;
+    }
+
+    public function coverAsset(): BelongsTo
+    {
+        return $this->belongsTo(Asset::class, 'cover_asset_id');
+    }
+
+    /**
+     * Image on the project's tile: the chosen cover while it is still an approved image of this project,
+     * else the first approved shot start frame (edit order), storyboard panel or main character image.
+     * Null = the prototype's illustrative art is shown.
+     */
+    public function coverVersion(): ?AssetVersion
+    {
+        $approvedImages = fn ($ids) => Asset::with(['approvedVersion', 'currentVersion'])
+            ->where('project_id', $this->id)->where('type', 'image')->where('status', 'approved')
+            ->whereIn('id', collect($ids)->filter()->all())->get()->keyBy('id');
+        $pick = function ($ids) use ($approvedImages) {
+            $found = $approvedImages($ids);
+            foreach ($ids as $id) {
+                if ($a = $found->get($id)) {
+                    return $a->approvedVersion ?? $a->currentVersion;
+                }
+            }
+
+            return null;
+        };
+
+        return ($this->cover_asset_id ? $pick([$this->cover_asset_id]) : null)
+            ?? $pick($this->shots()->orderBy('position')->pluck('start_frame_asset_id')->all())
+            ?? $pick(StoryboardPanel::whereIn('storyboard_id', $this->storyboards()->orderBy('id')->pluck('id'))
+                ->orderBy('storyboard_id')->orderBy('position')->pluck('asset_id')->all())
+            ?? $pick(CharacterReference::whereIn('character_id', $this->characters()->orderBy('id')->pluck('id'))
+                ->where('is_primary', true)->orderBy('character_id')->pluck('asset_id')->all());
     }
 }

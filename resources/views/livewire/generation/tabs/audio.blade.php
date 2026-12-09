@@ -46,7 +46,7 @@
     @php($f = $tracks[$t->id] ?? null)
     @continue(! $f)
     @php($vm = $voiceModels[$f['voice']['model']] ?? reset($voiceModels))
-    <section class="panel track" wire:key="track-{{ $t->id }}">
+    <section class="panel voice-track" wire:key="track-{{ $t->id }}">
         <div class="row between wrap">
             <h4 style="margin:0">{{ $t->character_name }}
                 @if ($t->character)<a class="small-link" href="{{ route('characters.show', [$project, $t->character]) }}" wire:navigate>character →</a>@endif</h4>

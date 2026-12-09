@@ -1,7 +1,7 @@
 <div @if ($running) wire:poll.5s @endif>
-    <p class="eyebrow"><a href="{{ route('generation.index', $project) }}" wire:navigate>← GENERATION</a>@if ($shot->storyboard) · {{ strtoupper($shot->storyboard->name) }}@endif</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('generation.index', $project) }}" wire:navigate>← GENERATION</a>@if ($shot->storyboard) · {{ strtoupper($shot->storyboard->name) }}@endif</div>
             <h1>{{ $shot->code() }} <span class="muted">· generate</span></h1>
             <p class="muted">{{ $shot->purpose ?: '—' }} · {{ $shot->cameraSummary() }} · {{ rtrim(rtrim(number_format($shot->duration_seconds, 1), '0'), '.') }}s</p>
         </div>

@@ -1,7 +1,7 @@
 <div @if ($running) wire:poll.4s @endif>
-    <p class="eyebrow"><a href="{{ route('storyboards.board', [$project, $storyboard]) }}" wire:navigate>← {{ strtoupper($storyboard->name) }}</a></p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('storyboards.board', [$project, $storyboard]) }}" wire:navigate>← {{ strtoupper($storyboard->name) }}</a></div>
             <h1>{{ $panel->code() }}</h1>
             <p class="muted">{{ $scene?->heading ?? $panel->location }} · {{ $panel->framingLabel() }}</p>
         </div>
@@ -88,17 +88,18 @@
                         </label>
                     @endforeach
                 </div>
+                <x-preset-field :fields="['camera|size', 'camera|configuration', 'camera|perspective']" attr="framing" scope=".framing-picker" title="Camera size" />
                 <p class="muted small-text">ⓘ {{ \App\Models\StoryboardPanel::FRAMINGS[$form['framing']][0] }} — {{ \App\Models\StoryboardPanel::FRAMINGS[$form['framing']][2] }}</p>
                 <div class="grid2 tight">
                     <label class="field">Shot #<input type="text" wire:model="form.shot_number" maxlength="10">@error('form.shot_number')<span class="error">{{ $message }}</span>@enderror</label>
                     <label class="field">Duration (seconds)<input type="number" step="0.5" min="0.5" wire:model="form.duration_seconds">@error('form.duration_seconds')<span class="error">{{ $message }}</span>@enderror</label>
-                    <label class="field">Camera angle<select wire:model="form.angle">@foreach (\App\Models\StoryboardPanel::ANGLES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
-                    <label class="field">Camera movement<select wire:model="form.movement">@foreach (\App\Models\StoryboardPanel::MOVEMENTS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
+                    <label class="field">Camera angle<select wire:model="form.angle">@foreach (\App\Models\StoryboardPanel::ANGLES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select><x-preset-field fields="camera|angle" attr="angle" title="Camera angle" /></label>
+                    <label class="field">Camera movement<select wire:model="form.movement">@foreach (\App\Models\StoryboardPanel::MOVEMENTS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select><x-preset-field :fields="['camera|movement', 'camera|rig']" attr="movement" title="Camera movement" /></label>
                 </div>
-                <label class="field">Action<textarea wire:model="form.action" rows="3" maxlength="2000"></textarea></label>
+                <label class="field">Action<textarea wire:model="form.action" rows="3" maxlength="2000"></textarea><x-preset-field :fields="['asset|final|description', 'asset|performance|action', 'asset|character|pose', 'asset|character|gaze']" title="Action / pose / performance" /></label>
                 <label class="field">Dialogue in this shot (optional)<textarea wire:model="form.dialogue" rows="2" maxlength="2000"></textarea></label>
                 <label class="field">Characters (comma separated)<input type="text" wire:model="form.characters" maxlength="500"></label>
-                <label class="field">Director notes<textarea wire:model="form.notes" rows="2" maxlength="2000"></textarea></label>
+                <label class="field">Director notes<textarea wire:model="form.notes" rows="2" maxlength="2000"></textarea><x-preset-field :fields="['asset|video|continuity', 'asset|video|avoid', 'asset|image|composition', 'asset|character|expression']" title="Director notes" /></label>
                 <button type="submit" class="primary">Save panel</button>
             </form>
 
@@ -123,7 +124,7 @@
                         <div class="mini-refs">@foreach ($characterRefs as $r)@if ($r->currentVersion)<img src="{{ route('assets.file', $r->currentVersion) }}" alt="{{ $r->title }}" title="{{ $r->title }}">@endif @endforeach</div>
                     @endif
                 @endif
-                <label class="field">Director notes for AI (optional)<textarea wire:model.live.debounce.500ms="ai.notes" rows="2" maxlength="1000"></textarea></label>
+                <label class="field">Director notes for AI (optional)<textarea wire:model.live.debounce.500ms="ai.notes" rows="2" maxlength="1000"></textarea><x-preset-field :fields="['asset|frame|description', 'asset|image|composition', 'asset|image|light']" title="Notes for the AI sketch" /></label>
                 <details><summary class="small-text">Prompt sent to fal.ai (built from the shot details)</summary><p class="mono small-text prompt-preview">{{ $promptPreview }}</p></details>
                 <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? '$' . number_format($estimate, 2) : 'no price set' }}</b> · result becomes a new Draft version of this panel.</p>
                 @error('generate')<p class="error">{{ $message }}</p>@enderror

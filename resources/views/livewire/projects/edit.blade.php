@@ -1,12 +1,10 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
-    <h1>Project settings</h1>
-    <p class="muted">Edit the production baseline and project status.</p>
+    <x-pagehead title="Project settings" lead="Edit the production baseline, creative presets and project status." :project="$project" />
 
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
     <form wire:submit="save">
-        <div class="grid2">
+        <div class="split">
             <div class="panel">
                 <h4>Production details</h4>
                 <label class="field">Project title<input type="text" wire:model="title" maxlength="150">@error('title')<span class="error">{{ $message }}</span>@enderror</label>
@@ -44,6 +42,29 @@
             <label class="field">Project visibility
                 <select wire:model="visibility">@foreach (\App\Models\Project::VISIBILITIES as $v => $l)<option value="{{ $v }}">{{ $l }}</option>@endforeach</select>
             </label>
+        </div>
+
+        <div class="panel cover-field">
+            <h4>Cover image</h4>
+            <div class="cover-row">
+                <div class="tile launch-card project-card cover-preview" aria-hidden="true">
+                    @if ($cover)<img src="{{ route('assets.file', $cover) }}" alt="">@else @include('partials.scene-art', ['n' => $project->id]) @endif
+                    <span>{{ $project->title }} · {{ $project->progressPercent() }}%</span>
+                    <small>Open project →</small>
+                </div>
+                <div style="min-width:0;flex:1">
+                    <label class="field">Image on the Projects page
+                        <select wire:model="cover_asset_id">
+                            <option value="">Automatic — first approved shot frame, storyboard panel or character image</option>
+                            @foreach ($coverChoices as $a)<option value="{{ $a->id }}">{{ $a->title }}</option>@endforeach
+                        </select>
+                        @error('cover_asset_id')<span class="error">{{ $message }}</span>@enderror
+                    </label>
+                    <p class="muted small-text">Only <b>approved</b> images of this project can be the cover. To use a new picture, upload it in
+                        <a href="{{ route('assets.index', $project) }}" wire:navigate class="small-link">Production Assets</a>, approve it, then choose it here.
+                        Without any approved image the illustrative artwork is shown.</p>
+                </div>
+            </div>
         </div>
 
         <div class="row" style="margin-top:14px">

@@ -389,7 +389,7 @@ class PostProductionTest extends TestCase
         }
         $this->get(route('post.review.shot', [$this->project, $shot]))->assertOk()->assertSee($shot->code());
         $this->get(route('post.review.scene', [$this->project, '1']))->assertOk();
-        $this->get(route('projects.show', $this->project))->assertSee('Review &amp; Post', false);
+        $this->get(route('projects.show', $this->project))->assertSee('Timeline &amp; Visual Guides', false)->assertSee('Export for DaVinci Resolve');
 
         $this->actingAs(User::factory()->create());
         $this->get(route('post.index', $this->project))->assertForbidden();

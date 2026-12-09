@@ -1,7 +1,7 @@
 <div @if ($running) wire:poll.4s @endif>
-    <p class="eyebrow"><a href="{{ route('shots.index', $project) }}" wire:navigate>← SCENES &amp; SHOTS</a>@if ($shot->storyboard) · {{ strtoupper($shot->storyboard->name) }}@endif</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('shots.index', $project) }}" wire:navigate>← SCENES &amp; SHOTS</a>@if ($shot->storyboard) · {{ strtoupper($shot->storyboard->name) }}@endif</div>
             <h1>{{ $shot->code() }}</h1>
             <p class="muted">{{ $shot->purpose ?: 'No purpose yet' }} · {{ $shot->cameraSummary() }} · {{ rtrim(rtrim(number_format($shot->duration_seconds, 1), '0'), '.') }}s</p>
         </div>

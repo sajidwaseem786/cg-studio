@@ -1,10 +1,11 @@
 <div @if ($running) wire:poll.5s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Job queue</h1>
             <p class="muted">Every AI job in this project — images, frames, video, voices and performance takes. Jobs run in the background; this page updates by itself while anything is running. Failed jobs keep their error and can be retried.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.generation-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif

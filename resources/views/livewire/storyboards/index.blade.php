@@ -1,10 +1,11 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Storyboards</h1>
-            <p class="muted">Plan every shot visually before production. Approved panels stay visible while start and end frames are created.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Storyboard &amp; Animatic</h1>
+            <p class="muted">Previsualize the story before creating shots. Approved panels stay visible while start and end frames are made.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     <div class="steps-row" aria-label="Workflow">
         <span>1 · Create sequence from breakdown</span><span>2 · Edit panels &amp; shots</span><span>3 · Add images (upload, sketch or AI)</span><span>4 · Review &amp; approve</span><span>5 · Shot frames (Module 5)</span>

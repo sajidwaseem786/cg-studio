@@ -1,7 +1,7 @@
 <div @if ($active) wire:poll.5s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Upscaling jobs</h1>
             <p class="muted">Each job is split into clips; {{ $concurrency }} clips are upscaled at a time in the background. A finished clip is saved immediately (checkpoint). Failed clips are retried automatically, then shown with their error — Resume sends only those again. This page updates by itself.</p>
         </div>

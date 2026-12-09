@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }} / REVIEW</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }} / REVIEW</div>
             <h1>Scene SC{{ \App\Models\StoryboardPanel::pad($scene) }}</h1>
             <p class="muted">Plays the scene clip after clip with straight cuts, as it will reach DaVinci Resolve. Missing takes are shown as a black hold of the planned length.</p>
         </div>

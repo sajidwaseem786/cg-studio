@@ -1,10 +1,11 @@
 <div @if ($running) wire:poll.10s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Generation</h1>
-            <p class="muted">Turn approved shots into video: start &amp; end frames, camera path and lighting go in; video takes, dialogue audio and performance-driven takes come out — each saved to the right folder with its prompt, model, settings and references.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Final Video</h1>
+            <p class="muted">Generate motion from approved shot assets: frames, camera path and lighting in; video takes, dialogue and performance takes out.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.generation-nav')
 

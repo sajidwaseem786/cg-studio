@@ -22,7 +22,6 @@ class Index extends Component
     public function render()
     {
         $user = auth()->user();
-        $ids = $user->projects()->pluck('id');
         $term = trim($this->q);
 
         $projects = $user->projects()
@@ -33,17 +32,6 @@ class Index extends Component
             ->latest('updated_at')
             ->get();
 
-        return view('livewire.projects.index', [
-            'projects' => $projects,
-            'stats' => [
-                'active' => $user->projects()->where('status', 'active')->count(),
-                'total' => $ids->count(),
-                'assets' => Asset::whereIn('project_id', $ids)->count(),
-                'review' => Asset::whereIn('project_id', $ids)->where('status', 'under_review')->count(),
-            ],
-            'used' => $user->storageUsedBytes(),
-            'limit' => $user->storageLimitBytes(),
-            'activity' => Activity::whereIn('project_id', $ids)->with(['project:id,title', 'user:id,name'])->latest('id')->limit(8)->get(),
-        ]);
+        return view('livewire.projects.index', ['projects' => $projects]);
     }
 }

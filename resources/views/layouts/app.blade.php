@@ -10,39 +10,51 @@
 </head>
 
 <body>
+    {{-- Shell of the Studio Master V1.23 prototype: .shell > nav.docnav + main > header.topbar + .content --}}
     <div class="shell">
         <button class="nav-backdrop" type="button" aria-label="Close navigation" data-nav-close hidden></button>
-        <nav class="side" id="primary-navigation" aria-label="Project navigation">
-            <div class="brand"><span class="mark">CG</span> CG STUDIO</div>
-            <div class="nav-label">PROJECT WORKSPACE</div>
-            <a href="{{ route('projects.index') }}" wire:navigate
-                class="{{ request()->routeIs('projects.index') ? 'on' : '' }}">▣ Projects</a>
-            <a href="{{ route('projects.create') }}" wire:navigate
-                class="{{ request()->routeIs('projects.create') ? 'on' : '' }}">＋ New Project</a>
-            <a href="{{ route('storage.index') }}" wire:navigate
-                class="{{ request()->routeIs('storage.index') ? 'on' : '' }}">◔ Storage</a>
-            @include('partials.project-nav')
-        </nav>
-
-        <div class="app-main">
-            <header class="top">
-                <button class="menu-toggle" type="button" aria-label="Open navigation" aria-controls="primary-navigation"
-                    aria-expanded="false" data-nav-toggle>☰</button>
-                <span class="top-context muted">Project / {{ $title ?? 'Projects' }}</span>
-                <div class="row">
-                    <span class="coins">◈ 1,250 coins</span>
-                    <span class="muted user-name">{{ auth()->user()->name }}</span>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button type="submit">Logout</button>
-                    </form>
+        @include('partials.studio-nav')
+        @php
+            $stageNav = $GLOBALS['cgStageNav'] ?? [];
+            $user = auth()->user();
+            $initials = collect(preg_split('/\s+/', trim($user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') ?: 'U';
+        @endphp
+        <main class="app-main">
+            <header class="topbar">
+                <div class="crumb">
+                    <button aria-label="Open menu" class="menu-toggle" id="menu" type="button" aria-controls="primary-navigation" aria-expanded="false" data-nav-toggle>☰</button>
+                    <span id="area">Project</span><span class="crumbsep">/</span><b id="current">{{ $title ?? 'Projects' }}</b>
+                </div>
+                <div class="headtools">
+                    <button type="button" data-wiki18-open title="Contextual learning guide — arrives with the Mini Wiki" onclick="this.blur()">? Tips &amp; Learn</button>
+                    @if ($user->email === 'demo@cgstudio.test')<span class="demobadge">DEMO</span>@endif
+                    <button id="wallet" type="button" title="Coin balance (billing arrives with Module 8)">◈ <b id="balance">1,250</b> coins</button>
+                    <select aria-label="Interface language" id="locale" title="French, Kreyòl and Spanish interfaces are not translated yet">
+                        <option>EN</option><option disabled>FR</option><option disabled>HT</option><option disabled>ES</option>
+                    </select>
+                    <details class="account-menu">
+                        <summary id="account" title="Your account">{{ $initials }}</summary>
+                        <div class="menu">
+                            <b>{{ $user->name }}</b>
+                            <small class="muted">{{ $user->email }}</small>
+                            <a href="{{ route('storage.index') }}" wire:navigate class="btn">Storage</a>
+                            <form method="POST" action="{{ route('logout') }}">@csrf<button type="submit">Logout</button></form>
+                        </div>
+                    </details>
                 </div>
             </header>
-            <main class="content">
-                {{ $slot }}
-            </main>
-        </div>
+            <div class="content" id="content">
+                <div class="studio-screen">{{ $slot }}</div>
+                @if (! empty($stageNav['prev']) || ! empty($stageNav['next']))
+                    <nav class="stagefooter" aria-label="Stages">
+                        @if (! empty($stageNav['prev']))<a class="btn" href="{{ $stageNav['prev'][2] }}" wire:navigate>← Previous stage</a>@else<span></span>@endif
+                        @if (! empty($stageNav['next']))<a class="btn" href="{{ $stageNav['next'][2] }}" wire:navigate>Next stage →</a>@endif
+                    </nav>
+                @endif
+            </div>
+        </main>
     </div>
+    @auth <livewire:presets.picker /> @endauth
     @livewireScripts
 </body>
 

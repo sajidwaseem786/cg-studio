@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>{{ $folder?->name ?? 'Project folders' }}</h1>
             <p class="muted">{{ $folder ? ($trail[0]->purpose ?? 'Subfolder') : 'Six default production folders. Add subfolders inside them as needed.' }}</p>
         </div>

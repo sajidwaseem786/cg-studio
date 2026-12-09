@@ -1,10 +1,11 @@
 <div @if ($running) wire:poll.5s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Title animation</h1>
             <p class="muted">Animated title cards made by AI (fal.ai text-to-video) or uploaded from a designer. Every take is a version of the title’s asset in 06 Final Production › Titles. Approved opening and end titles are placed in the DaVinci Resolve timeline automatically.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.post-nav')
     @unless ($aiReady)<p class="note small-text ai-off-inline"><span class="limited">⚠</span> {{ \App\Services\Generation\GenerationService::offMessage() }} You can still upload title animations.</p>@endunless
@@ -18,7 +19,7 @@
             <label class="field">Placement<select wire:model="form.placement">@foreach (\App\Models\TitleAnimation::PLACEMENTS as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
             <label class="field">Look<select wire:model="form.style">@foreach (\App\Models\TitleAnimation::STYLES as $k => [$l, $d])<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
             <label class="field">Length (s)<input type="number" step="0.5" min="2" max="15" wire:model="form.duration_seconds">@error('form.duration_seconds')<span class="error">{{ $message }}</span>@enderror</label>
-            <label class="field">Notes for the AI (optional)<input type="text" wire:model="form.notes" maxlength="1000" placeholder="e.g. sunflowers sway behind the letters"></label>
+            <label class="field">Notes for the AI (optional)<input type="text" wire:model="form.notes" maxlength="1000" placeholder="e.g. sunflowers sway behind the letters"><x-preset-field :fields="['editorial|effect', 'editorial|title', 'asset|environment|weather', 'asset|environment|time']" mode="append" title="Notes for the AI" /></label>
         </div>
         <div class="row"><button type="submit" class="primary">{{ $editing ? 'Save' : '+ Add title card' }}</button>@if ($editing)<button type="button" wire:click="cancelEdit">Cancel</button>@endif</div>
     </form>

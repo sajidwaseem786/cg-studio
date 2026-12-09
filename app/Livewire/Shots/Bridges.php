@@ -21,7 +21,7 @@ use RuntimeException;
  * first frame of the next. No visual transition effects (done in DaVinci Resolve).
  */
 #[Layout('layouts.app')]
-#[Title('Bridge shots')]
+#[Title('Sequence Continuity')]
 class Bridges extends Component
 {
     public Project $project;
@@ -78,7 +78,7 @@ class Bridges extends Component
     private function fitDuration(string $key, float $planned): void
     {
         $models = GenerationService::models('video_models');
-        $model = isset($models[$this->video[$key]['model'] ?? '']) ? $this->video[$key]['model'] : (string) array_key_first($models);
+        $model = isset($models[$this->video[$key]['model'] ?? '']) ? $this->video[$key]['model'] : \App\Models\AiModelPreset::pick('bridge', $models);
         $d = $models[$model]['durations'] ?? [5];
         $this->video[$key] = ['model' => $model, 'duration' => (string) (collect($d)->first(fn ($x) => $x >= $planned) ?? max($d))];
     }

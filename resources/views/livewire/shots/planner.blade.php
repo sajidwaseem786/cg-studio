@@ -1,9 +1,9 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Scenes &amp; Shots</h1>
-            <p class="muted">Plan every shot: purpose, camera, lens, movement, start and end frames, lighting and exposure. The storyboard stays visible while you work.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Scene Workspace</h1>
+            <p class="muted">Plan sequences, scenes and shots: purpose, camera, lens, movement, frames, lighting and exposure. The storyboard stays visible.</p>
         </div>
         <div class="row head-actions">
             <a class="btn" href="{{ route('shots.bridges', $project) }}" wire:navigate title="Optional: plan a short shot that links two sequences">⇄ Bridge shots <span class="muted">(optional)</span></a>

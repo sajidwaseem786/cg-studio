@@ -125,3 +125,25 @@ function registerUploader(Alpine) {
 
 if (window.Alpine) registerUploader(window.Alpine);
 else document.addEventListener('alpine:init', () => registerUploader(window.Alpine));
+
+// "Find a tool…" in the sidebar (prototype behaviour): hide items that do not match.
+document.addEventListener('input', (event) => {
+    const input = event.target;
+    if (!(input instanceof HTMLInputElement) || !input.matches('[data-nav-search]')) {
+        return;
+    }
+    const q = input.value.trim().toLowerCase();
+    const nav = input.closest('nav');
+    let shown = 0;
+    nav.querySelectorAll('[data-nav-item]').forEach((a) => {
+        const match = !q || a.textContent.toLowerCase().includes(q);
+        a.hidden = !match;
+        shown += match ? 1 : 0;
+    });
+    nav.querySelectorAll('.navgroup').forEach((g) => {
+        g.hidden = !!q && !g.querySelector('[data-nav-item]:not([hidden])');
+    });
+    const empty = nav.querySelector('[data-nav-empty]');
+    if (empty) empty.hidden = shown > 0;
+});
+import './world';

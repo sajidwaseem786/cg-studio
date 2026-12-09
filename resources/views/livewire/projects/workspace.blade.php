@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow">PROJECT WORKSPACE</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT WORKSPACE</div>
             <h1>{{ $project->title }}</h1>
             <p class="muted">{{ \App\Models\Project::TYPES[$project->type] ?? $project->type }} · {{ $project->duration_minutes }} min · {{ $project->aspect_ratio }} · {{ $project->frame_rate }} fps · {{ \App\Models\Project::LANGUAGES[$project->primary_language] ?? '' }}
                 · <span class="status status-{{ $project->status === 'active' ? 'approved' : ($project->status === 'archived' ? 'rejected' : 'draft') }}">{{ ucfirst($project->status) }}</span></p>

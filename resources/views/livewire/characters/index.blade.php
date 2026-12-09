@@ -1,10 +1,11 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Characters</h1>
-            <p class="muted">Build a consistent visual identity for every character before storyboards and shots.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Assignments &amp; Assets</h1>
+            <p class="muted">Identify everything needed for production — characters, their looks and voices.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
 
     <div class="steps-row" aria-label="Workflow">

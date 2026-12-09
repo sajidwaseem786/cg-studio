@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Upscale</h1>
             <p class="muted">AI upscaling of <b>approved takes</b> with {{ $cfg['label'] ?? 'Topaz' }} on fal.ai. Pick a scope; the clip list and the cost appear before anything is sent. Each clip is processed and saved on its own, so long scopes (a whole movie) run in the background, show progress and can be paused and resumed without losing finished clips.</p>
         </div>
@@ -42,6 +42,7 @@
             </select></label>
             <p class="muted small-text">fal.ai price per second of video, by output size: up to 720p ${{ $cfg['prices']['720'] }}, up to 1080p ${{ $cfg['prices']['1080'] }}, above 1080p ${{ $cfg['prices']['above'] }}. 60 fps doubles it; Gaia 2 halves it. Output is H.264 (imports directly into DaVinci Resolve).</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
 
     <div class="panel">

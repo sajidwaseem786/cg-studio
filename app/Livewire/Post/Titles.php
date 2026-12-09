@@ -87,7 +87,7 @@ class Titles extends Component
     private function aiFor(TitleAnimation $t): array
     {
         $models = GenerationService::models('title_models');
-        $o = ($this->ai[$t->id] ?? []) + ['model' => array_key_first($models), 'resolution' => '1080p'];
+        $o = ($this->ai[$t->id] ?? []) + ['model' => \App\Models\AiModelPreset::pick('video', $models), 'resolution' => '1080p'];
         $cfg = $models[$o['model']] ?? reset($models);
         if (! in_array((int) ($o['duration'] ?? 0), $cfg['durations'], true)) {
             $fit = collect($cfg['durations'])->first(fn ($d) => $d >= $t->duration_seconds) ?? max($cfg['durations']);

@@ -37,15 +37,16 @@
                     </label>
                     <label class="field">Age range <span class="tip" title="Only what the story states, e.g. '30s' or 'teenager'.">ⓘ</span>
                         <input type="text" wire:model="profile.age_range" maxlength="40" placeholder="e.g. 30s">
+                        <x-preset-field fields="asset|character|age" mode="replace" title="Apparent age / age range" />
                     </label>
                 </div>
             </div>
             <label class="field">Description (from the screenplay)<textarea wire:model="profile.description" rows="3" maxlength="3000"></textarea></label>
             <div class="grid2">
-                <label class="field">Personality <span class="tip" title="How they behave and speak. Helps casting, voice and performance later.">ⓘ</span><textarea wire:model="profile.personality" rows="4" maxlength="3000" placeholder="Reserved, observant, quietly stubborn…"></textarea></label>
-                <label class="field">Appearance <span class="tip" title="Visible features used in AI prompts: build, hair, distinctive marks, style. Describe the fictional character, not sensitive traits of a real person.">ⓘ</span><textarea wire:model="profile.appearance" rows="4" maxlength="3000" placeholder="Slim build, shoulder-length dark hair, freckles…"></textarea></label>
+                <label class="field">Personality <span class="tip" title="How they behave and speak. Helps casting, voice and performance later.">ⓘ</span><textarea wire:model="profile.personality" rows="4" maxlength="3000" placeholder="Reserved, observant, quietly stubborn…"></textarea><x-preset-field fields="asset|character|bio" title="Character biography and personality" /></label>
+                <label class="field">Appearance <span class="tip" title="Visible features used in AI prompts: build, hair, distinctive marks, style. Describe the fictional character, not sensitive traits of a real person.">ⓘ</span><textarea wire:model="profile.appearance" rows="4" maxlength="3000" placeholder="Slim build, shoulder-length dark hair, freckles…"></textarea><x-preset-field :fields="['asset|character|kind', 'asset|character|build', 'asset|character|skin', 'asset|character|face', 'asset|character|eyes', 'asset|character|hair', 'asset|character|facialHair', 'asset|character|marks', 'asset|character|costume']" title="Appearance" /></label>
             </div>
-            <label class="field">Continuity notes <span class="tip" title="Things that must stay the same across scenes: scars, rings, haircut, injuries…">ⓘ</span><textarea wire:model="profile.continuity_notes" rows="2" maxlength="3000"></textarea></label>
+            <label class="field">Continuity notes <span class="tip" title="Things that must stay the same across scenes: scars, rings, haircut, injuries…">ⓘ</span><textarea wire:model="profile.continuity_notes" rows="2" maxlength="3000"></textarea><x-preset-field :fields="['asset|character|continuity', 'asset|character|identity', 'asset|character|avoid']" title="Continuity notes" /></label>
             <p class="muted small-text">ⓘ Describe the character as written. Do not record sensitive personal information (health, religion, ethnicity, etc.) about real people.</p>
             <button type="submit" class="primary">Save profile</button>
         </form>
@@ -111,7 +112,7 @@
                             @if ($r->source === 'ai')<span class="badge ai">✦ AI</span>@endif
                         </a>
                         <div class="ref-body">
-                            <b class="clip">{{ $r->asset->title }}</b>
+                            <b class="ellipsis">{{ $r->asset->title }}</b>
                             <div class="row between">@include('partials.status-chip', ['status' => $r->asset->status])<small class="muted">v{{ $r->asset->currentVersion?->version }}</small></div>
                             <select class="small-select" aria-label="Reference type" wire:change="updateReference({{ $r->id }}, 'role', $event.target.value)">
                                 @foreach (\App\Models\CharacterReference::ROLES as $key => [$label])<option value="{{ $key }}" @selected($r->role === $key)>{{ $label }}</option>@endforeach
@@ -276,7 +277,7 @@
                         @endforelse
                     </div>
                 @endif
-                <label class="field">Director notes (optional)<textarea wire:model.live.debounce.500ms="gen.notes" rows="2" maxlength="1000" placeholder="e.g. tired eyes, wind in her hair"></textarea></label>
+                <label class="field">Director notes (optional)<textarea wire:model.live.debounce.500ms="gen.notes" rows="2" maxlength="1000" placeholder="e.g. tired eyes, wind in her hair"></textarea><x-preset-field :fields="['asset|character|expression', 'asset|character|pose', 'asset|character|gaze', 'asset|character|light', 'asset|character|style']" title="Director notes" /></label>
                 <details><summary class="small-text">Prompt sent to fal.ai (built automatically from the profile and look)</summary><p class="mono small-text prompt-preview">{{ $promptPreview }}</p></details>
                 <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? '$' . number_format($estimate, 2) : 'no price set' }}</b> · results arrive as Draft images to review.</p>
                 @error('generate')<p class="error">{{ $message }}</p>@enderror

@@ -1,10 +1,11 @@
 <div>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Review &amp; post-production</h1>
-            <p class="muted">Approve the takes, upscale the approved ones, add the title animation and hand the film to DaVinci Resolve. Transitions are never added here — they are done in Resolve.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Finishing</h1>
+            <p class="muted">Prepare final edit and finishing instructions. Approve the takes, upscale the approved ones, add the title animation and hand the film to DaVinci Resolve. Transitions are never added here — they are done in Resolve.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.post-nav')
 

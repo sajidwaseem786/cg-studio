@@ -1,7 +1,5 @@
 <div>
-    <p class="eyebrow">ACCOUNT</p>
-    <h1>Storage Overview</h1>
-    <p class="muted">Space used by every file version across your projects.</p>
+    <x-pagehead title="Storage Overview" lead="Space used by every file version across your projects." eyebrow="ACCOUNT / STORAGE" />
 
     <div class="panel">
         <div class="row between">

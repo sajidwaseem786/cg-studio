@@ -12,7 +12,7 @@ use Livewire\Component;
 use Livewire\WithPagination;
 
 #[Layout('layouts.app')]
-#[Title('Asset Library')]
+#[Title('Production Assets')]
 class Library extends Component
 {
     use WithPagination;

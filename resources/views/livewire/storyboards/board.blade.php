@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow"><a href="{{ route('storyboards.index', $project) }}" wire:navigate>← STORYBOARDS</a></p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('storyboards.index', $project) }}" wire:navigate>← STORYBOARDS</a></div>
             <h1>{{ $storyboard->name }}</h1>
             @if ($storyboard->description)<p class="board-desc">{{ $storyboard->description }}</p>@endif
             <p class="muted">{{ $panels->count() }} panels · {{ $panels->where('status', 'approved')->count() }} approved · ≈ {{ rtrim(rtrim(number_format($panels->sum('duration_seconds'), 1), '0'), '.') }} s total</p>

@@ -12,7 +12,7 @@ use Livewire\Component;
 
 /** Module 7 overview: where the film stands between generation and the DaVinci Resolve edit. */
 #[Layout('layouts.app')]
-#[Title('Review & post-production')]
+#[Title('Finishing')]
 class Index extends Component
 {
     public Project $project;

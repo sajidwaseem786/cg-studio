@@ -1,9 +1,7 @@
 <div>
-    <p class="eyebrow">PROJECT</p>
-    <h1>New Project</h1>
-    <p class="muted">Establish the production baseline</p>
+    <x-pagehead title="New Project" lead="Establish the production baseline" />
 
-    <div class="grid2">
+    <div class="split">
         <div class="panel">
             <h4>Production details</h4>
 

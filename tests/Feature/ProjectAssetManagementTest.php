@@ -233,4 +233,30 @@ class ProjectAssetManagementTest extends TestCase
         $this->get(route('assets.file', $v), ['Range' => 'bytes=0-9'])
             ->assertStatus(206)->assertHeader('Accept-Ranges', 'bytes')->assertHeader('Content-Length', '10');
     }
+
+    public function test_project_cover_uses_only_approved_images_and_falls_back_to_the_artwork(): void
+    {
+        $draft = $this->upload('Draft Look.png');
+        $this->assertNull($this->project->coverVersion());
+        $this->get(route('projects.index'))->assertOk()->assertSee('viewBox="0 0 240 140"', false)->assertDontSee(route('assets.file', $draft->current_version_id));
+
+        // A draft image cannot be chosen.
+        Livewire::test(Edit::class, ['project' => $this->project])->set('cover_asset_id', $draft->id)->call('save')->assertHasErrors('cover_asset_id');
+
+        $draft->update(['status' => 'approved']);
+        Livewire::test(Edit::class, ['project' => $this->project])->set('cover_asset_id', $draft->id)->call('save')->assertHasNoErrors();
+        $this->assertSame($draft->current_version_id, $this->project->fresh()->coverVersion()->id);
+        $this->get(route('projects.index'))->assertSee(route('assets.file', $draft->current_version_id), false);
+
+        // If the chosen cover is no longer approved, the tile goes back to automatic / artwork.
+        $draft->update(['status' => 'rejected']);
+        $this->assertNull($this->project->fresh()->coverVersion());
+
+        // Automatic: the first approved start frame wins over nothing chosen.
+        Livewire::test(Edit::class, ['project' => $this->project])->set('cover_asset_id', '')->call('save')->assertHasNoErrors();
+        $frame = $this->upload('Start Frame.png');
+        $frame->update(['status' => 'approved']);
+        $this->project->shots()->create(['scene_number' => '1', 'shot_number' => '1', 'position' => 1, 'start_frame_asset_id' => $frame->id]);
+        $this->assertSame($frame->current_version_id, $this->project->fresh()->coverVersion()->id);
+    }
 }

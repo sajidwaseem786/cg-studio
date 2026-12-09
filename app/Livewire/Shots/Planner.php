@@ -12,7 +12,7 @@ use RuntimeException;
 
 /** Scene & Shot Planner: the production shot list, grouped by sequence and scene. */
 #[Layout('layouts.app')]
-#[Title('Scenes & Shots')]
+#[Title('Scene Workspace')]
 class Planner extends Component
 {
     public Project $project;

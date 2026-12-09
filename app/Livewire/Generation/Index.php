@@ -11,7 +11,7 @@ use Livewire\Component;
 
 /** Generation Setup: every shot with its readiness, latest take and audio state. */
 #[Layout('layouts.app')]
-#[Title('Generation')]
+#[Title('Final Video')]
 class Index extends Component
 {
     public Project $project;

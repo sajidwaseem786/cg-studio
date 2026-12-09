@@ -11,7 +11,7 @@ use RuntimeException;
 
 /** Audio & Voice Assignment: a default voice per character, used by every shot unless overridden. */
 #[Layout('layouts.app')]
-#[Title('Character voices')]
+#[Title('Dialogue & Performance')]
 class Voices extends Component
 {
     public Project $project;
@@ -23,7 +23,7 @@ class Voices extends Component
     public function mount(Project $project): void
     {
         $this->authorize('view', $project);
-        $first = (string) array_key_first(GenerationService::models('voice_models'));
+        $first = \App\Models\AiModelPreset::pick('voice', GenerationService::models('voice_models'));
         foreach ($project->characters()->get() as $c) {
             $this->voices[$c->id] = ($c->voice ?? []) + ['model' => $first, 'voice_id' => '', 'speed' => 1, 'pitch' => 0, 'emotion' => ''];
         }

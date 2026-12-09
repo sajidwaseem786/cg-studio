@@ -13,7 +13,7 @@ use Livewire\Component;
 
 /** Export / DaVinci Resolve Handoff: preview of the cut, then a ZIP built in the background. No transitions. */
 #[Layout('layouts.app')]
-#[Title('DaVinci Resolve export')]
+#[Title('Export for DaVinci Resolve')]
 class Export extends Component
 {
     public Project $project;

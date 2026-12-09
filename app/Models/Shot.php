@@ -34,7 +34,7 @@ class Shot extends Model
         'project_id', 'storyboard_id', 'storyboard_panel_id', 'analysis_scene_id', 'scene_number', 'shot_number', 'position',
         'purpose', 'subject', 'framing', 'angle', 'lens_mm', 'movement', 'duration_seconds', 'action', 'dialogue', 'characters',
         'location', 'time_of_day', 'director_notes', 'start_frame_asset_id', 'end_frame_asset_id',
-        'camera_path', 'lighting', 'exposure', 'calibration', 'status', 'approved_at', 'video_asset_id', 'master_asset_id',
+        'camera_path', 'lighting', 'exposure', 'calibration', 'status', 'approved_at', 'video_asset_id', 'master_asset_id', 'previz_motion_id',
     ];
 
     protected $casts = [
@@ -60,6 +60,12 @@ class Shot extends Model
     public function scene(): BelongsTo
     {
         return $this->belongsTo(AnalysisScene::class, 'analysis_scene_id');
+    }
+
+    /** Approved 3D World & Action Previz motion reference linked to this shot. */
+    public function previzMotion(): BelongsTo
+    {
+        return $this->belongsTo(PrevizMotion::class, 'previz_motion_id');
     }
 
     public function startFrame(): BelongsTo

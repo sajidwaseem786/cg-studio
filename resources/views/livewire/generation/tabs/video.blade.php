@@ -33,8 +33,8 @@
                     <small class="muted">The shot is planned at {{ rtrim(rtrim(number_format($shot->duration_seconds, 1), '0'), '.') }} s — trim in the edit.</small>
                 </label>
             </div>
-            <label class="field">Extra direction (optional)<textarea wire:model.live.debounce.600ms="video.notes" rows="2" maxlength="1000" placeholder="e.g. gulls cross the frame as she stops"></textarea></label>
-            <label class="field">Avoid (optional)<input type="text" wire:model="video.negative" maxlength="500" placeholder="e.g. blur, distorted hands, extra people"></label>
+            <label class="field">Extra direction (optional)<textarea wire:model.live.debounce.600ms="video.notes" rows="2" maxlength="1000" placeholder="e.g. gulls cross the frame as she stops"></textarea><x-preset-field :fields="['asset|video|description', 'asset|final|description', 'asset|video|speed', 'camera|movement']" title="Extra direction" /></label>
+            <label class="field">Avoid (optional)<input type="text" wire:model="video.negative" maxlength="500" placeholder="e.g. blur, distorted hands, extra people"><x-preset-field fields="asset|video|avoid" mode="append" title="Things to avoid" /></label>
             <details><summary class="small-text">Request sent to fal.ai (built from the approved shot)</summary>
                 <p class="mono small-text prompt-preview">{{ $prompt }}</p>
                 <p class="small-text muted">Also sent: the approved start frame and end frame images. Kept with the job for lineage: shot settings, camera path, lighting, exposure and calibration.</p>

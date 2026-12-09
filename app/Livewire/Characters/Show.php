@@ -67,6 +67,12 @@ class Show extends Component
             $this->tab = 'profile';
         }
         $this->fillProfile();
+        // Starting model and number of variations from AI Generation Presets (character identity).
+        $this->gen['model'] = \App\Models\AiModelPreset::pick('character', config('cgstudio.ai.models'), $this->gen['model']);
+        $outputs = \App\Models\AiModelPreset::where('user_id', auth()->id())->where('task', 'character')->first()?->settings['outputs'] ?? null;
+        if ($outputs) {
+            $this->gen['variations'] = max(1, min((int) config('cgstudio.ai.max_variations', 4), (int) $outputs));
+        }
         $this->gen['look'] = (string) ($character->looks()->where('is_default', true)->value('id') ?? '');
         $this->gen['refs'] = $character->references()->where('is_primary', true)->pluck('asset_id')->map(fn ($id) => (string) $id)->all();
     }

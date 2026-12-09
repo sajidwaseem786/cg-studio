@@ -1,10 +1,11 @@
 <div @if ($running) wire:poll.5s @endif>
-    <p class="eyebrow"><a href="{{ route('shots.index', $project) }}" wire:navigate>← SCENES &amp; SHOTS</a></p>
     <div class="pagehead">
         <div>
-            <h1>Bridge shots <span class="muted">(optional)</span></h1>
+            <div class="eyebrow"><a href="{{ route('shots.index', $project) }}" wire:navigate>← SCENES &amp; SHOTS</a></div>
+            <h1>Sequence Assembly &amp; Continuity</h1>
             <p class="muted">Between two sequences you can plan a short extra shot that carries the camera from the <b>last frame</b> of one sequence to the <b>first frame</b> of the next. It is optional — the default is a direct cut, and you can skip this page entirely.</p>
         </div>
+        <span class="pagebadge">Project workspace</span>
     </div>
     <p class="note small-text">ⓘ No visual transition effects are added here (no dissolves, wipes or fades). Transitions are done in DaVinci Resolve. A bridge is a real shot: once approved, its video is generated from the two frames with fal.ai.</p>
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif

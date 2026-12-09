@@ -1,9 +1,9 @@
 @php($v = $asset->currentVersion)
 <div>
-    <p class="eyebrow"><a href="{{ route('assets.index', $project) }}" wire:navigate>← ASSET LIBRARY</a> / {{ strtoupper($asset->folder->name) }}</p>
     <div class="pagehead">
         <div>
-            <h1 class="clip">{{ $asset->title }}</h1>
+            <div class="eyebrow"><a href="{{ route('assets.index', $project) }}" wire:navigate>← ASSET LIBRARY</a> / {{ strtoupper($asset->folder->name) }}</div>
+            <h1 class="ellipsis">{{ $asset->title }}</h1>
             <p class="muted mono">{{ $v?->generatedFilename() }}</p>
         </div>
         <div class="row head-actions">
@@ -127,7 +127,7 @@
                     <dt>Owner</dt><dd>{{ $asset->user?->name }}</dd>
                     <dt>Created</dt><dd>{{ $asset->created_at->format('Y-m-d H:i') }}</dd>
                     <dt>Status changed</dt><dd>{{ $asset->status_changed_at?->diffForHumans() }}</dd>
-                    <dt>Checksum</dt><dd class="mono clip" title="{{ $v?->checksum_sha256 }}">{{ \Illuminate\Support\Str::limit($v?->checksum_sha256, 16) }}</dd>
+                    <dt>Checksum</dt><dd class="mono ellipsis" title="{{ $v?->checksum_sha256 }}">{{ \Illuminate\Support\Str::limit($v?->checksum_sha256, 16) }}</dd>
                 </dl>
             </div>
 

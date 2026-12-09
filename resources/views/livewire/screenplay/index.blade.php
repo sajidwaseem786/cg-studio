@@ -1,9 +1,9 @@
 <div @if ($running) wire:poll.2s @endif>
-    <p class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</p>
     <div class="pagehead">
         <div>
-            <h1>Screenplay &amp; Analysis</h1>
-            <p class="muted">Upload the screenplay, analyse it into a production breakdown, review and correct it, then approve.</p>
+            <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
+            <h1>Script</h1>
+            <p class="muted">Upload, analyse and structure the screenplay, then approve the breakdown.</p>
         </div>
         <a href="{{ route('folders.show', [$project, $scrFolder]) }}" wire:navigate class="btn">▤ 01 Screenplay folder</a>
     </div>

@@ -13,7 +13,7 @@ use Livewire\Component;
 use RuntimeException;
 
 #[Layout('layouts.app')]
-#[Title('Characters')]
+#[Title('Assignments & Assets')]
 class Index extends Component
 {
     public Project $project;

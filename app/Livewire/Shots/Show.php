@@ -68,6 +68,7 @@ class Show extends Component
             $this->tab = 'details';
         }
         $this->fillForms();
+        $this->ai['model'] = \App\Models\AiModelPreset::pick('frame', config('cgstudio.ai.models'), $this->ai['model']);
     }
 
     private function fillForms(): void

@@ -44,6 +44,7 @@ class Panel extends Component
         $this->authorize('view', $project);
         abort_unless($storyboard->project_id === $project->id && $panel->storyboard_id === $storyboard->id, 404);
         $this->fillForm();
+        $this->ai['model'] = \App\Models\AiModelPreset::pick('board', config('cgstudio.ai.models'), $this->ai['model']);
     }
 
     private function fillForm(): void

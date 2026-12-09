@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow"><a href="{{ route('screenplay.index', $project) }}" wire:navigate>← SCREENPLAY &amp; ANALYSIS</a></p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('screenplay.index', $project) }}" wire:navigate>← SCREENPLAY &amp; ANALYSIS</a></div>
             <h1>{{ $analysis->title ?: $analysis->asset->title }}</h1>
             <p class="muted">Breakdown of <a href="{{ route('assets.show', [$project, $analysis->asset]) }}" wire:navigate>{{ $analysis->asset->title }}</a>
                 · version {{ $analysis->version->version }} ({{ $analysis->version->original_filename }}) · analysis #{{ $analysis->id }}</p>

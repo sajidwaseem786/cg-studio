@@ -62,12 +62,12 @@ class Workspace extends Component
             $this->tab = 'video';
         }
         $vm = GenerationService::models('video_models');
-        $this->video['model'] = (string) array_key_first($vm);
+        $this->video['model'] = \App\Models\AiModelPreset::pick('final', $vm); // AI Generation Presets choice, else the first model
         $this->video['duration'] = (string) ($vm[$this->video['model']]['durations'][0] ?? 5);
         // Default length: the shortest the model offers that covers the planned shot.
         $d = $vm[$this->video['model']]['durations'] ?? [5];
         $this->video['duration'] = (string) (collect($d)->first(fn ($x) => $x >= (float) $shot->duration_seconds) ?? max($d));
-        $this->perf['model'] = (string) array_key_first(GenerationService::models('performance_models'));
+        $this->perf['model'] = \App\Models\AiModelPreset::pick('performance', GenerationService::models('performance_models'));
         $this->updatedPerfModel();
         $this->fillTracks();
     }
@@ -76,7 +76,7 @@ class Workspace extends Component
     {
         $this->tracks = [];
         foreach ($this->shot->audioTracks()->with('character')->get() as $t) {
-            $voice = $t->voice ?? $t->character?->voice ?? ['model' => (string) array_key_first(GenerationService::models('voice_models')), 'voice_id' => '', 'speed' => 1, 'pitch' => 0, 'emotion' => ''];
+            $voice = $t->voice ?? $t->character?->voice ?? ['model' => \App\Models\AiModelPreset::pick('dialogue', GenerationService::models('voice_models')), 'voice_id' => '', 'speed' => 1, 'pitch' => 0, 'emotion' => ''];
             $this->tracks[$t->id] = ['text' => (string) $t->text, 'offset_seconds' => (string) $t->offset_seconds, 'volume' => (string) $t->volume,
                 'override' => (bool) $t->voice, 'voice' => $voice + ['speed' => 1, 'pitch' => 0, 'emotion' => '']];
         }

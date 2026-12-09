@@ -11,7 +11,7 @@ use Livewire\Component;
 use RuntimeException;
 
 #[Layout('layouts.app')]
-#[Title('Storyboards')]
+#[Title('Storyboard & Animatic')]
 class Index extends Component
 {
     public Project $project;

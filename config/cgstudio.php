@@ -113,13 +113,13 @@ return [
                 'label' => 'Kling O3 Standard — start + end frame, 3–15 s',
                 'help' => 'Newer Kling model with any length from 3 to 15 seconds. $0.14 per second.',
                 'adapter' => 'kling_o3', 'durations' => range(3, 15),
-                'price' => env('FAL_PRICE_KLING_O3_STANDARD', 0.14), // fal.ai pricing API 2026-12-07 (page: $0.084 sound off) 'price_unit' => 'second',
+                'price' => env('FAL_PRICE_KLING_O3_STANDARD', 0.14), 'price_unit' => 'second', // fal.ai pricing API 2026-12-07 (page: $0.084 sound off)
             ],
             'fal-ai/veo3.1/fast/first-last-frame-to-video' => [
                 'label' => 'Veo 3.1 Fast — first + last frame',
                 'help' => 'Google Veo between the two frames at 720p. 4, 6 or 8 seconds. $0.15 per second.',
                 'adapter' => 'veo', 'durations' => [4, 6, 8],
-                'price' => env('FAL_PRICE_VEO31_FAST', 0.15), // fal.ai pricing API 2026-12-07 (page: $0.10 sound off) 'price_unit' => 'second',
+                'price' => env('FAL_PRICE_VEO31_FAST', 0.15), 'price_unit' => 'second', // fal.ai pricing API 2026-12-07 (page: $0.10 sound off)
             ],
         ],
 

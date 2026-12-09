@@ -27,5 +27,7 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoGenerationSeeder::class);
         $this->call(DemoSaltSmokeSeeder::class);
         $this->call(DemoFarmAdventureSeeder::class); // 2-minute demo through all modules (incl. post-production)
+        $this->call(LibraryPresetSeeder::class); // Preset Settings creative library + demo custom presets
+        $this->call(DemoStorySeeder::class); // Story & Synopsis versions + 3D World blocking for the farm demo
     }
 }

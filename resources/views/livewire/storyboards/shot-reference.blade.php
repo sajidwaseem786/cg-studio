@@ -1,7 +1,7 @@
 <div>
-    <p class="eyebrow"><a href="{{ route('storyboards.board', [$project, $storyboard]) }}" wire:navigate>← {{ strtoupper($storyboard->name) }}</a></p>
     <div class="pagehead">
         <div>
+            <div class="eyebrow"><a href="{{ route('storyboards.board', [$project, $storyboard]) }}" wire:navigate>← {{ strtoupper($storyboard->name) }}</a></div>
             <h1>Shot reference · {{ $panel->code() }}</h1>
             <p class="muted">The storyboard stays visible while the shot’s start and end frames are created.</p>
         </div>
