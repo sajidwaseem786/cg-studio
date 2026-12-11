@@ -1,7 +1,8 @@
+@include('partials.i11-launch')
 <div class="panel" wire:key="camera-{{ $shot->id }}">
     <div class="row between wrap">
         <h4 style="margin:0">⌖ Custom camera path <span class="tip" title="Top-down plan of the set in metres. The orange circle is the subject. Click the grid to add a camera position, drag positions to move them, and press Play to preview the movement.">ⓘ</span></h4>
-        <span class="muted small-text">Phase 1 · planning intent for generation — AI models may not follow the path exactly.</span>
+        <span class="muted small-text">Phase 1 · planning intent for generation — AI models may not follow the path exactly. <a class="btn small" href="{{ route('camera.library', ['shot' => $shot->id]) }}" wire:navigate>◎ Camera movements library</a></span>
     </div>
 
     <div wire:ignore x-data="cgCameraPath(@js($cameraPath), @js($pathPresets), { lens: {{ (float) ($shot->lens_mm ?: 35) }}, duration: {{ (float) $shot->duration_seconds }}, aspect: @js($project->aspect_ratio ?: '16:9') })" class="campath">

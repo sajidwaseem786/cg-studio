@@ -21,6 +21,7 @@
                     @if ($f->status !== 'approved')<button type="button" class="small primary" wire:click="frameStatus('{{ $w }}', 'approved')">✓ Approve</button>@endif
                     @if (! in_array($f->status, ['under_review'], true))<button type="button" class="small" wire:click="frameStatus('{{ $w }}', 'under_review')">{{ $f->status === 'approved' ? '↺ Back to review' : 'Send for review' }}</button>@endif
                     @if ($f->status !== 'rejected')<button type="button" class="small danger" wire:click="frameStatus('{{ $w }}', 'rejected')">✕ Reject</button>@endif
+                    <a class="btn small" href="{{ route('review.frame', [$project, $shot, $w]) }}" wire:navigate title="Review findings, annotate and request a correction">✎ Review &amp; annotate</a>
                     <button type="button" class="small" wire:click="clearFrame('{{ $w }}')" wire:confirm="Remove this {{ strtolower($label) }} from the shot? The image stays in the Asset Library.">Remove</button>
                 </div>
             @endif

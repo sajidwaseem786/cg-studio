@@ -198,6 +198,37 @@ return [
                 'price' => env('FAL_PRICE_KLING25_T2V', 0.07), 'price_unit' => 'second', 'durations' => [5, 10],
             ],
         ],
+
+        // V1.40 I10 — Square X removal. Mask-based fill: white = remove, black = preserve. Mask must match the image size.
+        // fal.ai list price 2026-12-11: $0.05 per output megapixel, rounded up.
+        'fill_models' => [
+            'fal-ai/flux-pro/v1/fill' => [
+                'label' => 'FLUX.1 [pro] Fill — Square X removal (mask)',
+                'help' => 'Removes what is inside the Square X regions and rebuilds the background. Everything outside the mask is preserved.',
+                'price' => env('FAL_PRICE_FLUX_FILL', 0.05), 'price_unit' => 'megapixel_rounded',
+            ],
+        ],
+
+        // V1.40 I11 — targeted lip sync (prototype choice). One speaker's approved line per request.
+        // Source video 2–10 s (720p/1080p), audio 2–60 s ≤ 5 MB. $0.014 per source second, billed in 5 s steps.
+        'lipsync_models' => [
+            'fal-ai/kling-video/lipsync/audio-to-video' => [
+                'label' => 'Kling LipSync — audio to video',
+                'help' => 'Re-times the mouth of the speaking character to one approved dialogue line. One speaker per request.',
+                'price' => env('FAL_PRICE_KLING_LIPSYNC', 0.014), 'price_unit' => 'second', 'billing_step' => 5, 'min_units' => 5,
+                'max_source_seconds' => 10,
+            ],
+        ],
+
+        // V1.40 Multi-Camera — a new angle of the locked master performance (prototype candidate: Seedance reference video).
+        // 720p, video reference input: $0.14515 per output second (0.6 × $0.2419). Reference video 2–15 s.
+        'reference_video_models' => [
+            'bytedance/seedance-2.0/fast/reference-to-video' => [
+                'label' => 'Seedance 2.0 Fast — reference video (new camera angle)',
+                'help' => 'Re-films the locked master performance from the camera you configured. Matching timing is not guaranteed; review every angle.',
+                'price' => env('FAL_PRICE_SEEDANCE_REF_VIDEO', 0.14515), 'price_unit' => 'second', 'durations' => range(4, 15),
+            ],
+        ],
     ],
 
     // Module 7 — long upscale jobs: clips in flight at once, automatic retries per clip, and when a job

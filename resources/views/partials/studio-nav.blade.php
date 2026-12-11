@@ -1,5 +1,5 @@
 @php
-    // Sidebar of the Studio Master V1.23 prototype (same groups, order, labels and icons),
+    // Sidebar of the Studio Master V1.40 baseplate (same groups, order, labels and icons),
     // wired to the screens that exist. Items whose module is not built yet stay visible, marked "Soon".
     $navProject = request()->route('project');
     if ($navProject && ! is_object($navProject)) { $navProject = \App\Models\Project::find($navProject); }
@@ -18,50 +18,68 @@
     $is = fn (...$patterns) => request()->routeIs(...$patterns);
     $shotTabs = ['camera', 'lighting', 'exposure', 'calibration'];
 
-    // [icon, label, url|null (null = not built yet), active, stage key for ✓]
+    // V1.40 sidebar (CG_Studio_Studio_Master_v1_40.html): same groups, order, labels and icons.
+    // A link whose route does not exist yet stays visible, marked "Soon". Items without a project need one first.
+    $has = fn ($name) => \Illuminate\Support\Facades\Route::has($name);
+    $pr = fn ($name, $params = []) => ($p && $has($name)) ? route($name, array_merge([$p], $params)) : null;
+    $gr = fn ($name, $params = []) => $has($name) ? route($name, $params) : null;
+    // [icon, label, url|null, active, stage key for ✓, plain (no .navicon span — prototype "icon &nbsp; label" items)]
     $groups = [
         'PROJECT WORKSPACE' => [
             ['▣', 'Projects', route('projects.index'), $is('projects.index'), null],
             ['＋', 'New Project', route('projects.create'), $is('projects.create'), null],
-            ['◈', 'Spending Watch', route('storage.index'), $is('storage.index'), null],
-            ['☷', 'Production Overview', $r('projects.overview'), $is('projects.overview', 'projects.show'), null],
+            ['▣', 'Workspace Overview', $pr('projects.show'), $is('projects.show'), null, true],
+            ['⚙', 'Project Settings', $pr('projects.edit'), $is('projects.edit'), null, true],
+            ['▧', 'Asset Library', $pr('assets.index'), $is('assets.*'), null, true],
+            ['▤', 'Project Folders', $pr('folders.show'), $is('folders.show'), null, true],
+            ['◫', 'Storage', route('storage.index'), $is('storage.index'), null, true],
+            ['◈', 'Spending Watch', $pr('spending.index'), $is('spending.index'), null],
+            ['☷', 'Production Overview', $pr('projects.overview'), $is('projects.overview'), null],
         ],
         'PRE-PRODUCTION' => [
-            ['✎', 'Story & Synopsis', $r('story.index'), $is('story.*'), 'story'],
-            ['≡', 'Script', $r('screenplay.index'), $is('screenplay.*'), 'script'],
-            ['☷', 'Scene Workspace', $r('shots.index'), $is('shots.index') || ($is('shots.show') && ! in_array($tab, array_merge($shotTabs, ['frames']), true)), 'breakdown'],
-            ['▦', 'Storyboard & Animatic', $r('storyboards.index'), $is('storyboards.*'), 'storyboard'],
+            ['✎', 'Story & Synopsis', $pr('story.index'), $is('story.*'), 'story'],
+            ['≡', 'Screenplay & Analysis', $pr('screenplay.index'), $is('screenplay.analysis'), null, true],
+            ['♙', 'Characters', $pr('characters.index'), $is('characters.*'), null, true],
+            ['▦', 'Storyboard Sequences', $pr('storyboards.index'), $is('storyboards.index'), null, true],
+            ['≡', 'Script', $pr('screenplay.index'), $is('screenplay.index'), 'script'],
+            ['☷', 'Scene Workspace', $pr('shots.index'), $is('shots.index') || ($is('shots.show') && ! in_array($tab, array_merge($shotTabs, ['frames']), true)), 'breakdown'],
+            ['▦', 'Storyboard & Animatic', $pr('storyboards.index'), $is('storyboards.board', 'storyboards.panel', 'storyboards.reference'), 'storyboard'],
             ['◎', 'Director Vision', $p ? $shotLink('camera') : null, $is('shots.show') && in_array($tab, $shotTabs, true), 'shot_planning'],
-            ['◇', '3D World & Action Previz', $r('world.index'), $is('world.*'), null],
-            ['✓', 'Assignments & Assets', $r('characters.index'), $is('characters.*'), 'assets'],
+            ['◇', '3D World, Blocking & Camera Rehearsal', $pr('world.index'), $is('world.*'), null],
+            ['✓', 'Assignments & Assets', $pr('characters.index'), $is('characters.*'), 'assets'],
         ],
         'PRODUCTION' => [
-            ['▧', 'Production Assets', $r('assets.index'), $is('assets.*', 'folders.show'), null],
+            ['▧', 'Production Assets', $pr('assets.index', ['view' => 'production']), false, null],
             ['▧', 'Final Shot Image', $p ? $shotLink('frames') : null, $is('shots.show') && $tab === 'frames', null],
-            ['♫', 'Dialogue & Performance', $r('generation.voices'), $is('generation.voices') || ($is('generation.shot') && in_array($tab, ['audio', 'performance'], true)), null],
-            ['▷', 'Final Video', $r('generation.index'), $is('generation.index', 'generation.jobs') || ($is('generation.shot') && ! in_array($tab, ['audio', 'performance'], true)), null],
+            ['♫', 'Dialogue & Performance', $pr('generation.voices'), $is('generation.voices', 'dialogue.*') || ($is('generation.shot') && in_array($tab, ['audio', 'performance'], true)), null],
+            ['✦', 'Generation Overview', $pr('generation.overview'), $is('generation.overview'), null, true],
+            ['▷', 'Final Video', $pr('generation.index'), $is('generation.index', 'generation.jobs') || ($is('generation.shot') && ! in_array($tab, ['audio', 'performance'], true)), null],
+            ['◫', 'Multi-Camera Studio', $pr('multicam.index'), $is('multicam.*'), null],
         ],
         'POST-PRODUCTION' => [
-            ['⇄', 'Sequence Continuity', $r('shots.bridges'), $is('shots.bridges'), null],
-            ['≡', 'Timeline & Visual Guides', $r('post.review'), $is('post.review', 'post.review.*'), null],
-            ['⇩', 'Export for DaVinci Resolve', $r('post.export'), $is('post.export'), null],
-            ['◐', 'Finishing (optional)', $r('post.index'), $is('post.index', 'post.titles', 'post.proxies'), null],
-            ['⇩', 'Delivery (optional)', $r('post.upscale'), $is('post.upscale', 'post.upscale.jobs'), null],
+            ['⇄', 'Sequence Continuity', $pr('shots.bridges'), $is('shots.bridges'), null],
+            ['≡', 'Timeline & Visual Guides', $pr('post.review'), $is('post.review', 'post.review.*'), null],
+            ['⇩', 'Export for DaVinci Resolve', $pr('post.export'), $is('post.export'), null],
+            ['◐', 'Finishing (optional)', $pr('post.index'), $is('post.index', 'post.titles', 'post.proxies'), null],
+            ['⇩', 'Delivery (optional)', $pr('post.upscale'), $is('post.upscale', 'post.upscale.jobs'), null],
         ],
         'PRESET SETTINGS' => [
-            ['▦', 'Preset Settings', route('presets.index'), $is('presets.index'), null],
-            ['✦', 'AI Generation Presets', route('presets.ai'), $is('presets.ai'), null],
+            ['▦', 'Universal Preset Manager', route('presets.index'), $is('presets.index') && request('control') !== 'camera|movement', null, false, true],
+            ['✦', 'AI Generation Presets', route('presets.ai'), $is('presets.ai'), null, false, true],
+        ],
+        'DIRECTOR & COLLABORATION' => [
+            ['✎', 'Scene Explanation', $pr('explanation.index'), $is('explanation.*'), null, true],
+            ['♙', 'Story Protection & Briefs', $pr('protection.index'), $is('protection.*'), null, true],
+            ['◈', 'Team Wallet', route('wallet.index'), $is('wallet.*'), null, true, true],
+            ['◫', 'Storage & Subscriptions', route('subscriptions.index'), $is('subscriptions.*'), null, true, true],
         ],
     ];
-    if (! $p) {
-        // Without a project only the workspace group links anywhere; project tools need a project first.
-        foreach ($groups as $g => $items) {
-            if ($g !== 'PROJECT WORKSPACE') { $groups[$g] = array_map(fn ($i) => [$i[0], $i[1], null, false, null, 'project'], $items); }
+    // Only one item is highlighted even when two entries share a screen (e.g. Script / Screenplay & Analysis).
+    $seen = false;
+    foreach ($groups as $g => $items) {
+        foreach ($items as $i => $it) {
+            if ($it[3]) { if ($seen) { $groups[$g][$i][3] = false; } $seen = true; }
         }
-        $groups['PROJECT WORKSPACE'][3][2] = null;
-        $groups['PRESET SETTINGS'][0] = ['▦', 'Preset Settings', route('presets.index'), $is('presets.index'), null]; // the libraries need no project
-        $groups['PRESET SETTINGS'][1] = ['✦', 'AI Generation Presets', route('presets.ai'), $is('presets.ai'), null];
-        $groups['PROJECT WORKSPACE'][3][5] = 'project';
     }
     // Stage-to-stage footer ("← Previous stage / Next stage →") follows this order.
     $flat = collect($groups)->flatten(1)->filter(fn ($i) => $i[2])->values();
@@ -85,29 +103,29 @@
     @foreach ($groups as $label => $items)
         <div class="navgroup" data-scope="project">
             <div class="label">{{ $label }}</div>
-            @foreach ($items as [$icon, $text, $url, $active, $stage])
+            @foreach ($items as $it)
+                @php [$icon, $text, $url, $active, $stage] = $it; $plain = $it[5] ?? false; @endphp
                 @if ($url)
                     <a href="{{ $url }}" wire:navigate @class(['active' => $active]) data-nav-item>
-                        <span class="navicon">{{ $icon }}</span>{{ $text }}<span class="navcheck">{{ $stage && in_array($stage, $approved, true) ? '✓' : '' }}</span>
+                        @if ($plain){{ $icon }} &nbsp; {{ $text }}@else<span class="navicon">{{ $icon }}</span>{{ $text }}<span class="navcheck">{{ $stage && in_array($stage, $approved, true) ? '✓' : '' }}</span>@endif
                     </a>
                 @else
                     <a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item
-                        title="{{ $p ? 'Not built yet — planned in a later module' : 'Open a project first' }}">
-                        <span class="navicon">{{ $icon }}</span>{{ $text }}<span class="navcheck">{{ $stage && in_array($stage, $approved, true) ? '✓' : ($p ? 'SOON' : '') }}</span>
+                        title="{{ $p ? 'Not built yet — planned in a later phase' : 'Open a project first' }}">
+                        @if ($plain){{ $icon }} &nbsp; {{ $text }}@else<span class="navicon">{{ $icon }}</span>{{ $text }}<span class="navcheck">{{ $stage && in_array($stage, $approved, true) ? '✓' : ($p ? 'SOON' : '') }}</span>@endif
                     </a>
                 @endif
             @endforeach
         </div>
     @endforeach
-    <div class="navgroup" data-scope="project">
-        <div class="label">RESOURCES</div>
-        <a href="{{ route('presets.index', ['category' => 'camera', 'control' => 'camera|movement']) }}" wire:navigate data-nav-item @class(['area-active' => request()->routeIs('presets.index') && request('control') === 'camera|movement'])>◎ &nbsp; Camera movements</a>
-        <a href="{{ route('storage.index') }}" wire:navigate data-nav-item>◔ &nbsp; Storage</a>
+    <div class="wiki18-nav">
+        @php $collabUrl = $pr('collab.index'); $wikiUrl = $gr('wiki.index'); $notesUrl = $gr('notes.index'); @endphp
+        @if ($collabUrl)<a href="{{ $collabUrl }}" wire:navigate @class(['active' => $is('collab.*')]) data-nav-item>♙ Team &amp; Collaboration</a>@else<a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">♙ Team &amp; Collaboration</a>@endif
+        @if ($wikiUrl)<a href="{{ $wikiUrl }}" wire:navigate @class(['active' => $is('wiki.*')]) data-nav-item>? &nbsp; CG Studio Mini Wiki</a>@else<a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">? &nbsp; CG Studio Mini Wiki</a>@endif
     </div>
     <div class="wiki18-nav">
-        <a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">♙ Team &amp; Collaboration</a>
-        <a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">? &nbsp; CG Studio Mini Wiki</a>
+        @if ($notesUrl)<a href="{{ $notesUrl }}" wire:navigate @class(['active' => $is('notes.*')]) data-nav-item>ⓘ &nbsp; Release Notes · V1.40</a>@else<a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">ⓘ &nbsp; Release Notes · V1.40</a>@endif
     </div>
     <p class="no-results" hidden data-nav-empty>No tool matches.</p>
-    <div class="sidefoot">V1.23 · Live AI through fal.ai · coins &amp; payments arrive with Module 8</div>
+    <div class="sidefoot">V1.40 · Live AI through fal.ai · coins are a local ledger, no payments</div>
 </nav>

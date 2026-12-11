@@ -45,8 +45,19 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'plans_granted' => 'array',
+            'plan' => 'integer',
+            'starter_coins' => 'integer',
+            'purchased_coins' => 'integer',
         ];
     }
+
+    protected static function booted(): void
+    {
+        // One-time Free starting allowance (non-transferable). See App\Services\CoinWallet.
+        static::created(fn (User $u) => \App\Services\CoinWallet::grantRegistration($u));
+    }
+
     public function projects(): HasMany
     {
         return $this->hasMany(Project::class);
@@ -54,7 +65,8 @@ class User extends Authenticatable
 
     public function storageLimitBytes(): int
     {
-        return $this->storage_limit_bytes ?: config('cgstudio.default_storage_limit_mb') * 1024 * 1024;
+        // An explicit per-account limit wins; otherwise the subscription plan's storage (V1.40).
+        return $this->storage_limit_bytes ?: \App\Services\CoinWallet::plan($this)['storage'] * 1024 * 1024 * 1024;
     }
 
     public function storageUsedBytes(): int

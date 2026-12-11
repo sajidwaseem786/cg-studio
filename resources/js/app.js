@@ -147,3 +147,4 @@ document.addEventListener('input', (event) => {
     if (empty) empty.hidden = shown > 0;
 });
 import './world';
+import './annotate';

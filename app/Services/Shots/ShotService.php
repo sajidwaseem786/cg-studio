@@ -251,6 +251,10 @@ class ShotService
         if (! in_array($status, ['under_review', 'approved', 'rejected'], true) || $asset->status === $status) {
             return;
         }
+        // I10: an active Square X (removal mark) on the current version prevents approving it.
+        if ($status === 'approved' && \App\Models\FrameAnnotation::where('asset_version_id', $asset->current_version_id)->where('status', 'draft')->get()->contains(fn ($a) => $a->hasErase())) {
+            throw new RuntimeException('An active Square X removal mark prevents approval. Remove it in the Review Center, or Reject & Correct.');
+        }
         if ($status !== 'under_review' && $asset->status !== 'under_review') {
             $this->assets->changeStatus($asset, 'under_review', true);
         }

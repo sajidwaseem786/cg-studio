@@ -26,9 +26,9 @@
                     <span id="area">Project</span><span class="crumbsep">/</span><b id="current">{{ $title ?? 'Projects' }}</b>
                 </div>
                 <div class="headtools">
-                    <button type="button" data-wiki18-open title="Contextual learning guide — arrives with the Mini Wiki" onclick="this.blur()">? Tips &amp; Learn</button>
+                    <a class="btn" href="{{ route('wiki.index') }}" wire:navigate data-wiki18-open title="Contextual learning guide">? Tips &amp; Learn</a>
                     @if ($user->email === 'demo@cgstudio.test')<span class="demobadge">DEMO</span>@endif
-                    <button id="wallet" type="button" title="Coin balance (billing arrives with Module 8)">◈ <b id="balance">1,250</b> coins</button>
+                    <a id="wallet" href="{{ route('wallet.index') }}" wire:navigate class="btn" title="Coin balance — local ledger, no real payments"><b id="balance">{{ number_format(\App\Services\CoinWallet::balance($user)) }}</b><x-coin /></a>
                     <select aria-label="Interface language" id="locale" title="French, Kreyòl and Spanish interfaces are not translated yet">
                         <option>EN</option><option disabled>FR</option><option disabled>HT</option><option disabled>ES</option>
                     </select>

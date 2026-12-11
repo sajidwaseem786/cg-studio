@@ -1,0 +1,25 @@
+# CG Studio (CGFILMS) — agent instructions
+
+Laravel 12 + Livewire 3 + Vite. MySQL `cg_film` (XAMPP). Tests: `php artisan test` (phpunit forces `FAL_KEY` empty — tests never spend money).
+
+## Source authority (V1.40, effective 10 Dec 2026)
+1. `reference/v1.40/CG_Studio_Studio_Master_v1_40.html` — exact appearance and current UI (locked baseplate).
+2. `reference/v1.40/CG_Studio_Master_Product_Specification_v1_40.html` — approved behaviour.
+3. A-to-Z guide, Preset Engineering guide, I10/I11 guide, Developer Addendum — proposed implementation.
+4. `reference/prompt-pack-v1.40/` — phase prompts A–Z.
+`reference/` is read-only and git-ignored. Never edit it. Verify with `python -I reference/v1.40/validation/verify_package.py`.
+
+## Non-negotiables
+- No redesign, rename or removal of approved UI. No unapproved features. Undefined behaviour → record in `docs/decisions.md` as **to confirm**, don't invent.
+- Save / Release / Generate / Review / Action stay distinct. No automatic approval, no silent overwrite of approved versions — new results are new Pending versions.
+- No paid provider calls (fal.ai), no real payments, no production deployment without separate explicit owner authorization. No automatic retries that spend money. Coins in the app are a local ledger, not real money.
+- Never print or commit secrets (`FAL_KEY` lives in `.env`). No secrets in client JS, prompts, logs.
+- Max 30 s per generation, no automatic segmentation. Max 5 speakers per dialogue shot (I11).
+- Annotation marks (I10) are metadata — never baked into source or output media. Square X is the only source of the removal mask (white = remove, black = preserve).
+- Deferred by the Product Owner: Admin Panel (24 admin routes) and Quick Creation (route 02).
+
+## Conventions
+- Prototype CSS lives verbatim in `resources/css/studio.css`; reuse its classes rather than inventing styles.
+- Pages are Livewire full-page components with `#[Layout('layouts.app')]`. Sidebar: `resources/views/partials/studio-nav.blade.php`.
+- Media goes through `App\Services\AssetService` (versioned assets, `approved_version_id`); log user actions with `Activity::log`.
+- Status docs: `docs/implementation-status.md`, `docs/decisions.md`, `docs/risks.md`.

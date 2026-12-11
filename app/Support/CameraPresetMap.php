@@ -89,6 +89,22 @@ class CameraPresetMap
         return ['details' => $d, 'lighting' => null, 'exposure' => null, 'summary' => $p->field_label.' “'.$p->name.'”'];
     }
 
+    /**
+     * Camera library "Use movement": coarse shot movement key plus the exact movement kept as a
+     * "Camera movement:" line in the director notes (the shot has only nine movement keys).
+     */
+    public static function movementChanges(string $name, Shot $shot): array
+    {
+        $d = [];
+        if ($key = self::movement(mb_strtolower($name))) {
+            $d['movement'] = $key;
+        }
+        $lines = collect(preg_split('/\R/', (string) $shot->director_notes))->reject(fn ($l) => str_starts_with($l, 'Camera movement: '));
+        $d['director_notes'] = trim($lines->push('Camera movement: '.$name)->filter(fn ($l) => trim($l) !== '')->implode("\n"));
+
+        return $d;
+    }
+
     private static function movement(string $name): ?string
     {
         foreach (self::MOVE as $kw => $key) {

@@ -92,6 +92,8 @@ class GenerationService
             '1k_chars' => $price * $units / 1000,
             // first output megapixel + one extra megapixel per reference image (sent at ≤ 1024 px)
             'megapixel' => $price + (float) ($cfg['price_extra_mp'] ?? 0) * max(0, $units),
+            'megapixel_rounded' => $price * max(1, (int) ceil($units)), // $units = output megapixels
+            'second' => $price * max(isset($cfg['billing_step']) ? ceil($units / $cfg['billing_step']) * $cfg['billing_step'] : $units, (float) ($cfg['min_units'] ?? 0)),
             default => $price * max($units, (float) ($cfg['min_units'] ?? 0)),
         };
         if ($fee = $cfg['token_fee'] ?? null) {

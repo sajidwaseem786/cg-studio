@@ -69,6 +69,10 @@ class ShotFrameGenerator
     {
         $cfg = $this->characters->assertAvailable($o['model']);
         $refs = $cfg['needs_references'] ? $this->referenceIds($shot, $which) : [];
+        // I10: optional reuse of the rejected source as a secondary reference (approved references stay first).
+        if ($cfg['needs_references'] && ! empty($o['extra_references'])) {
+            $refs = array_values(array_unique(array_merge($refs, array_map('intval', $o['extra_references']))));
+        }
         if ($cfg['needs_references'] && ! $refs) {
             throw new RuntimeException('No reference images for this shot (storyboard image or approved character images). Add one, or use the text-only model.');
         }

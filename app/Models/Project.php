@@ -58,10 +58,16 @@ class Project extends Model
         'target_delivery_date',
         'visibility',
         'cover_asset_id',
+        'spending_estimate',
+        'protect_story',
+        'collaboration_enabled',
         'status',
     ];
 
     protected $casts = [
+        'spending_estimate' => 'array',
+        'protect_story' => 'boolean',
+        'collaboration_enabled' => 'boolean',
         'target_delivery_date' => 'date:Y-m-d',
         'duration_minutes' => 'integer',
         'frame_rate' => 'integer',

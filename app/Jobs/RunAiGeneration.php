@@ -45,6 +45,7 @@ class RunAiGeneration implements ShouldQueue
                 'bridge_video' => app(\App\Services\Ai\BridgeVideoGenerator::class),
                 'upscale' => app(\App\Services\Ai\UpscaleGenerator::class),
                 'title_animation' => app(\App\Services\Ai\TitleAnimationGenerator::class),
+                'frame_fill', 'dialogue_lipsync', 'multicam_angle' => app(\App\Services\Ai\V140Generator::class),
                 default => app(CharacterImageGenerator::class),
             };
             if ($gen->status === 'queued') {

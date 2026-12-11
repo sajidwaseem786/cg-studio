@@ -1,0 +1,11 @@
+{{-- Release Notes · V1.40 (route merge-notes). Describes THIS application, not the prototype. --}}
+<div>
+    <x-pagehead title="Release Notes · V1.40" lead="Interface consolidation and current limitations." eyebrow="CG STUDIO / PRODUCTION CONTROL" badge="V1.40" />
+    <aside class="cg25-pageguide" aria-label="How it works"><span class="cg25-i" aria-hidden="true">i</span><div><strong>How it works</strong><p>This page lists what the V1.40 baseline adds to CG Studio and which parts are still simulated. Live AI runs through fal.ai only after a confirmed quote; payments, emails and multi-user access are not connected.</p></div></aside>
+    <div class="studio-screen m24">
+        <div class="panel"><h3>V1.40 · CG Coin visual identity &amp; local ledger</h3><p>Coin amounts use the CG coin mark. The wallet keeps a server-side ledger with two lots: the non-transferable starting allowance (spent first) and purchased coins (the only shareable lot). Top-ups and plan changes are simulations — no payment is processed.</p></div>
+        <div class="panel"><h3>V1.40 · Director &amp; Collaboration</h3><p>Scene Explanation (versioned approvals, private notes never shared), Story Protection &amp; Department Briefs (Don’t Spoil the Story field authorization, collaborator preview, context requests), Team Wallet allocations and coin requests, Storage &amp; Subscription Plans, and Team &amp; Collaboration (invitations by department, assignments, server-side section locks). Invitations send no email and invited people get no account access yet.</p></div>
+        <div class="panel"><h3>V1.40 · Generation Overview, Spending Watch &amp; Mini Wiki</h3><p>Universal Generation Center with dependency status for every shot operation; Spending Watch benchmark; the Mini Wiki reads the central visual catalogue (719 entries, 1,263 field aliases). Learning text is English only until reviewed translations exist.</p></div>
+        <div class="panel"><h3>Not in this build</h3><p>Admin Panel and Quick Creation are deferred by the Product Owner. Real payments, email delivery, multi-user permissions, retention deletion, batch submission of several paid jobs, and FR/HT/ES translations are not connected.</p></div>
+    </div>
+</div>

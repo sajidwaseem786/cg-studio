@@ -17,6 +17,7 @@
     @endunless
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
+    @include('partials.i11-launch')
     <nav class="tabs" role="tablist" aria-label="Generation tools">
         @foreach (\App\Livewire\Generation\Workspace::TABS as $key => $label)
             <a href="{{ route('generation.shot', [$project, $shot, 'tab' => $key]) }}" wire:navigate role="tab" aria-selected="{{ $tab === $key ? 'true' : 'false' }}" @class(['btn', 'tab', 'on' => $tab === $key])>{{ $label }}
