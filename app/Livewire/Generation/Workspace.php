@@ -208,6 +208,18 @@ class Workspace extends Component
         }
     }
 
+    /** I12: per-line performance preset on the character's approved voice (identity unchanged, no retraining, free). */
+    public function setTrackPerformance(int $id, ?string $presetId, \App\Services\Voice\VoiceStudio $vs, GenerationService $s): void
+    {
+        $this->guard();
+        $track = $this->shot->audioTracks()->with('character')->findOrFail($id);
+        $perf = null;
+        if ($this->attempt("track_{$id}", function () use ($vs, $track, $presetId, &$perf) { $perf = $vs->setTrackPerformance($track, $presetId ? (int) $presetId : null, auth()->user()); })) {
+            $this->notice = $perf ? "{$track->character_name}: “{$perf->name}” delivery for this line." : "{$track->character_name} uses the character default delivery.";
+        }
+        $this->fillTracks();
+    }
+
     public function reviewTrack(int $id, string $status, GenerationService $s): void
     {
         $this->guard();
@@ -293,6 +305,7 @@ class Workspace extends Component
             'aiReady' => FalClient::configured(),
             'videoModels' => GenerationService::models('video_models'),
             'voiceModels' => GenerationService::models('voice_models'),
+            'perfPresets' => \App\Services\Voice\VoiceStudio::enabled() ? \App\Models\LibraryPreset::visibleTo(auth()->id())->where('category', \App\Services\Voice\VoiceStudio::PRESET_CATEGORY)->where('field', 'voice|performance')->orderByRaw('user_id is not null')->orderBy('id')->get() : collect(),
             'perfModels' => GenerationService::models('performance_models'),
             'videoEstimate' => GenerationService::estimate($vcfg, (float) $this->video['duration']),
             'prompt' => $this->tab === 'video' ? app(ShotVideoGenerator::class)->buildPrompt($shot, $this->video['notes']) : '',

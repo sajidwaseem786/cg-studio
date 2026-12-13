@@ -14,9 +14,40 @@ V1.40 prototype's model catalogue and the product specification. Each can be rev
 | 7 | Story approval location | Stays on the Story page. | Matches the V1.40 prototype flow. |
 | 8 | Translations FR / HT / ES | **Deferred.** Language menu kept; English text only. | No translated strings were supplied; machine translation of UI copy would be unreviewed. |
 | 9 | 225 empty catalogue definitions | Filled from a studio glossary (`database/data/visual-catalogue-definitions-v1_40.json`), labelled "Studio glossary — pending client review". Client text is never replaced. | Standard film terms; the client's catalogue file stays untouched. |
-| 10 | Quick Creation scope | Routes 02–08 plus "My creations"; all deferred. | Product Owner deferred Quick Creation. |
+| 10 | Quick Creation scope | Routes 02–08 plus "My creations": **built 13 Dec 2026** at the Product Owner's request (see decisions 19–25). | Previously deferred. |
 | 11 | Beats in Scene Explanation | Action scope uses shot actions. | Beats are not modelled in the data. |
 
 ## Still for the client
 - Review the 225 studio glossary definitions.
 - Confirm the four model choices above before the first paid run (prices were taken from fal.ai on 11 Dec 2026 and can change).
+
+## V1.40.1 — I12 decisions
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 12 | Instant cloning provider | **MiniMax voice-clone on fal.ai** (`fal-ai/minimax/voice-clone`), $1.50 per clone; lines on `speech-02-hd` ($0.10 / 1k chars) | Uses the existing fal.ai connection and the MiniMax voices already in V1.40 |
+| 13 | Professional training | **ElevenLabs PVC, not connected**: shown but blocked | Needs a new account, a subscription and speaker verification. **To confirm** with the owner |
+| 14 | Speech-to-speech | **Chatterbox STS** (`fal-ai/chatterbox/speech-to-speech`), $0.015/min, with reference samples | Only STS on the existing connector; EN validated |
+| 15 | Coin display rate | 137 coins = $1 (`CGSTUDIO_COINS_PER_USD`) | Consistent with decision 5 (1 coin ≈ CAD 0.01) |
+| 16 | Admin Panel settings for I12 | Server config (`config/cgstudio.php` → `voice_studio`) | The Admin Panel is deferred |
+| 17 | Preset sharing | Private only; sharing allowed only with the speaker's sharing permission, and there is no public library | Public moderation belongs to the deferred Admin Panel. **To confirm** |
+| 18 | Haitian Creole | Allowed and labelled "not validated" | MiniMax has no HT language boost. **To confirm** after a native test |
+
+
+**Still for the client (I12)**
+- Approve a real test spend (about $1.50 clone + a few cents) to validate I12 end to end.
+- Native-speaker review of the FR/ES/HT training scripts.
+
+## Quick Creation decisions (13 Dec 2026)
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 19 | Where standalone creations live | One hidden personal workspace per user (`projects.kind = quick`), never listed in Projects; table `quick_creations` for My creations | Reuses versioned assets, private file access, storage quota and the generation queue without a second media system |
+| 20 | Missing inputs in the prototype | Added only what a provider needs: a description field (03, 04, 08), reference / frame / target pickers with upload (03–07), and a model selector in the existing "Selected AI model" control (03, 04) or in the settings panel (07, 08) | The prototype's own "How it works" text asks for a description and references; providers cannot run without them |
+| 21 | Sound & Music models | Ambience / SFX → ElevenLabs Sound Effects V2 ($0.002/s, ≤ 22 s, removed by fal.ai on 1 Feb 2027); Music → Stable Audio 2.5 ($0.20 per clip, default) or ElevenLabs Music ($0.60 per started minute). 30 s cap | Cheapest models with duration control on the existing fal.ai connection. **To confirm** |
+| 22 | Image reference strength | Translated into prompt wording (close / guide / loose); FLUX.2 has no strength parameter | Keeps the approved slider without inventing a provider setting. **To confirm** |
+| 23 | "Open Director Vision" in Quick Creation | Opens the Camera movements library (the visual camera options); the full Director Vision needs a project shot | No standalone Director Vision exists. **To confirm** |
+| 24 | Character / environment approval | Character: "Save new version" (pending) + separate "Approve vN"; Environment: the prototype's single "Approve location" saves and approves a new version. Earlier versions are archived, never deleted | Save and Approve stay distinct; previously approved looks remain available |
+| 25 | Project import | Stays "Coming soon" (as in the prototype) | Not approved yet |
+
+**Still for the client (Quick Creation)**
+- Confirm decisions 21–23.
+- Approve a small paid test (about $0.03 image, $0.04 sound) before the first real Quick Creation run.

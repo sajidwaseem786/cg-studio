@@ -78,7 +78,22 @@ class Overview extends Component
             $ops[] = ['key' => "{$s->id}-video", 'shot' => $s, 'op' => 'Production video', 'status' => $st, 'why' => $why,
                 'usd' => GenerationService::estimate($vid[$vidId] ?? null, $dur), 'url' => route('generation.shot', [$this->project, $s])];
             if (trim((string) $s->dialogue) !== '' || $s->audioTracks->isNotEmpty()) {
-                $ops[] = ['key' => "{$s->id}-voice", 'shot' => $s, 'op' => 'Dialogue / voice', 'status' => 'Specialist', 'why' => 'Prepare and approve each dialogue line in its existing workspace',
+                // I12 readiness: missing / unapproved dialogue audio and invalid voice authorizations. Cloned voices stay optional.
+                $tracks = $s->audioTracks->filter(fn ($t) => trim((string) $t->text) !== '' || $t->asset_id);
+                $missing = $tracks->filter(fn ($t) => ! $t->asset)->count();
+                $pending = $tracks->filter(fn ($t) => $t->asset && $t->asset->status !== 'approved')->count();
+                $revoked = $tracks->filter(function ($t) {
+                    $pid = $t->effectiveVoice()['voice_profile_id'] ?? null;
+
+                    return $pid && ($vp = \App\Models\VoiceProfile::find($pid)) && app(\App\Services\Voice\VoiceStudio::class)->authorizationProblem($vp, 'generate', $vp->project_id);
+                })->count();
+                [$vst, $vwhy] = match (true) {
+                    $revoked > 0 => ['Blocked', "{$revoked} line(s) use a voice whose authorization is revoked or expired"],
+                    $tracks->isNotEmpty() && $missing === 0 && $pending === 0 => ['Approved', 'All dialogue audio approved'],
+                    $pending > 0 => ['Review', "{$pending} dialogue audio line(s) to review".($missing ? ", {$missing} missing" : '')],
+                    default => ['Specialist', ($missing ? "{$missing} line(s) missing dialogue audio — " : '').'prepare and approve each dialogue line in its existing workspace'],
+                };
+                $ops[] = ['key' => "{$s->id}-voice", 'shot' => $s, 'op' => 'Dialogue / voice', 'status' => $vst, 'why' => $vwhy,
                     'usd' => null, 'url' => route('generation.shot', [$this->project, $s, 'tab' => 'audio'])];
             }
         }

@@ -52,6 +52,24 @@
                         </button>
                     @endforeach
                 </div>
+                @if ($shot && ($dlg = $shot->audioTracks()->with(['asset.currentVersion', 'character'])->get()->filter(fn ($t) => trim((string) $t->text) !== '' || $t->asset_id))->isNotEmpty())
+                    {{-- I12 / I11: dialogue review per speaker. Correcting dialogue regenerates the audio line only, never the whole video. --}}
+                    <div class="panel">
+                        <h4 style="margin-top:0">Dialogue audio · {{ $dlg->count() }} line(s)</h4>
+                        @foreach ($dlg as $t)
+                            <div class="row wrap" style="align-items:center">
+                                <b>{{ \Illuminate\Support\Str::title(mb_strtolower((string) $t->character_name)) }}</b>
+                                <small class="muted">{{ \Illuminate\Support\Str::limit($t->text, 70) }} · {{ $t->asset ? (\App\Models\Asset::STATUSES[$t->asset->status] ?? $t->asset->status) : 'no audio yet' }}{{ ! empty($t->effectiveVoice()['label']) ? ' · ♪ '.$t->effectiveVoice()['label'] : '' }}</small>
+                            </div>
+                            @if ($t->asset?->currentVersion)<audio src="{{ route('assets.file', $t->asset->currentVersion) }}" controls preload="none" style="width:100%"></audio>@endif
+                        @endforeach
+                        <div class="row wrap">
+                            <a class="btn small" href="{{ route('dialogue.studio', [$project, $shot]) }}" wire:navigate>Review speakers, change performance, regenerate a line or request targeted lip sync</a>
+                            <a class="btn small" href="{{ route('generation.shot', [$project, $shot, 'tab' => 'audio']) }}" wire:navigate>Audio &amp; voices</a>
+                        </div>
+                        <small class="muted">Regenerating dialogue creates a new audio version only — the approved video is not regenerated. Lip sync is a separate, quoted request that creates a new pending take.</small>
+                    </div>
+                @endif
             </div>
 
             <aside class="panel">

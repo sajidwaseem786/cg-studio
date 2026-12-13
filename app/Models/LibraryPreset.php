@@ -22,6 +22,7 @@ class LibraryPreset extends Model
         'editorial' => ['✂', 'Editorial & finishing'],
         'story' => ['▤', 'Story, dialogue & text'],
         'labels' => ['#', 'Names, tags & labels'],
+        'character_voice' => ['♪', 'Character voice presets'], // V1.40.1 I12
     ];
 
     protected $fillable = ['user_id', 'category', 'field', 'field_label', 'name', 'value', 'tags', 'svg', 'meta', 'media', 'is_public', 'position'];

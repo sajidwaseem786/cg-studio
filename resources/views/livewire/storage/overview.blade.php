@@ -23,7 +23,7 @@
                 <thead><tr><th>Project</th><th>Assets</th><th>Storage</th></tr></thead>
                 <tbody>
                     @forelse ($byProject as $row)
-                        <tr><td><a href="{{ route('projects.show', $row->project) }}" wire:navigate>{{ $row->project->title }}</a> <small class="muted">{{ $row->project->status }}</small></td><td>{{ $row->assets }}</td><td>{{ \App\Support\Format::bytes($row->bytes) }}</td></tr>
+                        <tr><td>@if ($row->project->kind === 'quick')<a href="{{ route('quick.library') }}" wire:navigate>Quick Creation · My creations</a>@else<a href="{{ route('projects.show', $row->project) }}" wire:navigate>{{ $row->project->title }}</a> <small class="muted">{{ $row->project->status }}</small>@endif</td><td>{{ $row->assets }}</td><td>{{ \App\Support\Format::bytes($row->bytes) }}</td></tr>
                     @empty
                         <tr><td colspan="3" class="muted">No projects.</td></tr>
                     @endforelse

@@ -61,6 +61,15 @@ Route::middleware('auth')->group(function () {
         return redirect()->route('login');
     })->name('logout');
 
+    // Quick Creation (routes 02–08 + My creations): standalone tools, no film project needed. CGSTUDIO_QUICK=false → 404.
+    Route::get('/create', \App\Livewire\Quick\Hub::class)->name('quick.index');
+    Route::get('/create/image', \App\Livewire\Quick\Image::class)->name('quick.image');
+    Route::get('/create/video', \App\Livewire\Quick\Video::class)->name('quick.video');
+    Route::get('/create/character', \App\Livewire\Quick\Character::class)->name('quick.character');
+    Route::get('/create/environment', \App\Livewire\Quick\Environment::class)->name('quick.environment');
+    Route::get('/create/performance', \App\Livewire\Quick\Performance::class)->name('quick.performance');
+    Route::get('/create/sound', \App\Livewire\Quick\Sound::class)->name('quick.sound');
+    Route::get('/create/library', \App\Livewire\Quick\Library::class)->name('quick.library');
     Route::get('/projects', ProjectIndex::class)->name('projects.index');
     Route::get('/projects/new', ProjectCreate::class)->name('projects.create');
     Route::get('/projects/{project}', ProjectWorkspace::class)->whereNumber('project')->name('projects.show');
@@ -85,6 +94,8 @@ Route::middleware('auth')->group(function () {
     Route::get('/annotations/{annotation}/mask.png', RemovalMaskController::class)->name('review.mask');
     Route::get('/projects/{project}/shots/{shot}/dialogue-studio', DialogueStudio::class)->name('dialogue.studio');
     Route::get('/projects/{project}/multicam', MulticamStudio::class)->name('multicam.index');
+    // V1.40.1 I12 Character Voice Studio (hidden and 404 when CGSTUDIO_I12=false; data is kept).
+    Route::get('/projects/{project}/voice-studio/{profile?}', \App\Livewire\Voice\Studio::class)->name('voice.studio');
     Route::get('/projects/{project}/multicam/{setup}/export.{format}', MulticamExportController::class)->whereIn('format', ['json', 'csv'])->name('multicam.export');
     Route::get('/projects/{project}/generation/overview', GenerationOverview::class)->name('generation.overview');
     Route::get('/projects/{project}/folders/{folder?}', FolderExplorer::class)->name('folders.show');

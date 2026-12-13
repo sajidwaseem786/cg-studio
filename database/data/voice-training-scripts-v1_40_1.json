@@ -1,0 +1,130 @@
+{
+  "schema": "cgstudio.voice-scripts.v1",
+  "note": "Free ready-to-read voice training scripts (I12). French, Spanish and Haitian Kreyòl texts are studio-written and pending native-speaker review.",
+  "categories": {
+    "everyday": "Everyday conversation", "questions": "Questions and answers", "statements": "Statements", "names": "Names", "numbers": "Numbers",
+    "short": "Short sentences", "long": "Long sentences", "pauses": "Natural pauses", "pronunciation": "Pronunciation patterns", "rhythm": "Speaking rhythm"
+  },
+  "emotions": {
+    "neutral": ["Neutral", "Speak naturally at a steady pace, as if explaining something to a colleague."],
+    "happy": ["Happy", "Smile while you speak; let the energy lift slightly without shouting."],
+    "sad": ["Sad", "Slow down, lower your energy and let the ends of sentences fall."],
+    "angry": ["Angry", "Firm and tense, with clipped consonants. Stay below shouting so the audio does not clip."],
+    "afraid": ["Afraid", "Short breaths, slightly faster and higher, as if something is close behind you."],
+    "calm": ["Calm", "Relaxed, warm and unhurried; leave small pauses between thoughts."],
+    "sarcastic": ["Sarcastic", "Stretch key words and let the tone say the opposite of the words."],
+    "whispering": ["Whispering", "Move closer to the microphone and whisper clearly; keep the room silent."],
+    "shouting": ["Shouting", "Step back from the microphone and lower the input gain before you shout."],
+    "dramatic": ["Dramatic performance", "Perform as on stage: wide dynamic range, deliberate pauses and emphasis."]
+  },
+  "languages": {
+    "en": {
+      "label": "English",
+      "lines": {
+        "everyday": ["Good morning. Did you sleep well last night?", "I left my keys on the kitchen table again.", "Let's grab a coffee before the meeting starts."],
+        "questions": ["Where were you on Tuesday evening? — I was at home, reading.", "Can you hear me clearly? — Yes, perfectly."],
+        "statements": ["The train leaves at exactly seven o'clock.", "This report must be finished by Friday."],
+        "names": ["Please welcome Maria Gonzalez, Jean-Baptiste Pierre and Akira Tanaka.", "We met Professor Olusegun Adeyemi in Montreal."],
+        "numbers": ["The total is four thousand, three hundred and twenty-seven dollars.", "Call me at five-one-four, five-five-five, zero-one-nine-two."],
+        "short": ["Stop.", "Not today.", "Come here, please.", "I know."],
+        "long": ["When the storm finally passed, the villagers walked down to the harbour, counted the boats, and quietly thanked the sea for sparing every one of them."],
+        "pauses": ["Well... I thought about it. And honestly — I'm not sure.", "First, we listen. Then, we decide. Finally, we act."],
+        "pronunciation": ["She sells seashells by the seashore.", "The thirty-three thieves thought that they thrilled the throne throughout Thursday."],
+        "rhythm": ["Slowly, carefully, he opened the door.", "Run! Now! Don't look back!"]
+      },
+      "emotion_lines": {
+        "neutral": "The meeting is scheduled for ten o'clock in the main hall.",
+        "happy": "We did it! I can't believe we actually did it!",
+        "sad": "I waited all night, but she never came home.",
+        "angry": "You promised me. You looked me in the eye and promised.",
+        "afraid": "Did you hear that? Someone is downstairs.",
+        "calm": "Breathe in. Everything is going to be all right.",
+        "sarcastic": "Oh, wonderful. Another brilliant idea from the committee.",
+        "whispering": "Stay quiet. They are right outside the door.",
+        "shouting": "Get everyone out of the building, now!",
+        "dramatic": "Tonight, the city will remember my name."
+      }
+    },
+    "fr": {
+      "label": "French",
+      "lines": {
+        "everyday": ["Bonjour. Tu as bien dormi cette nuit ?", "J'ai encore oublié mes clés sur la table de la cuisine.", "On prend un café avant la réunion ?"],
+        "questions": ["Où étiez-vous mardi soir ? — J'étais chez moi, en train de lire.", "Vous m'entendez bien ? — Oui, parfaitement."],
+        "statements": ["Le train part à sept heures précises.", "Ce rapport doit être terminé avant vendredi."],
+        "names": ["Accueillons Marie Tremblay, Jean-Baptiste Pierre et Akira Tanaka.", "Nous avons rencontré la professeure Aminata Diallo à Montréal."],
+        "numbers": ["Le total est de quatre mille trois cent vingt-sept dollars.", "Appelez-moi au cinq cent quatorze, cinq cinq cinq, zéro cent quatre-vingt-douze."],
+        "short": ["Arrête.", "Pas aujourd'hui.", "Viens ici, s'il te plaît.", "Je sais."],
+        "long": ["Quand la tempête s'est enfin calmée, les villageois sont descendus au port, ont compté les bateaux et ont remercié la mer en silence de les avoir tous épargnés."],
+        "pauses": ["Eh bien... j'y ai réfléchi. Et franchement — je ne suis pas sûr.", "D'abord, on écoute. Ensuite, on décide. Enfin, on agit."],
+        "pronunciation": ["Les chaussettes de l'archiduchesse sont-elles sèches ou archi-sèches ?", "Un chasseur sachant chasser doit savoir chasser sans son chien."],
+        "rhythm": ["Lentement, prudemment, il ouvrit la porte.", "Cours ! Maintenant ! Ne te retourne pas !"]
+      },
+      "emotion_lines": {
+        "neutral": "La réunion est prévue à dix heures dans la grande salle.",
+        "happy": "On a réussi ! Je n'arrive pas à y croire !",
+        "sad": "J'ai attendu toute la nuit, mais elle n'est jamais rentrée.",
+        "angry": "Tu me l'avais promis. Tu m'as regardé dans les yeux et tu l'as promis.",
+        "afraid": "Tu as entendu ? Il y a quelqu'un en bas.",
+        "calm": "Respire. Tout va bien se passer.",
+        "sarcastic": "Oh, formidable. Encore une idée brillante du comité.",
+        "whispering": "Pas un bruit. Ils sont juste derrière la porte.",
+        "shouting": "Faites sortir tout le monde du bâtiment, tout de suite !",
+        "dramatic": "Ce soir, la ville se souviendra de mon nom."
+      }
+    },
+    "es": {
+      "label": "Spanish",
+      "lines": {
+        "everyday": ["Buenos días. ¿Dormiste bien anoche?", "Otra vez dejé las llaves en la mesa de la cocina.", "Tomemos un café antes de la reunión."],
+        "questions": ["¿Dónde estaba usted el martes por la noche? — En casa, leyendo.", "¿Me escucha bien? — Sí, perfectamente."],
+        "statements": ["El tren sale a las siete en punto.", "Este informe debe estar terminado antes del viernes."],
+        "names": ["Demos la bienvenida a María González, Jean-Baptiste Pierre y Akira Tanaka.", "Conocimos al profesor Olusegun Adeyemi en Montreal."],
+        "numbers": ["El total es de cuatro mil trescientos veintisiete dólares.", "Llámame al cinco uno cuatro, cinco cinco cinco, cero uno nueve dos."],
+        "short": ["Para.", "Hoy no.", "Ven aquí, por favor.", "Lo sé."],
+        "long": ["Cuando por fin pasó la tormenta, los vecinos bajaron al puerto, contaron los barcos y, en silencio, le agradecieron al mar por haberlos salvado a todos."],
+        "pauses": ["Bueno... lo pensé. Y sinceramente — no estoy seguro.", "Primero, escuchamos. Después, decidimos. Por último, actuamos."],
+        "pronunciation": ["Tres tristes tigres tragaban trigo en un trigal.", "El perro de San Roque no tiene rabo porque Ramón Ramírez se lo ha robado."],
+        "rhythm": ["Despacio, con cuidado, abrió la puerta.", "¡Corre! ¡Ya! ¡No mires atrás!"]
+      },
+      "emotion_lines": {
+        "neutral": "La reunión está programada para las diez en la sala principal.",
+        "happy": "¡Lo logramos! ¡No puedo creer que lo logramos!",
+        "sad": "Esperé toda la noche, pero ella nunca volvió a casa.",
+        "angry": "Me lo prometiste. Me miraste a los ojos y me lo prometiste.",
+        "afraid": "¿Oíste eso? Hay alguien abajo.",
+        "calm": "Respira. Todo va a salir bien.",
+        "sarcastic": "Ah, maravilloso. Otra idea brillante del comité.",
+        "whispering": "Silencio. Están justo detrás de la puerta.",
+        "shouting": "¡Saquen a todos del edificio, ahora!",
+        "dramatic": "Esta noche, la ciudad recordará mi nombre."
+      }
+    },
+    "ht": {
+      "label": "Haitian Kreyòl",
+      "lines": {
+        "everyday": ["Bonjou. Ou te dòmi byen yè swa?", "Mwen bliye kle mwen sou tab kwizin nan ankò.", "Ann pran yon kafe anvan reyinyon an kòmanse."],
+        "questions": ["Ki kote ou te ye madi swa? — Mwen te lakay mwen, m t ap li.", "Ou tande m byen? — Wi, byen klè."],
+        "statements": ["Tren an pati a sètè egzakteman.", "Rapò sa a dwe fini anvan vandredi."],
+        "names": ["Ann akeyi Mari Jozèf, Jan Batis Pyè ak Akira Tanaka.", "Nou te rankontre pwofesè Wòdlin Desalin nan Monreyal."],
+        "numbers": ["Total la se kat mil twa san vennsèt dola.", "Rele m nan senk en kat, senk senk senk, zewo en nèf de."],
+        "short": ["Rete.", "Pa jodi a.", "Vin isit, tanpri.", "Mwen konnen."],
+        "long": ["Lè tanpèt la te fin pase, moun nan bouk la desann bò lanmè a, yo konte tout bato yo, epi yo di lanmè a mèsi an silans paske li te sove yo tout."],
+        "pauses": ["Enben... mwen te reflechi. E franchman — mwen pa sèten.", "Premye, nou koute. Apre, nou deside. Finalman, nou aji."],
+        "pronunciation": ["Piti piti zwazo fè nich li.", "Bèl dan pa di zanmi."],
+        "rhythm": ["Dousman, avèk atansyon, li louvri pòt la.", "Kouri! Kounye a! Pa gade dèyè!"]
+      },
+      "emotion_lines": {
+        "neutral": "Reyinyon an pwograme pou dizè nan gwo sal la.",
+        "happy": "Nou reyisi! Mwen pa ka kwè nou reyisi!",
+        "sad": "Mwen tann tout lannwit, men li pa janm tounen lakay.",
+        "angry": "Ou te pwomèt mwen. Ou te gade m nan je epi ou te pwomèt.",
+        "afraid": "Ou tande sa? Gen yon moun anba a.",
+        "calm": "Respire. Tout bagay ap byen pase.",
+        "sarcastic": "O, bèl bagay. Yon lòt bèl lide komite a.",
+        "whispering": "Pa fè bwi. Yo dèyè pòt la.",
+        "shouting": "Fè tout moun soti nan bilding nan, kounye a!",
+        "dramatic": "Aswè a, vil la ap sonje non mwen."
+      }
+    }
+  }
+}

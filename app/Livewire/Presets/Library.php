@@ -288,6 +288,10 @@ class Library extends Component
     /** Controls of a category: [field => label], camera controls first, in library order. */
     private function controls(?string $cat = null)
     {
+        if (($cat ?? $this->cat) === \App\Services\Voice\VoiceStudio::PRESET_CATEGORY) {
+            return collect(\App\Services\Voice\VoiceStudio::PRESET_FIELDS); // I12: identity / performance / combined
+        }
+
         return LibraryPreset::whereNull('user_id')->where('category', $cat ?? $this->cat)
             ->selectRaw('field, MIN(field_label) as label, MIN(position) as pos, MIN(id) as first_id')
             ->groupBy('field')->get()
@@ -324,7 +328,7 @@ class Library extends Component
         }
 
         return view('livewire.presets.library', [
-            'categories' => LibraryPreset::CATEGORIES,
+            'categories' => \App\Services\Voice\VoiceStudio::enabled() ? LibraryPreset::CATEGORIES : array_diff_key(LibraryPreset::CATEGORIES, ['character_voice' => 1]),
             'controls' => $controls,
             'groups' => collect($shown)->filter(fn ($f) => $presets->has($f))->mapWithKeys(fn ($f) => [$f => $presets[$f]]),
             'formControls' => $this->form ? $this->formControls() : collect(),

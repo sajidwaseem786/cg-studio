@@ -32,6 +32,12 @@ class VoiceGenerator
             throw new RuntimeException("Choose a voice for {$track->character_name} (character default in Voices, or override on this track).");
         }
         $cfg = $this->gen->assertModel('voice_models', $voice['model'] ?? null);
+        // I12 (H00): Character Voice Studio voices need an active speaker authorization at generation time.
+        if (! empty($voice['voice_profile_id']) && ($profile = \App\Models\VoiceProfile::find($voice['voice_profile_id']))) {
+            if ($why = app(\App\Services\Voice\VoiceStudio::class)->authorizationProblem($profile, 'generate', $track->project_id)) {
+                throw new RuntimeException($why);
+            }
+        }
         $gen = AiGeneration::create([
             'project_id' => $track->project_id, 'user_id' => $user->id, 'subject_type' => ShotAudioTrack::class, 'subject_id' => $track->id,
             'purpose' => 'voice_line', 'provider' => 'fal', 'model' => $voice['model'], 'prompt' => $text,
@@ -52,7 +58,7 @@ class VoiceGenerator
             'elevenlabs' => ['text' => $gen->prompt, 'voice' => $v['voice_id'], 'speed' => $v['speed'] ?? 1, 'stability' => 0.5, 'similarity_boost' => 0.75],
             default => ['text' => $gen->prompt, 'output_format' => 'url', 'voice_setting' => array_filter([
                 'voice_id' => $v['voice_id'], 'speed' => $v['speed'] ?? 1, 'vol' => 1, 'pitch' => $v['pitch'] ?? 0, 'emotion' => $v['emotion'] ?? null,
-            ], fn ($x) => $x !== null)],
+            ], fn ($x) => $x !== null)] + (! empty($v['language']) ? ['language_boost' => VoiceStudioGenerator::languageBoost($v['language'])] : []),
         };
     }
 

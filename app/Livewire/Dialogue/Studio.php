@@ -262,6 +262,46 @@ class Studio extends Component
         $this->notice = 'Setup saved. No charge.';
     }
 
+    /** I12: per-line performance preset; the speaker's voice identity follows the character, not the screen position. */
+    public function setLinePerformance(int $id, ?string $presetId, \App\Services\Voice\VoiceStudio $vs): void
+    {
+        $this->authorize('update', $this->project);
+        $track = $this->shot->audioTracks()->with('character')->findOrFail($id);
+        try {
+            $perf = $vs->setTrackPerformance($track, $presetId ? (int) $presetId : null, auth()->user());
+        } catch (\RuntimeException $e) {
+            $this->notice = $e->getMessage();
+
+            return;
+        }
+        $this->notice = $perf ? "Line {$id}: “{$perf->name}” delivery." : "Line {$id}: character default delivery.";
+    }
+
+    /** Paid (confirmed in the browser with the quotation): text-to-speech for ONE speaker's line → new audio version. */
+    public function generateLine(int $id, \App\Services\Ai\VoiceGenerator $g): void
+    {
+        $this->authorize('update', $this->project);
+        $track = $this->shot->audioTracks()->findOrFail($id);
+        try {
+            $g->start($track, auth()->user());
+        } catch (\RuntimeException $e) {
+            $this->notice = $e->getMessage();
+
+            return;
+        }
+        $this->notice = "Dialogue audio requested for {$track->character_name}. Review and approve it here when it arrives.";
+    }
+
+    public function reviewLine(int $id, string $status, \App\Services\Generation\GenerationService $s): void
+    {
+        $this->authorize('update', $this->project);
+        abort_unless(in_array($status, ['approved', 'rejected'], true), 422);
+        $track = $this->shot->audioTracks()->findOrFail($id);
+        abort_unless($track->asset, 404);
+        $s->review($track->asset, $status);
+        $this->notice = "{$track->character_name} line audio is now ".(\App\Models\Asset::STATUSES[$status] ?? $status).'.';
+    }
+
     /** Paid: one approved line → Kling LipSync → new pending take. Runs only from the confirmed quotation. */
     public function confirmLipSync(\App\Services\Ai\V140Generator $g): void
     {
@@ -306,6 +346,9 @@ class Studio extends Component
             'issues' => $this->issues(), 'snapshot' => $this->snapshot(),
             'lipModels' => $lm = \App\Services\Generation\GenerationService::models('lipsync_models'),
             'lipEstimate' => \App\Services\Generation\GenerationService::estimate($lm[$this->lipModel] ?? reset($lm) ?: null, (float) $this->shot->duration_seconds),
+            'speakerVoices' => \App\Models\Character::where('project_id', $this->project->id)->get()->mapWithKeys(fn ($c) => ['c'.$c->id => $c->default_voice_preset_id ? ($c->voice['label'] ?? 'Character voice preset') : null])->filter()->all(),
+            'trackModels' => $this->tracks()->keyBy('id'),
+            'perfPresets' => \App\Services\Voice\VoiceStudio::enabled() ? \App\Models\LibraryPreset::visibleTo(auth()->id())->where('category', \App\Services\Voice\VoiceStudio::PRESET_CATEGORY)->where('field', 'voice|performance')->orderByRaw('user_id is not null')->orderBy('id')->get() : collect(),
             'syncable' => $this->tracks()->filter(fn ($t) => $t->asset?->status === 'approved' && ($this->use[$t->id] ?? true) !== false)->values(),
         ]);
     }

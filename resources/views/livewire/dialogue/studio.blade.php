@@ -17,6 +17,7 @@
                 <div class="icard" wire:key="card-{{ $n }}">
                     <b>{{ $i + 1 }}. {{ $speakers[$n] ?? $n }}</b>
                     <p>Identity · {{ count($anchors[$n] ?? []) }} anchor(s)</p>
+                    <p><small>♪ {{ $speakerVoices[$n] ?? 'No character voice preset — existing voice workflow' }}</small></p>
                     <div class="irow">
                         <button type="button" wire:click="move('{{ $n }}', -1)" @disabled($i === 0) aria-label="Move {{ $speakers[$n] ?? $n }} left">←</button>
                         <button type="button" wire:click="move('{{ $n }}', 1)" @disabled($i === count($order) - 1) aria-label="Move {{ $speakers[$n] ?? $n }} right">→</button>
@@ -56,6 +57,24 @@
             <div class="icard" wire:key="line-{{ $l['id'] }}">
                 <b>{{ $l['label'] }} · line {{ $l['id'] }}{{ $l['override'] ? ' · shot override' : '' }}</b>
                 <label><input type="checkbox" style="width:auto" @checked($l['enabled']) wire:change="setLine({{ $l['id'] }}, 'enabled', $event.target.checked)"> Target this dialogue line</label>
+                @php($tm = $trackModels[$l['id']] ?? null)
+                @if ($tm)
+                    {{-- I12: per-speaker dialogue audio, generated / reviewed / approved individually --}}
+                    <div class="irow">
+                        @if (isset($speakerVoices[$l['speaker']]) && $perfPresets->isNotEmpty())
+                            <label style="flex:1">Performance preset<select wire:change="setLinePerformance({{ $l['id'] }}, $event.target.value)"><option value="">Character default delivery</option>@foreach ($perfPresets as $pp)<option value="{{ $pp->id }}" @selected(($tm->voice['performance_preset_id'] ?? null) === $pp->id)>{{ $pp->name }}</option>@endforeach</select></label>
+                        @endif
+                        @php($vcfg = \App\Services\Generation\GenerationService::model('voice_models', $tm->effectiveVoice()['model'] ?? null))
+                        @php($lest = \App\Services\Generation\GenerationService::estimate($vcfg, mb_strlen((string) $tm->text)))
+                        <button type="button" wire:click="generateLine({{ $l['id'] }})" wire:confirm="Generate this line for {{ $l['label'] }} with a paid fal.ai request ({{ $lest !== null ? 'about $'.number_format($lest, 3) : 'price not set' }})? Existing approved audio is kept; the result is a new version." @disabled(! $tm->effectiveVoice() || ! \App\Services\Ai\FalClient::configured())>✦ Generate line audio · {{ $lest !== null ? '$'.number_format($lest, 3) : '—' }}</button>
+                    </div>
+                    @if ($tm->asset?->currentVersion)
+                        <audio src="{{ route('assets.file', $tm->asset->currentVersion) }}" controls preload="none" style="width:100%"></audio>
+                        <div class="irow"><small>Audio: {{ \App\Models\Asset::STATUSES[$tm->asset->status] ?? $tm->asset->status }} · {{ $tm->asset->versions()->count() }} version(s)</small>
+                            @if ($tm->asset->status !== 'approved')<button type="button" wire:click="reviewLine({{ $l['id'] }}, 'approved')">✓ Approve audio</button>@endif
+                            @if ($tm->asset->status !== 'rejected')<button type="button" wire:click="reviewLine({{ $l['id'] }}, 'rejected')">✕ Reject</button>@endif</div>
+                    @endif
+                @endif
                 <label>Dialogue<textarea rows="2" wire:change="setLine({{ $l['id'] }}, 'text', $event.target.value)" maxlength="2000">{{ $l['text'] }}</textarea></label>
                 <div class="irow">
                     <label style="flex:2">Voice reference / preset<input value="{{ $l['voice'] }}" wire:change="setLine({{ $l['id'] }}, 'voice', $event.target.value)" maxlength="200"></label>

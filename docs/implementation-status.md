@@ -26,3 +26,31 @@ Source authority: `reference/v1.40/` (see CLAUDE.md). Admin Panel and Quick Crea
 
 ## Tests
 `php artisan test` → all passing (includes `tests/Feature/V140FeaturesTest.php`). No test calls fal.ai.
+
+## V1.40.1 — I12 Character Voice Studio (13 Dec 2026)
+| Area | Route | Status |
+|---|---|---|
+| 12-step voice wizard (identity, authorization, method, room, scripts, record/upload, validation, coverage, configure, confirm, test, review/presets) | `/projects/{p}/voice-studio/{profile?}` | Done; flag `CGSTUDIO_I12` |
+| Instant cloning (MiniMax voice-clone) + test lines (speech-02-hd) + STS (Chatterbox) | — | Wired; quoted and confirmed; clone + test line **live-tested 13 Dec 2026** (~$1.53); STS untested live |
+| Professional training (ElevenLabs) | — | **Not connected**, shown as unavailable |
+| Voice presets (identity / performance / combined, 12 standard performance presets) | `/presets` | Done |
+| Integrations: Characters & Voices, Audio tab, I11, Review player, Overview readiness | — | Done |
+| Speaker authorization + revocation enforced on every generation path | — | Done |
+
+Full package: [docs/v1.40.1/README.md](v1.40.1/README.md). Tests: 104 passed.
+
+## Quick Creation — routes 02–08 + My creations (13 Dec 2026)
+Built at the Product Owner's request (previously deferred). Flag `CGSTUDIO_QUICK` (default on).
+
+| Route | Path | Status |
+|---|---|---|
+| 02 Quick Creation | `/create` | Done (prototype page-02) |
+| 03 Image Creation | `/create/image` | Done; FLUX.2 [pro] / [pro] Edit, quoted and confirmed; **real call untested** |
+| 04 Video Creation | `/create/video` | Done; Kling 2.5 Turbo Pro / Kling O3 / Veo 3.1 Fast from a start (+ end) frame; **real call untested** |
+| 05 Character Creation | `/create/character` | Done (free, versioned, explicit approval) |
+| 06 Environment Creation | `/create/environment` | Done (free, "Approve location" saves a new approved version) |
+| 07 Voice & Human Performance | `/create/performance` | Done; reference ≤ 30 s + consent → Recast / Wan Animate; **real call untested** |
+| 08 Sound & Music | `/create/sound` | Done; ElevenLabs SFX V2, Stable Audio 2.5, ElevenLabs Music; **real call untested** |
+| My creations | `/create/library` | Done (filter, inspect, approve / reject, reuse, download; import "Coming soon") |
+
+Storage: one hidden workspace per user (`projects.kind = quick`), table `quick_creations`. Tests: `tests/Feature/QuickCreationTest.php` (12). Full suite 116 passed.

@@ -148,3 +148,4 @@ document.addEventListener('input', (event) => {
 });
 import './world';
 import './annotate';
+import './voice-recorder';

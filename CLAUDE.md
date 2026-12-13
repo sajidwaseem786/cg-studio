@@ -16,7 +16,7 @@ Laravel 12 + Livewire 3 + Vite. MySQL `cg_film` (XAMPP). Tests: `php artisan tes
 - Never print or commit secrets (`FAL_KEY` lives in `.env`). No secrets in client JS, prompts, logs.
 - Max 30 s per generation, no automatic segmentation. Max 5 speakers per dialogue shot (I11).
 - Annotation marks (I10) are metadata — never baked into source or output media. Square X is the only source of the removal mask (white = remove, black = preserve).
-- Deferred by the Product Owner: Admin Panel (24 admin routes) and Quick Creation (route 02).
+- Deferred by the Product Owner: Admin Panel (24 admin routes). Quick Creation (routes 02–08 + My creations) was built on 13 Dec 2026 at the owner's request.
 
 ## Conventions
 - Prototype CSS lives verbatim in `resources/css/studio.css`; reuse its classes rather than inventing styles.

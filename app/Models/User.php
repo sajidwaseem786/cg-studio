@@ -58,9 +58,10 @@ class User extends Authenticatable
         static::created(fn (User $u) => \App\Services\CoinWallet::grantRegistration($u));
     }
 
+    /** Film projects. The hidden Quick Creation workspace (kind = quick) is not a project in the UI. */
     public function projects(): HasMany
     {
-        return $this->hasMany(Project::class);
+        return $this->hasMany(Project::class)->where('kind', 'film');
     }
 
     public function storageLimitBytes(): int
@@ -71,7 +72,7 @@ class User extends Authenticatable
 
     public function storageUsedBytes(): int
     {
-        return (int) AssetVersion::whereIn('asset_id', Asset::whereIn('project_id', $this->projects()->withTrashed()->select('id'))->select('id'))
+        return (int) AssetVersion::whereIn('asset_id', Asset::whereIn('project_id', Project::withTrashed()->where('user_id', $this->id)->select('id'))->select('id'))
             ->sum('size_bytes');
     }
 }

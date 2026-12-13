@@ -93,6 +93,8 @@ class GenerationService
             // first output megapixel + one extra megapixel per reference image (sent at ≤ 1024 px)
             'megapixel' => $price + (float) ($cfg['price_extra_mp'] ?? 0) * max(0, $units),
             'megapixel_rounded' => $price * max(1, (int) ceil($units)), // $units = output megapixels
+            'request' => (float) $price, // flat price per generation
+            'minute_rounded' => $price * max(1, (int) ceil($units / 60)), // $units = seconds, billed per started minute
             'second' => $price * max(isset($cfg['billing_step']) ? ceil($units / $cfg['billing_step']) * $cfg['billing_step'] : $units, (float) ($cfg['min_units'] ?? 0)),
             default => $price * max($units, (float) ($cfg['min_units'] ?? 0)),
         };
@@ -114,7 +116,7 @@ class GenerationService
     public static function unitLabel(?array $cfg): string
     {
         return match ($cfg['price_unit'] ?? '') {
-            'second' => 'per second of video', '1k_chars' => 'per 1,000 characters', 'megapixel' => 'per image', default => 'per request',
+            'second' => 'per second of video', '1k_chars' => 'per 1,000 characters', 'megapixel' => 'per image', 'request' => 'per generation', 'minute_rounded' => 'per started minute', default => 'per request',
         };
     }
 
@@ -278,7 +280,17 @@ class GenerationService
         if (! $cfg) {
             throw new RuntimeException('Choose a voice model.');
         }
-        if (! in_array($v['voice_id'] ?? null, $cfg['voices'], true)) {
+        // I12 (H00): an approved, authorized Character Voice Studio voice is valid for its own provider model only.
+        $profile = ! empty($v['voice_profile_id']) ? \App\Models\VoiceProfile::find($v['voice_profile_id']) : null;
+        if ($profile) {
+            if ($profile->status !== 'approved' || $profile->provider_voice_id !== ($v['voice_id'] ?? null)
+                || (\App\Services\Voice\VoiceStudio::provider($profile->provider_model)['tts_model'] ?? null) !== $v['model']) {
+                throw new RuntimeException('This character voice is not approved for this model.');
+            }
+            if ($why = app(\App\Services\Voice\VoiceStudio::class)->authorizationProblem($profile)) {
+                throw new RuntimeException($why);
+            }
+        } elseif (! in_array($v['voice_id'] ?? null, $cfg['voices'], true)) {
             throw new RuntimeException('Choose a voice from the list.');
         }
         $speed = (float) ($v['speed'] ?? 1);
@@ -289,8 +301,10 @@ class GenerationService
         }
         $emotion = $v['emotion'] ?? '';
 
-        return ['model' => $v['model'], 'voice_id' => $v['voice_id'], 'speed' => round($speed, 2), 'pitch' => $pitch,
-            'emotion' => in_array($emotion, $cfg['emotions'], true) ? $emotion : null];
+        return array_filter(['model' => $v['model'], 'voice_id' => $v['voice_id'], 'speed' => round($speed, 2), 'pitch' => $pitch,
+            'emotion' => in_array($emotion, $cfg['emotions'], true) ? $emotion : null]
+            + ($profile ? ['voice_profile_id' => $profile->id, 'preset_id' => $v['preset_id'] ?? null, 'performance_preset_id' => $v['performance_preset_id'] ?? null,
+                'language' => $v['language'] ?? $profile->primary_language, 'label' => $v['label'] ?? $profile->name] : []), fn ($x, $k) => $x !== null || $k === 'emotion', ARRAY_FILTER_USE_BOTH);
     }
 
     /**

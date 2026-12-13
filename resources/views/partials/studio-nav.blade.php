@@ -5,8 +5,9 @@
     if ($navProject && ! is_object($navProject)) { $navProject = \App\Models\Project::find($navProject); }
     if ($navProject && auth()->user()?->cannot('view', $navProject)) { $navProject = null; }
     // Like the prototype, the sidebar always has an active project: the last one opened, else the most recent.
-    $navProject ??= (session('cg_active_project') ? \App\Models\Project::where('user_id', auth()->id())->find(session('cg_active_project')) : null)
-        ?? \App\Models\Project::where('user_id', auth()->id())->latest('updated_at')->first();
+    if ($navProject && $navProject->kind === 'quick') { $navProject = null; }
+    $navProject ??= (session('cg_active_project') ? \App\Models\Project::where('user_id', auth()->id())->where('kind', 'film')->find(session('cg_active_project')) : null)
+        ?? \App\Models\Project::where('user_id', auth()->id())->where('kind', 'film')->latest('updated_at')->first();
     if ($navProject) { session(['cg_active_project' => $navProject->id]); }
 
     $tab = request()->query('tab');
@@ -52,6 +53,7 @@
             ['▧', 'Production Assets', $pr('assets.index', ['view' => 'production']), false, null],
             ['▧', 'Final Shot Image', $p ? $shotLink('frames') : null, $is('shots.show') && $tab === 'frames', null],
             ['♫', 'Dialogue & Performance', $pr('generation.voices'), $is('generation.voices', 'dialogue.*') || ($is('generation.shot') && in_array($tab, ['audio', 'performance'], true)), null],
+            ...(\App\Services\Voice\VoiceStudio::enabled() ? [['♪', 'Character Voice Studio', $pr('voice.studio'), $is('voice.*'), null]] : []),
             ['✦', 'Generation Overview', $pr('generation.overview'), $is('generation.overview'), null, true],
             ['▷', 'Final Video', $pr('generation.index'), $is('generation.index', 'generation.jobs') || ($is('generation.shot') && ! in_array($tab, ['audio', 'performance'], true)), null],
             ['◫', 'Multi-Camera Studio', $pr('multicam.index'), $is('multicam.*'), null],
@@ -74,6 +76,28 @@
             ['◫', 'Storage & Subscriptions', route('subscriptions.index'), $is('subscriptions.*'), null, true, true],
         ],
     ];
+    // Quick Creation area (prototype data-scope="quick"): standalone tools, no project context.
+    $quickArea = $is('quick.*') && \App\Services\Quick\QuickStudio::enabled();
+    if ($quickArea) {
+        $groups = [
+            'CREATE' => [
+                ['▧', 'Image Creation', route('quick.image'), $is('quick.image'), null],
+                ['▷', 'Video Creation', route('quick.video'), $is('quick.video'), null],
+                ['♙', 'Character Creation', route('quick.character'), $is('quick.character'), null],
+                ['◇', 'Environment Creation', route('quick.environment'), $is('quick.environment'), null],
+                ['◉', 'Voice & Human Performance', route('quick.performance'), $is('quick.performance'), null],
+                ['♫', 'Sound & Music', route('quick.sound'), $is('quick.sound'), null],
+            ],
+            'PRESET SETTINGS' => [
+                ['▦', 'Universal Preset Manager', route('presets.index'), false, null],
+                ['✦', 'AI Generation Presets', route('presets.ai'), false, null],
+            ],
+            'RESOURCES' => [
+                ['◎', 'Camera movements', route('camera.library'), false, null, true],
+                ['▧', 'My creations', route('quick.library'), $is('quick.library'), null, true],
+            ],
+        ];
+    }
     // Only one item is highlighted even when two entries share a screen (e.g. Script / Screenplay & Analysis).
     $seen = false;
     foreach ($groups as $g => $items) {
@@ -84,15 +108,15 @@
     // Stage-to-stage footer ("← Previous stage / Next stage →") follows this order.
     $flat = collect($groups)->flatten(1)->filter(fn ($i) => $i[2])->values();
     $at = $flat->search(fn ($i) => $i[3]);
-    $GLOBALS['cgStageNav'] = ($p && $at !== false && $at > 2) ? ['prev' => $flat[$at - 1] ?? null, 'next' => $flat[$at + 1] ?? null, 'area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))] : ['area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))];
+    $GLOBALS['cgStageNav'] = $quickArea ? ['area' => 'quick'] : (($p && $at !== false && $at > 2) ? ['prev' => $flat[$at - 1] ?? null, 'next' => $flat[$at + 1] ?? null, 'area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))] : ['area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))]);
 @endphp
 <nav aria-label="Studio navigation" class="docnav" id="primary-navigation">
     <div class="brand"><div class="brandmark">CG</div><div>CG STUDIO<small>FILMMAKER WORKSPACE</small></div></div>
     <div class="mainnav">
-        <a href="#" class="soon" title="Quick Creation (standalone tools) is not built yet" aria-disabled="true" onclick="return false">✦ &nbsp; Quick Creation</a>
-        <a href="{{ route('projects.index') }}" wire:navigate class="area-active">▣ &nbsp; Project</a>
+        @if (\App\Services\Quick\QuickStudio::enabled())<a href="{{ route('quick.index') }}" wire:navigate @class(['area-active' => $quickArea])>✦ &nbsp; Quick Creation</a>@else<a href="#" class="soon" title="Quick Creation is switched off" aria-disabled="true" onclick="return false">✦ &nbsp; Quick Creation</a>@endif
+        <a href="{{ route('projects.index') }}" wire:navigate @class(['area-active' => ! $quickArea])>▣ &nbsp; Project</a>
     </div>
-    @if ($p)
+    @if ($p && ! $quickArea)
         <a class="projectctx" href="{{ route('projects.overview', $p) }}" wire:navigate>
             <small>ACTIVE PROJECT</small>
             <b class="ellipsis" title="{{ $p->title }}">{{ $p->title }}</b>
@@ -101,7 +125,7 @@
     @endif
     <input aria-label="Find a tool" class="search" id="search" placeholder="Find a tool…" data-nav-search autocomplete="off">
     @foreach ($groups as $label => $items)
-        <div class="navgroup" data-scope="project">
+        <div class="navgroup" data-scope="{{ $quickArea ? 'quick' : 'project' }}">
             <div class="label">{{ $label }}</div>
             @foreach ($items as $it)
                 @php [$icon, $text, $url, $active, $stage] = $it; $plain = $it[5] ?? false; @endphp

@@ -23,7 +23,7 @@
             <header class="topbar">
                 <div class="crumb">
                     <button aria-label="Open menu" class="menu-toggle" id="menu" type="button" aria-controls="primary-navigation" aria-expanded="false" data-nav-toggle>☰</button>
-                    <span id="area">Project</span><span class="crumbsep">/</span><b id="current">{{ $title ?? 'Projects' }}</b>
+                    <span id="area">{{ request()->routeIs('quick.*') ? 'Quick Creation' : 'Project' }}</span><span class="crumbsep">/</span><b id="current">{{ $title ?? 'Projects' }}</b>
                 </div>
                 <div class="headtools">
                     <a class="btn" href="{{ route('wiki.index') }}" wire:navigate data-wiki18-open title="Contextual learning guide">? Tips &amp; Learn</a>

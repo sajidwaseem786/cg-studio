@@ -24,7 +24,7 @@ class Character extends Model
 
     protected $fillable = [
         'project_id', 'analysis_character_id', 'folder_id', 'name', 'role', 'age_range', 'description', 'personality',
-        'appearance', 'continuity_notes', 'status', 'approved_at', 'approved_by', 'position', 'voice',
+        'appearance', 'continuity_notes', 'status', 'approved_at', 'approved_by', 'position', 'voice', 'default_voice_preset_id',
     ];
 
     protected $casts = ['approved_at' => 'datetime', 'voice' => 'array'];

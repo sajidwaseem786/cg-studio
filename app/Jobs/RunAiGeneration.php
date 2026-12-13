@@ -46,6 +46,8 @@ class RunAiGeneration implements ShouldQueue
                 'upscale' => app(\App\Services\Ai\UpscaleGenerator::class),
                 'title_animation' => app(\App\Services\Ai\TitleAnimationGenerator::class),
                 'frame_fill', 'dialogue_lipsync', 'multicam_angle' => app(\App\Services\Ai\V140Generator::class),
+                'voice_clone', 'voice_test', 'voice_sts' => app(\App\Services\Ai\VoiceStudioGenerator::class),
+                'quick_image', 'quick_video', 'quick_performance', 'quick_audio' => app(\App\Services\Ai\QuickGenerator::class),
                 default => app(CharacterImageGenerator::class),
             };
             if ($gen->status === 'queued') {

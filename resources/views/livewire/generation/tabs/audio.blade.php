@@ -70,9 +70,16 @@
             </div>
             <div>
                 <p class="field">Voice
-                    @if (! $f['override'])<span class="muted small-text">— {{ $t->character?->voice ? 'character default: ' . $t->character->voice['voice_id'] : 'no default voice set' }}</span>@endif</p>
+                    @if (! $f['override'])<span class="muted small-text">— {{ $t->character?->voice ? 'character default: ' . ($t->character->voice['label'] ?? $t->character->voice['voice_id']) : 'no default voice set' }}</span>@endif</p>
+                @if ($t->character?->default_voice_preset_id && $perfPresets->isNotEmpty())
+                    {{-- I12: character voice preset + per-line performance (identity unchanged, no retraining) --}}
+                    <p class="small-text">♪ Character voice: <b>{{ $t->character->voice['label'] ?? 'Character voice preset' }}</b> · <a href="{{ route('voice.studio', $project) }}" wire:navigate>Voice Studio</a></p>
+                    <label class="field">Performance preset for this line<select wire:change="setTrackPerformance({{ $t->id }}, $event.target.value)"><option value="">Character default delivery</option>@foreach ($perfPresets as $pp)<option value="{{ $pp->id }}" @selected(($t->voice['performance_preset_id'] ?? null) === $pp->id)>{{ $pp->name }}</option>@endforeach</select></label>
+                @endif
+                @if (empty($t->voice['voice_profile_id']))
                 <label class="check"><input type="checkbox" wire:model.live="tracks.{{ $t->id }}.override"> Use a different voice in this shot</label>
-                @if ($f['override'])
+                @endif
+                @if ($f['override'] && empty($f['voice']['voice_profile_id']))
                     <div class="grid2 tight">
                         <label class="field">Model<select wire:model.live="tracks.{{ $t->id }}.voice.model">@foreach ($voiceModels as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
                         <label class="field">Voice<select wire:model="tracks.{{ $t->id }}.voice.voice_id"><option value="">Choose…</option>@foreach ($vm['voices'] as $v)<option value="{{ $v }}">{{ str_replace('_', ' ', $v) }}</option>@endforeach</select></label>
@@ -93,7 +100,7 @@
         @error("track_{$t->id}")<p class="error">{{ $message }}</p>@enderror
         <div class="row wrap track-actions">
             <button type="button" wire:click="saveTrack({{ $t->id }})">Save track</button>
-            <button type="button" class="primary" wire:click="generateVoice({{ $t->id }})" @disabled(! $aiReady)>✦ Generate voice</button>
+            <button type="button" class="primary" wire:click="generateVoice({{ $t->id }})" wire:confirm="Generate {{ $t->character_name }}’s line with a paid fal.ai request ({{ $est !== null ? 'about $'.number_format($est, 3) : 'price not set' }})? Approved audio is never overwritten — the result is a new version." @disabled(! $aiReady)>✦ Generate voice</button>
             <span class="upload-inline" x-data="{ up: false }" x-on:livewire-upload-start="up = true" x-on:livewire-upload-finish="up = false" x-on:livewire-upload-error="up = false">
                 <input type="file" wire:model="trackFiles.{{ $t->id }}" accept="audio/*" aria-label="Recorded audio for {{ $t->character_name }}">
                 <button type="button" class="small" wire:click="uploadTrack({{ $t->id }})" wire:loading.attr="disabled" wire:target="trackFiles.{{ $t->id }},uploadTrack">⇧ Use recording</button>

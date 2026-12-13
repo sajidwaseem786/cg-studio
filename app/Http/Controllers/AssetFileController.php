@@ -15,6 +15,10 @@ class AssetFileController extends Controller
     {
         $version->load('asset.project');
         abort_unless($request->user()->can('view', $version->asset->project), 404);
+        // I12: original voice-training recordings are confidential — only the uploader and the project owner may open them.
+        if ($version->asset->context === 'voice_training') {
+            abort_unless(in_array($request->user()->id, [$version->asset->user_id, $version->asset->project->user_id], true), 403);
+        }
 
         $disk = Storage::disk($version->disk);
         abort_unless($disk->exists($version->path), 404);

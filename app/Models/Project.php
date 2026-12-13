@@ -44,6 +44,7 @@ class Project extends Model
     ];
 
     protected $fillable = [
+        'kind',
         'title',
         'type',
         'duration_minutes',
@@ -73,6 +74,24 @@ class Project extends Model
         'frame_rate' => 'integer',
         'target_budget_coins' => 'integer',
     ];
+
+    /** The user's hidden Quick Creation workspace (standalone creations; never listed in Projects). */
+    public static function quickFor(User $user): self
+    {
+        $p = self::where('user_id', $user->id)->where('kind', 'quick')->first();
+        if (! $p) {
+            $p = new self(['kind' => 'quick', 'title' => 'Quick Creation', 'type' => 'short_film', 'duration_minutes' => 1, 'aspect_ratio' => '16:9']);
+            $p->user_id = $user->id;
+            $p->save();
+        }
+
+        return $p;
+    }
+
+    public function isQuick(): bool
+    {
+        return $this->kind === 'quick';
+    }
 
     protected static function booted(): void
     {

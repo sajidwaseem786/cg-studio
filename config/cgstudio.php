@@ -222,11 +222,92 @@ return [
 
         // V1.40 Multi-Camera — a new angle of the locked master performance (prototype candidate: Seedance reference video).
         // 720p, video reference input: $0.14515 per output second (0.6 × $0.2419). Reference video 2–15 s.
+        // Quick Creation · Sound & Music (route 08). Prices and schemas from the fal.ai model pages, 13 Dec 2026.
+        'sound_models' => [
+            'fal-ai/elevenlabs/sound-effects/v2' => [
+                'label' => 'ElevenLabs Sound Effects V2 — ambience & SFX (until 1 Feb 2027)',
+                'help' => 'Sound effects and ambience from a description, 0.5–22 s, optional seamless loop. $0.002 per second. fal.ai removes this model on 1 February 2027.',
+                'adapter' => 'eleven_sfx', 'categories' => ['ambience', 'sfx'], 'min_seconds' => 1, 'max_seconds' => 22, 'formats' => ['mp3', 'wav'],
+                'price' => env('FAL_PRICE_ELEVENLABS_SFX_V2', 0.002), 'price_unit' => 'second', 'available_until' => '2027-02-01',
+            ],
+            'fal-ai/stable-audio-25/text-to-audio' => [
+                'label' => 'Stable Audio 2.5 — music & ambience',
+                'help' => 'Music or atmospheric beds from a description, any length up to 30 s here. $0.20 per generated clip. WAV output.',
+                'adapter' => 'stable_audio', 'categories' => ['music', 'ambience'], 'min_seconds' => 1, 'max_seconds' => 30, 'formats' => ['wav'],
+                'price' => env('FAL_PRICE_STABLE_AUDIO_25', 0.20), 'price_unit' => 'request',
+            ],
+            'fal-ai/elevenlabs/music' => [
+                'label' => 'ElevenLabs Music — instrumental',
+                'help' => 'Instrumental music, 3–30 s here. $0.60 per output minute, rounded up to the minute (so any clip up to 30 s costs $0.60). MP3 output.',
+                'adapter' => 'eleven_music', 'categories' => ['music'], 'min_seconds' => 3, 'max_seconds' => 30, 'formats' => ['mp3'],
+                'price' => env('FAL_PRICE_ELEVENLABS_MUSIC', 0.60), 'price_unit' => 'minute_rounded',
+            ],
+        ],
+
         'reference_video_models' => [
             'bytedance/seedance-2.0/fast/reference-to-video' => [
                 'label' => 'Seedance 2.0 Fast — reference video (new camera angle)',
                 'help' => 'Re-films the locked master performance from the camera you configured. Matching timing is not guaranteed; review every angle.',
                 'price' => env('FAL_PRICE_SEEDANCE_REF_VIDEO', 0.14515), 'price_unit' => 'second', 'durations' => range(4, 15),
+            ],
+        ],
+    ],
+
+    // Quick Creation (routes 02–08 + My creations). Set CGSTUDIO_QUICK=false to hide it; creations are kept.
+    'quick' => [
+        'enabled' => (bool) env('CGSTUDIO_QUICK', true),
+        'max_references' => 3,
+        'max_seconds' => 30, // CG Studio limit per generation (no automatic segmentation)
+    ],
+
+    // V1.40.1 I12 — Character Voice Studio. Set CGSTUDIO_I12=false to hide it; existing data is kept and the V1.40
+    // voice workflow is unchanged. Every requirement shown to the user comes from the selected provider entry below
+    // (no universal durations). Prices: fal.ai list prices 2026-12-13. Provider voices are never transferable.
+    'voice_studio' => [
+        'enabled' => (bool) env('CGSTUDIO_I12', true),
+        'coins_per_usd' => (float) env('CGSTUDIO_COINS_PER_USD', 137), // 1 coin ≈ CAD 0.01 (1,000-coin pack = CAD 9.99) — to confirm
+        'max_upload_mb' => 128,
+        'formats' => ['wav', 'mp3', 'm4a', 'aac', 'ogg', 'oga', 'webm', 'flac'],
+        'providers' => [
+            'fal-ai/minimax/voice-clone' => [
+                'method' => 'instant', 'label' => 'MiniMax Voice Clone (instant)', 'provider' => 'MiniMax via fal.ai', 'connector' => 'fal',
+                'tts_model' => 'fal-ai/minimax/speech-02-hd',
+                'languages' => ['en' => 'validated', 'fr' => 'validated', 'es' => 'validated', 'ht' => 'not validated'],
+                'min_seconds' => 10, 'recommended_seconds' => 60, 'max_pack_seconds' => 300,
+                'controls' => ['emotion', 'speed', 'pitch', 'volume', 'language', 'pronunciation'],
+                'emotions' => ['neutral', 'happy', 'sad', 'angry', 'fearful', 'disgusted', 'surprised'],
+                'emotional_recordings' => 'optional', // the clone works best from consistent, natural speech
+                'processing' => 'About 1 minute',
+                'price' => env('FAL_PRICE_MINIMAX_VOICE_CLONE', 1.50), 'preview_price_1k' => 0.30,
+                'limitations' => ['One combined reference file is sent (accepted samples are joined, up to 5 minutes).',
+                    'The provider deletes a cloned voice that is not used for speech within 7 days — run a voice test soon after cloning.',
+                    'Whispering, shouting and sarcasm are not provider emotions; they are applied as delivery guidance only.',
+                    'Haitian Kreyòl is not in the provider language list (not validated).'],
+                'verification' => 'Speaker authorization recorded in CG Studio (no provider-side verification).',
+                'recurring' => 'None listed by the provider.',
+            ],
+            'elevenlabs/professional-voice-clone' => [
+                'method' => 'professional', 'label' => 'ElevenLabs Professional Voice Clone', 'provider' => 'ElevenLabs (direct account)', 'connector' => 'elevenlabs',
+                'tts_model' => null,
+                'languages' => ['en' => 'validated', 'fr' => 'validated', 'es' => 'validated', 'ht' => 'not validated'],
+                'min_seconds' => 1800, 'recommended_seconds' => 7200, 'max_pack_seconds' => null,
+                'controls' => ['speed', 'stability', 'similarity', 'language'],
+                'emotions' => [],
+                'emotional_recordings' => 'avoid', // provider asks for consistent, neutral single-speaker speech
+                'processing' => 'Several hours of provider training',
+                'price' => null,
+                'limitations' => ['Needs a company ElevenLabs account (Creator plan or above) — not connected in this installation.',
+                    'Only the speaker can verify their own voice (provider CAPTCHA reading step).',
+                    'Singing is not supported. Audio must be a single, consistent speaker.'],
+                'verification' => 'Mandatory provider-side speaker verification controlled by the speaker.',
+                'recurring' => 'Provider subscription required (Creator plan or above).',
+            ],
+        ],
+        'sts_models' => [
+            'fal-ai/chatterbox/speech-to-speech' => [
+                'label' => 'Chatterbox speech-to-speech', 'help' => 'Converts a recorded performance into the character voice using the approved reference samples.',
+                'price' => env('FAL_PRICE_CHATTERBOX_STS', 0.015), 'price_unit' => 'minute',
+                'languages' => ['en' => 'validated', 'fr' => 'not validated', 'es' => 'not validated', 'ht' => 'not validated'],
             ],
         ],
     ],
