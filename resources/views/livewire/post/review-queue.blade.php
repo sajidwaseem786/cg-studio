@@ -7,6 +7,7 @@
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
+    <x-cgux-bar />
     @include('partials.post-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
     @error('queue')<p class="error">{{ $message }}</p>@enderror

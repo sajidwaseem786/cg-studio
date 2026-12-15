@@ -51,3 +51,14 @@ V1.40 prototype's model catalogue and the product specification. Each can be rev
 **Still for the client (Quick Creation)**
 - Confirm decisions 21–23.
 - Approve a small paid test (about $0.03 image, $0.04 sound) before the first real Quick Creation run.
+
+## V1.40 responsive UX amendment (15 Dec 2026)
+Source: `CG_Studio_Studio_Master_v1_40_Sticky_Preset_Assignment.html` + "Fix the layout for desktop, Tablet and phone" prompt.
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 26 | Preset drawer content | The drawer shows the existing Universal Preset Manager: the central `library_presets` (filtered to the workspace's compatible categories) and the AI Generation Presets model choice. There is no second preset store. The "Project" library filter is empty because presets are not stored per project. **To confirm** | §4 of the prompt: "Do not create a second preset system" |
+| 27 | Automatic input mapping | A preset fills the page's own per-field preset loader for its field (the same `preset-picked` event as the visual picker). If there is none, it fills the first free-text field (description / prompt / notes). Merge appends text, Replace replaces it, Selective lets the user tick inputs. Nothing is saved or generated, and "Undo application" restores the previous values. **To confirm** | The prototype applies saved configurations to its demo state; the app's inputs are its real forms |
+| 28 | Launcher on tablet / phone | Sticky only from 1025 px wide, as in the prototype CSS. On tablet and phone the launcher sits in the page flow, under the page header | Copied from the approved prototype (`@media screen and (min-width:1025px)`) |
+| 29 | "Assign to production" content | Quick Creation 03–08: unassigned, with read-only fields and "Import to a project · Coming soon" (decision 25), so Quick Creation never writes project data. 19 Production Assets: the existing Script / Character / Scene / Shot fields, saved with "Save details". 20 and 22: read-only current shot context. **To confirm** | The prototype's assignment selectors are demo data; this keeps the real associations without inventing new links |
+| 30 | Workspaces with no preset input | 23 Timeline, 24 Finishing, world, multicam: the drawer lists compatible presets but reports "This screen has no input that accepts … presets" (Selective still lets the user pick a free-text input where one exists). **To confirm** | The prototype "applies world configuration" to demo data that has no counterpart here yet |

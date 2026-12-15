@@ -72,3 +72,4 @@
             @if ($g->error)<p class="error">{{ $g->error }}</p>@endif</div>
     @endforeach
 </div>
+@include('partials.cgux-shot-context')

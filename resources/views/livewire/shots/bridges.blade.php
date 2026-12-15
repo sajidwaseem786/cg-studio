@@ -7,6 +7,7 @@
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
+    <x-cgux-bar />
     <p class="note small-text">ⓘ No visual transition effects are added here (no dissolves, wipes or fades). Transitions are done in DaVinci Resolve. A bridge is a real shot: once approved, its video is generated from the two frames with fal.ai.</p>
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 

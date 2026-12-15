@@ -11,6 +11,7 @@
             @unless ($editing)<button type="button" class="small" wire:click="openSettings">⚙ Sequence settings</button>@endunless
         </div>
     </div>
+    <x-cgux-bar />
 
     @if ($editing)
         <form wire:submit="saveSettings" class="panel sb-settings">

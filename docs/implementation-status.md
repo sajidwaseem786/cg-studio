@@ -54,3 +54,12 @@ Built at the Product Owner's request (previously deferred). Flag `CGSTUDIO_QUICK
 | My creations | `/create/library` | Done (filter, inspect, approve / reject, reuse, download; import "Coming soon") |
 
 Storage: one hidden workspace per user (`projects.kind = quick`), table `quick_creations`. Tests: `tests/Feature/QuickCreationTest.php` (12). Full suite 116 passed.
+
+## V1.40 responsive UX amendment — sticky preset launcher + "Assign to production" (15 Dec 2026)
+Source: `CG_Studio_Studio_Master_v1_40_Sticky_Preset_Assignment.html` (client file, project root, not committed) and the "Fix the layout for desktop, Tablet and phone" prompt. Report: `docs/ux-amendment/report.md`.
+- **Sticky "Apply an existing preset" launcher** (`x-cgux-bar`) after the page header of the 6 Quick Creation and 11 Project workspaces. It is sticky under the header from 1025 px wide.
+- **Preset drawer** (`aside.cgux-drawer` in the layout + Livewire `Presets\Drawer`): the right-side panel on desktop, a right overlay on tablet and a bottom sheet on phones up to 740 px. Escape closes it and focus returns to the launcher; the open state survives `wire:navigate`. It holds the same Universal Preset Manager (central presets, compatible categories, Merge / Replace / Selective, AI model choice). Applying is free and fills the page's inputs; it can be undone.
+- **"Assign to production"** (`x-cgux-assign`): collapsed details on 03–08, 19, 20 and 22, docked at the bottom on desktop (`resources/js/cgux.js`).
+- Prototype CSS appended verbatim to `resources/css/studio.css`. The QC-SVG Quick Creation artwork is in `App\Support\QuickArt`. The hub has a "Universal Preset Manager" panel.
+- Tests: `tests/Feature/PresetDrawerTest.php` (9) and Playwright `tests/browser` (17 workspaces × 10 resolutions × Chromium / Firefox / WebKit, plus interaction and route tests). Run them with `npx playwright test` while `php artisan serve` and `npm run dev` are running.
+- Decisions 26–30 (`docs/decisions.md`); 26, 27, 29 and 30 are to confirm.

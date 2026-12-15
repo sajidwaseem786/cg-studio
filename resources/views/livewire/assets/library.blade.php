@@ -7,6 +7,7 @@
         </div>
         <a href="{{ route('folders.show', $project) }}" wire:navigate class="btn">▤ Folder view</a>
     </div>
+    <x-cgux-bar />
 
     <livewire:assets.uploader :project="$project" />
 

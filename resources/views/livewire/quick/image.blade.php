@@ -12,7 +12,7 @@
                     <label class="field">Describe the image<textarea rows="3" wire:model.blur="prompt" maxlength="2000" placeholder="A lighthouse keeper on a rainy harbour pier at dusk, holding a lantern"></textarea></label>
                     <div class="tiles">
                         @foreach (\App\Services\Quick\QuickStudio::IMAGE_STYLES as $s => $txt)
-                            <button aria-pressed="{{ $style === $s ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $style === $s]) type="button" wire:click="pickStyle('{{ $s }}')"><x-quick-art :n="$loop->iteration" /><span>{{ $s }}</span><small>Visual reference · {{ $style === $s ? 'Selected' : 'Select' }}</small></button>
+                            <button aria-pressed="{{ $style === $s ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $style === $s]) type="button" wire:click="pickStyle('{{ $s }}')"><x-quick-art :n="$loop->iteration" :art="'style.'.$s" /><span>{{ $s }}</span><small>Visual reference · {{ $style === $s ? 'Selected' : 'Select' }}</small></button>
                         @endforeach
                     </div>
                 </div>
@@ -40,4 +40,5 @@
         </div>
         @include('livewire.quick.partials.results', ['what' => 'images'])
     </div>
+    @include('livewire.quick.partials.assign')
 </div>

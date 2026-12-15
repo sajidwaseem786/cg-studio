@@ -11,6 +11,7 @@
             @if ($v)<a class="btn" href="{{ route('assets.file', ['version' => $v, 'download' => 1]) }}">↓ Download</a>@endif
         </div>
     </div>
+    <x-cgux-bar />
 
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
@@ -101,13 +102,15 @@
                 <label class="field">Context
                     <select wire:model="context">@foreach (\App\Models\Asset::CONTEXTS as $key => $label)<option value="{{ $key }}">{{ $label }}</option>@endforeach</select>
                 </label>
-                <div class="grid2 tight">
-                    <label class="field">Script / draft<input type="text" wire:model="script_ref" maxlength="60" placeholder="e.g. Draft v3"></label>
-                    <label class="field">Character<input type="text" wire:model="character_ref" maxlength="100" placeholder="e.g. Maya"></label>
-                    <label class="field">Scene<input type="text" wire:model="scene_ref" maxlength="30" placeholder="e.g. SC01"></label>
-                    <label class="field">Shot<input type="text" wire:model="shot_ref" maxlength="30" placeholder="e.g. SH03"></label>
-                </div>
-                <p class="muted small-text">ⓘ These become direct links to script, character, scene and shot records when Modules 2–5 are built.</p>
+                <x-cgux-assign hint="Optional links" help="Optional links to the current project. Image and video links are reference associations, not automatic replacements. Saved with “Save details”.">
+                    <div class="grid2 tight">
+                        <label class="field">Script / draft<input type="text" wire:model="script_ref" maxlength="60" placeholder="e.g. Draft v3"></label>
+                        <label class="field">Character<input type="text" wire:model="character_ref" maxlength="100" placeholder="e.g. Maya"></label>
+                        <label class="field">Scene<input type="text" wire:model="scene_ref" maxlength="30" placeholder="e.g. SC01"></label>
+                        <label class="field">Shot<input type="text" wire:model="shot_ref" maxlength="30" placeholder="e.g. SH03"></label>
+                    </div>
+                    <p class="muted small-text">ⓘ These become direct links to script, character, scene and shot records when Modules 2–5 are built.</p>
+                </x-cgux-assign>
                 <label class="field">Tags (comma separated)<input type="text" wire:model="tagsInput" maxlength="500" placeholder="dusk, harbour, wardrobe"></label>
                 <label class="field">Notes<textarea wire:model="description" rows="3" maxlength="5000"></textarea></label>
                 @error('folder_id')<span class="error">{{ $message }}</span>@enderror

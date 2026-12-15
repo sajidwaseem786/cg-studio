@@ -43,14 +43,24 @@
                     </details>
                 </div>
             </header>
+            @php $cguxWs = request()->attributes->get('cgux.workspace'); $cguxWs = $cguxWs && \App\Support\Workspaces::enabled($cguxWs) ? $cguxWs : null; @endphp
             <div class="content" id="content">
-                <div class="studio-screen">{{ $slot }}</div>
-                @if (! empty($stageNav['prev']) || ! empty($stageNav['next']))
-                    <nav class="stagefooter" aria-label="Stages">
-                        @if (! empty($stageNav['prev']))<a class="btn" href="{{ $stageNav['prev'][2] }}" wire:navigate>← Previous stage</a>@else<span></span>@endif
-                        @if (! empty($stageNav['next']))<a class="btn" href="{{ $stageNav['next'][2] }}" wire:navigate>Next stage →</a>@endif
-                    </nav>
-                @endif
+                {{-- V1.40 UX amendment: page wrapper (prototype .doc-page) holding the preset drawer and the workspace. --}}
+                <div class="doc-page cgux-page" @if ($cguxWs) data-ux-workspace="{{ $cguxWs }}" @endif>
+                    @if ($cguxWs)
+                        <aside class="cgux-drawer" id="cgux-drawer" data-ux-route="{{ \App\Support\Workspaces::ALL[$cguxWs][0] }}" hidden aria-labelledby="cgux-title">
+                            <div class="cgux-drawerhead"><div><small>UNIVERSAL PRESET MANAGER</small><h3 id="cgux-title">Apply an existing preset</h3></div><button type="button" class="cgux-close" aria-label="Close preset drawer">✕</button></div>
+                            <livewire:presets.drawer :workspace="$cguxWs" :key="'cgux-'.$cguxWs" />
+                        </aside>
+                    @endif
+                    <div class="studio-screen">{{ $slot }}</div>
+                    @if (! empty($stageNav['prev']) || ! empty($stageNav['next']))
+                        <nav class="stagefooter" aria-label="Stages">
+                            @if (! empty($stageNav['prev']))<a class="btn" href="{{ $stageNav['prev'][2] }}" wire:navigate>← Previous stage</a>@else<span></span>@endif
+                            @if (! empty($stageNav['next']))<a class="btn" href="{{ $stageNav['next'][2] }}" wire:navigate>Next stage →</a>@endif
+                        </nav>
+                    @endif
+                </div>
             </div>
         </main>
     </div>

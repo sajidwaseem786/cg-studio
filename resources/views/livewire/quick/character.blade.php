@@ -12,7 +12,7 @@
                     <div class="tiles">
                         @foreach ($slots as $s => $label)
                             @php $a = $refs[$s] ? \App\Models\Asset::with('currentVersion')->find($refs[$s]) : null; @endphp
-                            <button aria-pressed="{{ $slot === $s ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === $s]) type="button" wire:click="$set('slot', '{{ $s }}')"><x-quick-media :asset="$a" :n="$loop->iteration" :controls="false" /><span>{{ $label }}</span><small>Visual reference · {{ $slot === $s ? 'Selected' : 'Select' }}</small></button>
+                            <button aria-pressed="{{ $slot === $s ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === $s]) type="button" wire:click="$set('slot', '{{ $s }}')"><x-quick-media :asset="$a" :n="$loop->iteration" :controls="false" :art="'character.'.$s" /><span>{{ $label }}</span><small>Visual reference · {{ $slot === $s ? 'Selected' : 'Select' }}</small></button>
                         @endforeach
                     </div>
                     @if ($refs[$slot] ?? null)<button type="button" wire:click="clearRef('{{ $slot }}')">Clear {{ strtolower($slots[$slot]) }}</button>@endif
@@ -35,4 +35,5 @@
             </div>
         </div>
     </div>
+    @include('livewire.quick.partials.assign')
 </div>

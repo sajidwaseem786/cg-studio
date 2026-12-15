@@ -12,6 +12,7 @@
             @if ($next)<a class="btn" href="{{ $next }}" wire:navigate>Next →</a>@endif
         </div>
     </div>
+    <x-cgux-bar />
     @include('partials.post-nav')
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
