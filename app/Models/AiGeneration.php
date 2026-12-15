@@ -23,6 +23,20 @@ class AiGeneration extends Model
         'upscale' => 'Upscale (Topaz)', 'title_animation' => 'Title animation',
     ];
 
+    /**
+     * FI-04: a paid request may not start when an admin price or model change took effect after the screen
+     * the user confirmed was rendered (TrackPriceVersion). The next screen shows the refreshed quote.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function () {
+            $seen = app()->bound('request') ? request()->attributes->get(\App\Http\Middleware\TrackPriceVersion::SEEN) : null;
+            if ($seen !== null && $seen !== \App\Support\Admin\PriceBook::fingerprint()) {
+                throw new \RuntimeException('AI prices or models were updated after this quote was shown. Review the refreshed quote and confirm again — nothing was charged.');
+            }
+        });
+    }
+
     protected $fillable = [
         'project_id', 'user_id', 'subject_type', 'subject_id', 'purpose', 'provider', 'model', 'prompt', 'params', 'reference_asset_ids',
         'status', 'provider_request_id', 'status_url', 'response_url', 'cancel_url', 'estimated_cost', 'error', 'result_asset_ids',

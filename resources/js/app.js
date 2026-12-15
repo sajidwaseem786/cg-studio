@@ -1,5 +1,6 @@
 import './bootstrap';
 import './cinematography';
+import './cgux';
 
 function setNavigationOpen(isOpen) {
     const navigation = document.getElementById('primary-navigation');

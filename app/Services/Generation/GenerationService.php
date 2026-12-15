@@ -61,7 +61,7 @@ class GenerationService
             throw new RuntimeException(self::offMessage());
         }
         if (self::estimate($cfg, 1, $variant ?? ($cfg['resolutions'][0] ?? null)) === null) {
-            throw new RuntimeException("No price is set for {$cfg['label']}. Set it in config/cgstudio.php or .env before generating.");
+            throw new RuntimeException("No price is set for {$cfg['label']}. Paid generation is blocked until an administrator sets a price — nothing was charged.");
         }
 
         return $cfg;
@@ -69,6 +69,10 @@ class GenerationService
 
     public static function offMessage(): string
     {
+        if (\App\Support\Admin\Platform::killSwitch()) {
+            return 'Paid AI generation is temporarily stopped by the platform administrator. Nothing was charged.';
+        }
+
         return filled(config('cgstudio.ai.fal.key'))
             ? 'AI generation is switched off (CGSTUDIO_AI_ENABLED=false in .env).'
             : 'AI generation is not set up yet: add the company fal.ai key as FAL_KEY in the .env file.';

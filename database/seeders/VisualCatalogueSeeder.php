@@ -28,6 +28,11 @@ class VisualCatalogueSeeder extends Seeder
                 'hash' => hash('sha256', json_encode($e)), 'created_at' => $now, 'updated_at' => $now,
             ];
         }
+        // Entries an administrator has revised in the Admin Panel keep their published revision (no silent overwrite).
+        if (\Illuminate\Support\Facades\Schema::hasTable('visual_catalogue_revisions')) {
+            $revised = DB::table('visual_catalogue_revisions')->where('state', 'published')->pluck('vc_id')->flip();
+            $rows = array_values(array_filter($rows, fn ($r) => ! isset($revised[$r['vc_id']])));
+        }
         foreach (array_chunk($rows, 100) as $c) {
             DB::table('visual_catalogue_entries')->upsert($c, ['vc_id'], array_keys($c[0]));
         }

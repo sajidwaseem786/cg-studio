@@ -11,6 +11,7 @@
             <span class="status status-{{ $shot->status }}">{{ $shot->statusLabel() }}</span>
         </div>
     </div>
+    <x-cgux-bar />
 
     <div class="panel review-bar">
         <div class="checklist">

@@ -11,8 +11,8 @@
                     @php $last = $results->firstWhere('status', '!=', 'generating'); @endphp
                     <x-quick-media :asset="$last?->asset" :n="1" />
                     <div class="tiles">
-                        <button aria-pressed="{{ $slot === 'start' ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === 'start']) type="button" wire:click="$set('slot', 'start')"><x-quick-media :asset="$startA" :n="1" :controls="false" /><span>Start frame</span><small>Visual reference · {{ $startA ? 'Chosen' : 'Required' }}</small></button>
-                        <button aria-pressed="{{ $slot === 'end' ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === 'end']) type="button" wire:click="$set('slot', 'end')"><x-quick-media :asset="$endA" :n="2" :controls="false" /><span>End frame</span><small>Visual reference · {{ $endA ? 'Chosen' : (($cfg['adapter'] ?? '') === 'veo' ? 'Required for Veo' : 'Optional') }}</small></button>
+                        <button aria-pressed="{{ $slot === 'start' ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === 'start']) type="button" wire:click="$set('slot', 'start')"><x-quick-media :asset="$startA" :n="1" :controls="false" art="frame.start" /><span>Start frame</span><small>Visual reference · {{ $startA ? 'Chosen' : 'Required' }}</small></button>
+                        <button aria-pressed="{{ $slot === 'end' ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $slot === 'end']) type="button" wire:click="$set('slot', 'end')"><x-quick-media :asset="$endA" :n="2" :controls="false" art="frame.end" /><span>End frame</span><small>Visual reference · {{ $endA ? 'Chosen' : (($cfg['adapter'] ?? '') === 'veo' ? 'Required for Veo' : 'Optional') }}</small></button>
                     </div>
                     @if ($end)<button type="button" wire:click="clearEnd">Remove end frame</button>@endif
                     <label class="field">Describe the motion<textarea rows="2" wire:model.blur="prompt" maxlength="2000" placeholder="She lifts the lantern and turns toward the sea"></textarea></label>
@@ -25,7 +25,7 @@
                     <label class="field">Duration<select wire:model.live="duration">@foreach ($cfg['durations'] ?? [5] as $d)<option value="{{ $d }}">{{ $d }} s</option>@endforeach</select></label>
                     <div class="tiles">
                         @foreach (array_keys(\App\Services\Quick\QuickStudio::MOTIONS) as $m)
-                            <button aria-pressed="{{ $motion === $m ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $motion === $m]) type="button" wire:click="pickMotion('{{ $m }}')"><x-quick-art :n="$loop->iteration" /><span>{{ $m }}</span><small>Visual reference · {{ $motion === $m ? 'Selected' : 'Select' }}</small></button>
+                            <button aria-pressed="{{ $motion === $m ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $motion === $m]) type="button" wire:click="pickMotion('{{ $m }}')"><x-quick-art :n="$loop->iteration" :art="'motion.'.$m" /><span>{{ $m }}</span><small>Visual reference · {{ $motion === $m ? 'Selected' : 'Select' }}</small></button>
                         @endforeach
                     </div>
                     <span class="tag">Quote: {{ $quote === null ? '—' : \App\Services\Voice\VoiceStudio::coins($quote) }} coins</span>
@@ -44,4 +44,5 @@
         </div>
         @include('livewire.quick.partials.results', ['what' => 'videos'])
     </div>
+    @include('livewire.quick.partials.assign')
 </div>

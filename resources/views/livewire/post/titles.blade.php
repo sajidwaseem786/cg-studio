@@ -7,6 +7,7 @@
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
+    <x-cgux-bar />
     @include('partials.post-nav')
     @unless ($aiReady)<p class="note small-text ai-off-inline"><span class="limited">⚠</span> {{ \App\Services\Generation\GenerationService::offMessage() }} You can still upload title animations.</p>@endunless
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif

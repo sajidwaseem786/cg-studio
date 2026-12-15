@@ -11,6 +11,7 @@
             <span class="status status-{{ $panel->status }}">{{ $panel->statusLabel() }}</span>
         </div>
     </div>
+    <x-cgux-bar />
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
     <div class="detail-grid">

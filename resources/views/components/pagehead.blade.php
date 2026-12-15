@@ -12,3 +12,4 @@
         <div class="toolbar" style="margin:0;justify-content:flex-end">{{ $slot }}</div>
     @endif
 </div>
+<x-cgux-bar />

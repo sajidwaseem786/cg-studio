@@ -27,6 +27,46 @@ class LibraryPreset extends Model
 
     protected $fillable = ['user_id', 'category', 'field', 'field_label', 'name', 'value', 'tags', 'svg', 'meta', 'media', 'is_public', 'position'];
 
+    /** Admin Panel moderation states (PR-10): sharing a custom preset submits it; only "public" is visible to others. */
+    public const MODERATION = ['private' => 'Private', 'pending' => 'Pending review', 'public' => 'Public', 'rejected' => 'Rejected', 'flagged' => 'Flagged'];
+
+    protected static function booted(): void
+    {
+        static::saving(function (self $p) {
+            if ($p->user_id === null || $p->isDirty('moderation_status')) {
+                return; // standard presets and moderator decisions
+            }
+            if (! $p->isDirty('is_public')) {
+                // An approved public preset whose content changes goes back to moderation.
+                if ($p->exists && $p->is_public && $p->isDirty(['name', 'value', 'svg', 'media']) && $p->moderation_status === 'public') {
+                    $p->moderation_status = 'pending';
+                }
+
+                return;
+            }
+            if ($p->is_public && ! \App\Support\Admin\Platform::get('public_sharing')) {
+                if ($p->exists) {
+                    throw new \RuntimeException('Public preset sharing is currently closed by the platform administrator.');
+                }
+                $p->is_public = false; // new preset: kept private while sharing is closed
+            }
+            // A filmmaker can never approve their own submission.
+            $p->moderation_status = $p->is_public ? 'pending' : 'private';
+        });
+    }
+
+    /** What the owner sees about sharing. */
+    public function sharingLabel(): string
+    {
+        return match ($this->moderation_status) {
+            'pending' => 'Submitted · pending moderation',
+            'public' => 'Shared with all studio users',
+            'rejected' => 'Not approved for sharing',
+            'flagged' => 'Flagged · under review',
+            default => 'Private · only you',
+        };
+    }
+
     protected $casts = ['tags' => 'array', 'meta' => 'array', 'media' => 'array', 'is_public' => 'boolean'];
 
     public function user(): BelongsTo
@@ -42,7 +82,8 @@ class LibraryPreset extends Model
     /** Standard presets, plus the user's own and published custom ones. */
     public function scopeVisibleTo(Builder $q, ?int $userId): Builder
     {
-        return $q->where(fn ($w) => $w->whereNull('user_id')->orWhere('user_id', $userId)->orWhere('is_public', true));
+        return $q->where(fn ($w) => $w->whereNull('user_id')->orWhere('user_id', $userId)
+            ->orWhere(fn ($pub) => $pub->where('is_public', true)->where('moderation_status', 'public')));
     }
 
     public function art(): string

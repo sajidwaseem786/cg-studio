@@ -65,3 +65,4 @@
         </form>
     </div>
 </div>
+@include('partials.cgux-shot-context')

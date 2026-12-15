@@ -7,6 +7,7 @@
             <p>Scout the world. Block the action. Record the camera. Reuse the references.</p>
         </div>
     </div>
+    <x-cgux-bar />
     @if ($payload)
         <section class="w29" wire:ignore wire:key="w29-{{ $currentShot->id }}" x-data x-init="window.cgWorld($el, $wire, @js($payload))"></section>
     @else

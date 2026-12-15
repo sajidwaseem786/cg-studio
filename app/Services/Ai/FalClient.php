@@ -17,7 +17,7 @@ class FalClient
 {
     public static function configured(): bool
     {
-        return (bool) config('cgstudio.ai.enabled') && filled(config('cgstudio.ai.fal.key'));
+        return (bool) config('cgstudio.ai.enabled') && filled(config('cgstudio.ai.fal.key')) && ! \App\Support\Admin\Platform::killSwitch();
     }
 
     private function http(int $timeout = 60)
@@ -33,6 +33,10 @@ class FalClient
     /** @return array{request_id:string,status_url:string,response_url:string,cancel_url:?string} */
     public function submit(string $model, array $input): array
     {
+        // Admin Panel emergency stop: enforced by the server before any paid provider request.
+        if (\App\Support\Admin\Platform::killSwitch()) {
+            throw new FalException('Paid generation is temporarily stopped by the platform administrator.');
+        }
         $res = $this->http()->post(rtrim(config('cgstudio.ai.fal.queue_url'), '/').'/'.$model, $input);
         if (! $res->successful() || ! $res->json('request_id')) {
             throw $this->error($res, 'fal.ai did not accept the request');

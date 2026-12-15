@@ -68,7 +68,8 @@ class AiCatalogue
     public static function recommended(string $task): ?string
     {
         $models = self::models($task);
-        $rec = self::task($task)[3] ?? null;
+        // Admin Panel "Recommendations" can set a different default per task.
+        $rec = \App\Support\Admin\Platform::get('recommendations')[$task] ?? (self::task($task)[3] ?? null);
 
         return $rec && isset($models[$rec]) ? $rec : array_key_first($models);
     }

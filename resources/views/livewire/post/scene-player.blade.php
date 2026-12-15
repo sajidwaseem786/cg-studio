@@ -10,6 +10,7 @@
             @if ($nextScene !== null)<a class="btn" href="{{ route('post.review.scene', [$project, $nextScene]) }}" wire:navigate>SC{{ \App\Models\StoryboardPanel::pad((string) $nextScene) }} →</a>@endif
         </div>
     </div>
+    <x-cgux-bar />
     @include('partials.post-nav')
 
     <div class="row wrap">

@@ -56,3 +56,4 @@
         @endforeach
     </div>
 @endif
+@include('partials.cgux-shot-context')

@@ -12,6 +12,7 @@
             <span class="status status-{{ $shot->status }}">Shot {{ strtolower($shot->statusLabel()) }}</span>
         </div>
     </div>
+    <x-cgux-bar />
     @unless (\App\Services\Ai\FalClient::configured())
         <p class="note small-text ai-off-inline"><span class="limited">⚠</span> {{ \App\Services\Generation\GenerationService::offMessage() }} Uploading takes and recorded audio, voices and performance recording still work.</p>
     @endunless

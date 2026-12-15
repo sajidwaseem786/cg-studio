@@ -9,7 +9,7 @@
                     <h4>Audio library</h4>
                     <div class="tiles">
                         @foreach (array_keys(\App\Services\Quick\QuickStudio::SOUND_PRESETS) as $ps)
-                            <button aria-pressed="{{ $preset === $ps ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $preset === $ps]) type="button" wire:click="pickPreset('{{ $ps }}')"><x-quick-art :n="$loop->iteration" /><span>{{ $ps }}</span><small>Visual reference · {{ $preset === $ps ? 'Selected' : 'Select' }}</small></button>
+                            <button aria-pressed="{{ $preset === $ps ? 'true' : 'false' }}" @class(['tile', 'pick', 'selected' => $preset === $ps]) type="button" wire:click="pickPreset('{{ $ps }}')"><x-quick-art :n="$loop->iteration" :art="'sound.'.$ps" /><span>{{ $ps }}</span><small>Visual reference · {{ $preset === $ps ? 'Selected' : 'Select' }}</small></button>
                         @endforeach
                     </div>
                     <button class="tone" type="button" x-data @click="const c = new (window.AudioContext || window.webkitAudioContext)(); const o = c.createOscillator(); const g = c.createGain(); o.frequency.value = 440; g.gain.setValueAtTime(.12, c.currentTime); g.gain.exponentialRampToValueAtTime(.0001, c.currentTime + 1.2); o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 1.2);">Play demo tone</button><small class="muted"> Synthetic tone only, not a generated music asset.</small>
@@ -32,4 +32,5 @@
         </div>
         @include('livewire.quick.partials.results', ['what' => 'audio'])
     </div>
+    @include('livewire.quick.partials.assign')
 </div>

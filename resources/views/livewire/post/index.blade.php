@@ -7,6 +7,7 @@
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
+    <x-cgux-bar />
     @include('partials.post-nav')
 
     <div class="stat-row">

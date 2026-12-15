@@ -7,7 +7,7 @@
     mode:   "append" adds the preset on a new line (default for textareas), "replace" sets it.
 --}}
 @php $fieldList = (array) $fields; $customUrl = route('presets.index', ['control' => $fieldList[0], 'category' => \App\Models\LibraryPreset::where('field', $fieldList[0])->value('category') ?? 'camera', 'create' => 1]); @endphp
-<div class="p20-field" wire:ignore
+<div class="p20-field" wire:ignore data-cgux-fields="{{ json_encode($fieldList) }}" data-cgux-label="{{ $title ?: (\App\Models\LibraryPreset::whereIn('field', $fieldList)->value('field_label') ?? 'Preset field') }}" :data-cgux-tid="tid"
      x-data="{
         tid: 'pf' + Math.random().toString(36).slice(2),
         label: '', ctl: null,
@@ -44,7 +44,7 @@
                     r.click();
                 }
             } else {
-                const append = @js($mode) ? @js($mode) === 'append' : this.ctl.tagName === 'TEXTAREA';
+                const append = d.mode ? d.mode !== 'replace' : (@js($mode) ? @js($mode) === 'append' : this.ctl.tagName === 'TEXTAREA');
                 const cur = this.ctl.value.trim();
                 this.ctl.value = d.clear ? '' : (append && cur && !cur.includes(d.value) ? cur + '\n' + d.value : d.value);
                 this.ctl.dispatchEvent(new Event('input', { bubbles: true }));

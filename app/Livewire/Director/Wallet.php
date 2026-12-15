@@ -157,7 +157,7 @@ class Wallet extends Component
             'allocNames' => CoinAllocation::where('user_id', $u->id)->pluck('recipient', 'id'),
             'ledger' => CoinTransaction::where('user_id', $u->id)->latest('id')->limit(200)->get(),
             'projects' => Project::where('user_id', $u->id)->where('kind', 'film')->pluck('title', 'id'),
-            'pack' => CoinWallet::PACK,
+            'pack' => CoinWallet::pack(),
         ]);
     }
 }

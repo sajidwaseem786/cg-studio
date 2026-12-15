@@ -58,7 +58,7 @@
                                 <div class="pm18-info">
                                     <b>{{ $p->name }}</b>
                                     <small>{{ $p->field_label }} · {{ $categories[$p->category][1] ?? $p->category }}</small>
-                                    <small>{{ $p->user_id === auth()->id() ? ($p->is_public ? 'Shared with all studio users' : 'Private · only you') : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
+                                    <small>{{ $p->user_id === auth()->id() ? $p->sharingLabel() : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
                                 </div>
                                 @if ($p->user_id === auth()->id())
                                     <div class="pm18-actions">
@@ -174,7 +174,7 @@
                             @foreach ($profiles as $p)
                                 <div class="pm18-card" wire:key="pf{{ $p->id }}">
                                     <button type="button" class="p20-card" wire:click="openDetail({{ $p->id }})">{!! $p->visual() !!}<b>{{ $p->name }}</b><small>Apply reusable camera profile</small></button>
-                                    <small class="pm18-scope">{{ $p->user_id === auth()->id() ? ($p->is_public ? 'Shared' : 'Private · only you') : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
+                                    <small class="pm18-scope">{{ $p->user_id === auth()->id() ? $p->sharingLabel() : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
                                 </div>
                             @endforeach
                         </div>
@@ -192,7 +192,7 @@
                                     @else
                                         <div class="pm18-card" wire:key="p{{ $p->id }}">
                                             <button type="button" class="p20-card" wire:click="openDetail({{ $p->id }})">{!! $p->visual() !!}<b>{{ $p->name }}</b><small>{{ $p->tags ? implode(' · ', $p->tags) : 'Custom preset' }}</small></button>
-                                            <small class="pm18-scope">{{ $p->user_id === auth()->id() ? ($p->is_public ? 'Shared' : 'Private · only you') : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
+                                            <small class="pm18-scope">{{ $p->user_id === auth()->id() ? $p->sharingLabel() : 'Shared by '.($p->user?->name ?? 'a studio user') }}</small>
                                         </div>
                                     @endif
                                 @endforeach
