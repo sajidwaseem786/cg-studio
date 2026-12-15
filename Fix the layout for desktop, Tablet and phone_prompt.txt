@@ -1,0 +1,161 @@
+# CG STUDIO V1.40 — Responsive UX Amendment Implementation
+
+Act as a senior full-stack developer, responsive UI/UX engineer and Playwright automated testing specialist.
+
+Implement the approved UX amendment using the supplied `CG_Studio_Studio_Master_v1_40_Sticky_Preset_Assignment.html` as the authoritative visual and functional reference.
+
+The amendment applies to both **Project and Quick Creation modules**.
+
+## 1. Preserve the locked V1.40 baseplate
+
+- Maintain the exact approved cinematic interface.
+- Do not redesign, rename or remove existing functionality.
+- Preserve all 48 Studio Master workspaces.
+- Preserve the Admin Panel without modification.
+- Preserve all existing business rules, presets, AI integrations and financial controls.
+- Make only the changes necessary to implement and validate this UX amendment.
+
+## 2. Desktop UX requirements
+
+### Apply an existing preset — Sticky Top
+
+- Always visible below the navigation header, regardless of the workspace scroll position.
+- Opens a collapsible right-side preset drawer.
+- Drawer content scrolls independently.
+- Opening and closing must not reset selected presets, references or parameters.
+
+### Assign to production — Sticky Bottom
+
+- Always visible at the bottom of the viewport, including when the user scrolls all the way up.
+- Collapsed by default.
+- Expands upward when selected.
+- Preserves existing project, sequence, scene, beat and shot associations.
+- Must not obstruct the preset drawer or other important controls.
+
+### Creative workspace
+
+- Scrolls independently between the top and bottom controls.
+- Automatically adjusts to the available screen space.
+- No overlapping controls, hidden content or unnecessary horizontal scrolling.
+
+## 3. Responsive behavior
+
+- **Desktop:** Sticky top preset launcher, collapsible right drawer and sticky bottom production assignment.
+- **Tablet:** Collapsible right-side overlay drawer and compact production assignment.
+- **Mobile:** Full-width creative workspace, preset bottom drawer and expandable production assignment.
+
+Preserve the responsive breakpoints and visual design from the supplied HTML reference.
+
+Support touch interaction, portrait and landscape orientations, virtual keyboards and mobile safe-area spacing.
+
+## 4. Universal Preset Manager
+
+Both modules must continue using the same centralized Universal Preset Manager.
+
+Preserve:
+
+- Correct SVG illustrations.
+- Canonical preset IDs.
+- Compatible preset filtering.
+- Automatic input mapping.
+- AI model selection.
+- Merge, Replace and Selective application.
+- Learn & Mini Wiki.
+- Preset permissions and versioning.
+- Quotation and coin confirmation rules.
+
+Do not create a second preset system.
+
+Quick Creation must remain independent of film project data.
+
+## 5. Actual interactive browser testing
+
+Install and configure Playwright if necessary.
+
+Run the application through a local HTTP development server and perform actual browser interactions.
+
+Test Chromium, Firefox and WebKit where available.
+
+Test the following screen resolutions:
+
+- 2560 × 1440
+- 1920 × 1080
+- 1536 × 864
+- 1366 × 768
+- 1024 × 768
+- 768 × 1024
+- 430 × 932
+- 390 × 844
+- 375 × 667
+- 320 × 568
+
+Test all six Quick Creation workspaces and all eleven applicable Project workspaces.
+
+## 6. Mandatory acceptance criteria
+
+Verify that:
+
+1. Apply an existing preset remains visible when scrolling to the top, middle and bottom on desktop.
+2. Assign to production remains visible at every desktop scroll position.
+3. Both panels open and close correctly.
+4. Both panels can be opened simultaneously without overlapping.
+5. Drawer content scrolls independently.
+6. All workspace content remains accessible.
+7. Selected presets and production assignments remain intact.
+8. Resizing the browser does not reset creative data.
+9. Mobile preset selection opens as a bottom drawer.
+10. Touch and keyboard interactions function correctly.
+11. Escape closes the active drawer and restores focus.
+12. No unintended horizontal scrolling occurs.
+13. Generate, Save, Review and other important controls remain accessible.
+14. Quick Creation does not modify existing project data.
+15. Preset application remains free.
+16. Paid generation still requires confirmed quotation.
+17. I10 and I11 remain functional.
+18. All 48 Studio Master routes remain accessible.
+19. No new browser console errors or uncaught JavaScript exceptions occur.
+20. The approved visual design remains unchanged.
+
+Use actual browser bounding rectangles to verify sticky positioning, viewport visibility and overlapping elements.
+
+## 7. Automatic correction process
+
+When a test fails:
+
+- Reproduce the issue.
+- Identify the root cause.
+- Implement the smallest appropriate correction.
+- Add a regression test.
+- Rerun the affected tests.
+- Preserve all existing functionality.
+
+Continue correcting implementation defects until all applicable acceptance tests pass. Report any genuine blockers instead of bypassing validations.
+
+Do not introduce temporary workarounds, duplicate components or hardcoded test results.
+
+## 8. Required final deliverables
+
+Provide:
+
+- Updated application source code.
+- Updated Studio Master HTML.
+- Playwright test scripts.
+- Desktop, tablet and mobile screenshots.
+- Responsive acceptance test report.
+- Visual regression report.
+- List of modified files.
+- Passed, failed, blocked and unexecuted tests.
+- Remaining limitations.
+- Git commit reference and rollback instructions.
+
+## 9. Final instructions
+
+Do not merely analyse the project or provide recommendations.
+
+Implement the amendment, execute the interactive browser tests, correct discovered defects and provide evidence of the final results.
+
+Do not claim that a test has passed unless it has actually been executed successfully.
+
+CG Studio V1.40 remains the locked baseplate. The supplied responsive UX amendment is the approved reference for both Project and Quick Creation.
+
+No unauthorized design or functionality changes are permitted.
