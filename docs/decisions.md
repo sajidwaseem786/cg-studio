@@ -62,3 +62,23 @@ Source: `CG_Studio_Studio_Master_v1_40_Sticky_Preset_Assignment.html` + "Fix the
 | 28 | Launcher on tablet / phone | Sticky only from 1025 px wide, as in the prototype CSS. On tablet and phone the launcher sits in the page flow, under the page header | Copied from the approved prototype (`@media screen and (min-width:1025px)`) |
 | 29 | "Assign to production" content | Quick Creation 03–08: unassigned, with read-only fields and "Import to a project · Coming soon" (decision 25), so Quick Creation never writes project data. 19 Production Assets: the existing Script / Character / Scene / Shot fields, saved with "Save details". 20 and 22: read-only current shot context. **To confirm** | The prototype's assignment selectors are demo data; this keeps the real associations without inventing new links |
 | 30 | Workspaces with no preset input | 23 Timeline, 24 Finishing, world, multicam: the drawer lists compatible presets but reports "This screen has no input that accepts … presets" (Selective still lets the user pick a free-text input where one exists). **To confirm** | The prototype "applies world configuration" to demo data that has no counterpart here yet |
+
+
+## V1.40 Admin Panel (15 Dec 2026)
+Source: `reference/prompt-pack-v1.40/prompts/W_Work_On_Administration.txt` + `reference/v1.40/CG_Studio_Admin_Panel_v1_40.html`.
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 31 | Administrator verification | Admins re-enter their password every 30 minutes (configurable in Security), with an attempt limit. Email passcodes / MFA are stored as a proposed policy but not sent. **To confirm** | No mail provider is approved; the prototype sends no email |
+| 32 | Prompt templates | Shown read-only (the compilers are versioned in code). Editing from the panel is disabled. **To confirm** | Editable templates could override locked identity / safety rules; not specified |
+| 33 | Existing public presets | Presets that were already public before moderation existed stay public. New shares and content edits of public presets go to "Pending review". **To confirm** | Avoid silently hiding presets users already shared |
+| 34 | Catalogue sync, provider connection test, "Add candidate" | Shown disabled. No network calls from the Admin Panel. **To confirm** | A live sync / test calls fal.ai; not authorized |
+| 35 | Studio markup, multi-camera rates, preset operation rates | Not configurable yet. Prices are the provider USD rates with versioned revisions; an empty price means "unknown", which blocks generation. **To confirm** | The prototype marks its rates as illustrative; no approved commercial terms |
+| 36 | Roles | Seven roles from the prototype `allowed` map. Every admin can read every page; writes follow the role. Only a Super Admin changes roles; the last active Super Admin cannot be removed. The first Super Admin is granted from the server console (`cgstudio:admin`). **To confirm** | Least privilege, as in prompt W |
+| 37 | Credit adjustments | Admin credits are non-transferable coins (never purchased, shareable coins) and cannot take a balance below zero. **To confirm** | Coins are a local ledger; avoid creating transferable value |
+| 38 | Admin media access | The panel shows project metadata only; no admin download of private media. **To confirm** | Prototype: "no unauthorized private media access" |
+| 39 | 3D world sessions | Read-only list of local rehearsal worlds (free). There are no paid realtime sessions to stop yet. **To confirm** | Realtime world provider is not connected |
+
+**Still for the client (Admin Panel)**
+- Confirm decisions 31–39.
+- Choose who gets the first Super Admin role on the server (`php artisan cgstudio:admin email "Super Admin"`).

@@ -1,6 +1,6 @@
 # Implementation status — V1.40 update (11 Dec 2026)
 
-Source authority: `reference/v1.40/` (see CLAUDE.md). Admin Panel and Quick Creation are **deferred by the Product Owner**.
+Source authority: `reference/v1.40/` (see CLAUDE.md). Quick Creation was built on 13 Dec 2026 and the Admin Panel on 15 Dec 2026 (see the end of this file).
 
 ## Built in this update
 | V1.40 area | Route | Status |
@@ -21,8 +21,7 @@ Source authority: `reference/v1.40/` (see CLAUDE.md). Admin Panel and Quick Crea
 | Multi-Camera Studio (master lock, 2–5 cameras, cut list, JSON/CSV export) | `/projects/{p}/multicam` | Done — Seedance reference video per camera (quoted, confirmed) |
 
 ## Deferred
-- Admin Panel (24 routes) — Product Owner.
-- Quick Creation (routes 02–08 and "My creations") — Product Owner.
+- Nothing deferred any more: Quick Creation was built on 13 Dec 2026, the Admin Panel on 15 Dec 2026.
 
 ## Tests
 `php artisan test` → all passing (includes `tests/Feature/V140FeaturesTest.php`). No test calls fal.ai.
@@ -63,3 +62,16 @@ Source: `CG_Studio_Studio_Master_v1_40_Sticky_Preset_Assignment.html` (client fi
 - Prototype CSS appended verbatim to `resources/css/studio.css`. The QC-SVG Quick Creation artwork is in `App\Support\QuickArt`. The hub has a "Universal Preset Manager" panel.
 - Tests: `tests/Feature/PresetDrawerTest.php` (9) and Playwright `tests/browser` (17 workspaces × 10 resolutions × Chromium / Firefox / WebKit, plus interaction and route tests). Run them with `npx playwright test` while `php artisan serve` and `npm run dev` are running.
 - Decisions 26–30 (`docs/decisions.md`); 26, 27, 29 and 30 are to confirm.
+
+
+## V1.40 Admin Panel (15 Dec 2026, prompt W)
+Separate backend at `/admin` (24 routes + `/admin/confirm`), styled from `CG_Studio_Admin_Panel_v1_40.html`. Report: `docs/admin-panel/report.md`.
+
+| Area | Pages | Status |
+|---|---|---|
+| Access | all | Done: admin roles (`users.admin_role`), 403 for Studio users (TE-05), password re-confirmation every 30 min (decision 31), suspended accounts signed out |
+| Operations | Overview, Generation jobs, 3D world sessions, Collaboration & locks, Resolve exports | Done: live data. Jobs can be stopped with a reason. Worlds, locks and exports are read-only |
+| AI & creative system | Model catalogue, capabilities, recommendations, prompt templates, provider connections | Done: enable/disable endpoints (the Studio hides disabled ones), schema-review notes, default model per task. Prompt templates are read-only (decision 32). Provider page shows only whether the key is configured |
+| Commercial | Pricing, ledger, plans, wallets, reports | Done: versioned price revisions with reason and effective date (FI-04), audited credit adjustments, plan/top-up/retention overrides, read-only wallets, measured reports + CSV exports |
+| Content | Projects, presets & moderation, Mini Wiki, Visual Catalogue | Done: metadata-only projects, moderation queue (PR-10), official presets, text drafts, visual revisions with atomic publish and rollback (VC-04/05) |
+| Account & control | Users, support, security, roles & audit, platform settings | Done: suspend/reactivate, roles (Super Admin only), support cases, security policy, append-only audit + export, emergency stop, public-sharing switch |

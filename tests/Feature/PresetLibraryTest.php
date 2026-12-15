@@ -44,6 +44,9 @@ class PresetLibraryTest extends TestCase
 
         Livewire::actingAs($other)->test(Library::class)->assertDontSee('Rainy dutch');
         $p->update(['is_public' => true]);
+        // PR-10: sharing submits the preset for moderation; others see it only after a moderator publishes it.
+        Livewire::actingAs($other)->test(Library::class)->assertDontSee('Rainy dutch');
+        $p->forceFill(['moderation_status' => 'public'])->save();
         $view = Livewire::actingAs($other)->test(Library::class)->assertSee('Rainy dutch');
         try {
             $view->call('delete', $p->id);

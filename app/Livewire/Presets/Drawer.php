@@ -130,7 +130,7 @@ class Drawer extends Component
             ->whereIn('category', $this->category !== 'All' && in_array($this->category, $cats, true) ? [$this->category] : $cats)
             ->when($this->library === 'CG Studio', fn ($q) => $q->whereNull('user_id'))
             ->when($this->library === 'Personal', fn ($q) => $q->where('user_id', $uid))
-            ->when($this->library === 'Public', fn ($q) => $q->whereNotNull('user_id')->where('user_id', '!=', $uid)->where('is_public', true))
+            ->when($this->library === 'Public', fn ($q) => $q->whereNotNull('user_id')->where('user_id', '!=', $uid)->where('is_public', true)->where('moderation_status', 'public'))
             // Presets are not stored per project (decision 26, to confirm): the Project library is empty.
             ->when($this->library === 'Project', fn ($q) => $q->whereRaw('1 = 0'))
             ->orderByRaw('user_id is not null')->orderBy('category')->orderBy('position')->orderBy('id')

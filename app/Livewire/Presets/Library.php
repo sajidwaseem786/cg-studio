@@ -251,7 +251,14 @@ class Library extends Component
     public function togglePublic(int $id): void
     {
         $p = $this->owned()->findOrFail($id);
-        $p->update(['is_public' => ! $p->is_public]);
+        try {
+            $p->update(['is_public' => ! $p->is_public]);
+        } catch (\RuntimeException $e) {
+            session()->flash('status', $e->getMessage());
+
+            return;
+        }
+        session()->flash('status', $p->is_public ? '“'.$p->name.'” submitted for public sharing — it appears to other users after moderation.' : '“'.$p->name.'” is private again.');
     }
 
     public function delete(int $id): void
@@ -315,7 +322,7 @@ class Library extends Component
             ->orderByRaw('user_id is not null')->orderBy('id')->get()->groupBy('field');
 
         $mine = $this->manage
-            ? LibraryPreset::where(fn ($q) => $this->manageFilter === 'public' ? $q->where('is_public', true) : $q->where('user_id', auth()->id()))
+            ? LibraryPreset::where(fn ($q) => $this->manageFilter === 'public' ? $q->where(fn ($w) => $w->where('is_public', true)->where('moderation_status', 'public')->orWhere(fn ($o) => $o->where('user_id', auth()->id())->where('is_public', true))) : $q->where('user_id', auth()->id()))
                 ->when($this->manageSearch !== '', fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', '%'.$this->manageSearch.'%')->orWhere('tags', 'like', '%'.$this->manageSearch.'%')))
                 ->latest('updated_at')->get()
             : collect();

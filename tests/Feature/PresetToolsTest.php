@@ -97,7 +97,9 @@ class PresetToolsTest extends TestCase
 
         $this->actingAs($owner)->get(route('presets.media', [$p, 'image']))->assertOk();
         $this->actingAs($other)->get(route('presets.media', [$p, 'image']))->assertNotFound();
-        $p->update(['is_public' => true]);
+        $p->update(['is_public' => true]); // PR-10: pending moderation — still private
+        $this->actingAs($other)->get(route('presets.media', [$p, 'image']))->assertNotFound();
+        $p->forceFill(['moderation_status' => 'public'])->save();
         $this->actingAs($other)->get(route('presets.media', [$p, 'image']))->assertOk();
     }
 

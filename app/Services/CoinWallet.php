@@ -29,9 +29,33 @@ class CoinWallet
 
     public const POLICY = ['grace' => 7, 'reminders' => '30, 7, 1'];
 
+    /** Plans as configured in the Admin Panel ("Plan pricing & budgets"), else the V1.40 defaults. */
+    public static function plans(): array
+    {
+        $o = \App\Support\Admin\Platform::get('plans');
+
+        return is_array($o) && count($o) === count(self::PLANS) ? $o : self::PLANS;
+    }
+
+    public static function pack(): array
+    {
+        $o = \App\Support\Admin\Platform::get('pack');
+
+        return is_array($o) ? $o + self::PACK : self::PACK;
+    }
+
+    public static function policy(): array
+    {
+        $o = \App\Support\Admin\Platform::get('policy');
+
+        return is_array($o) ? $o + self::POLICY : self::POLICY;
+    }
+
     public static function plan(User $u): array
     {
-        return self::PLANS[$u->plan ?? 0] ?? self::PLANS[0];
+        $plans = self::plans();
+
+        return $plans[$u->plan ?? 0] ?? $plans[0];
     }
 
     public static function paid(User $u): bool
@@ -75,17 +99,34 @@ class CoinWallet
         });
     }
 
+    /**
+     * Admin Panel credit adjustment (Coin ledger & reconciliation). Always non-transferable (never becomes
+     * purchased, shareable coins); a debit cannot take the allowance below zero. Local ledger only.
+     */
+    public static function adjust(User $u, int $amount, string $detail): CoinTransaction
+    {
+        return self::locked($u, function (User $f) use ($amount, $detail) {
+            if ($amount === 0 || $f->starter_coins + $amount < 0) {
+                throw new RuntimeException('The adjustment would take the non-transferable balance below zero.');
+            }
+            $f->starter_coins += $amount;
+            $f->save();
+
+            return self::log($f, 'Admin adjustment', $amount, 'Non-transferable', $detail);
+        });
+    }
+
     public static function topUp(User $u): void
     {
         self::locked($u, function (User $f) {
-            $f->increment('purchased_coins', self::PACK['coins']);
-            self::log($f, 'Simulated top-up', self::PACK['coins'], 'Purchased', 'CAD $'.number_format(self::PACK['price'], 2));
+            $f->increment('purchased_coins', self::pack()['coins']);
+            self::log($f, 'Simulated top-up', self::pack()['coins'], 'Purchased', 'CAD $'.number_format(self::pack()['price'], 2));
         });
     }
 
     public static function changePlan(User $u, int $i): void
     {
-        if (! isset(self::PLANS[$i]) || $i === (int) $u->plan) {
+        if (! isset(self::plans()[$i]) || $i === (int) $u->plan) {
             return;
         }
         if ($i === 0 && CoinAllocation::where('user_id', $u->id)->where('remaining', '>', 0)->exists()) {
@@ -96,8 +137,8 @@ class CoinWallet
             $f->plan = $i;
             if (! in_array($i, $granted, true)) {
                 $granted[] = $i;
-                $f->starter_coins += self::PLANS[$i]['coins'];
-                self::log($f, 'Starting allowance', self::PLANS[$i]['coins'], 'Non-transferable', self::PLANS[$i]['name']);
+                $f->starter_coins += self::plans()[$i]['coins'];
+                self::log($f, 'Starting allowance', self::plans()[$i]['coins'], 'Non-transferable', self::plans()[$i]['name']);
             }
             $f->plans_granted = $granted;
             $f->save();

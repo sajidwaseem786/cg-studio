@@ -40,7 +40,7 @@ class Subscriptions extends Component
         $last = $p ? ($p->activities()->latest()->value('created_at') ?? $p->updated_at) : null;
 
         return view('livewire.director.subscriptions', [
-            'u' => $u, 'plans' => CoinWallet::PLANS, 'plan' => $plan, 'policy' => CoinWallet::POLICY,
+            'u' => $u, 'plans' => CoinWallet::plans(), 'plan' => $plan, 'policy' => CoinWallet::policy(),
             'p' => $p, 'last' => $last, 'expiry' => $last?->copy()->addDays($plan['days']),
         ]);
     }

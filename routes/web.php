@@ -140,3 +140,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/files/{version}', AssetFileController::class)->name('assets.file');
     Route::get('/account/storage', StorageOverview::class)->name('storage.index');
 });
+// Admin Panel (V1.40, reference/v1.40/CG_Studio_Admin_Panel_v1_40.html) — separate privilege boundary (TE-05).
+Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/confirm', \App\Livewire\Admin\Confirm::class)->name('confirm');
+    Route::redirect('/', '/admin/overview');
+    foreach (array_keys(\App\Support\Admin\Access::pages()) as $page) {
+        Route::get('/'.$page, 'App\\Livewire\\Admin\\'.\Illuminate\Support\Str::studly($page))->name($page);
+    }
+});
