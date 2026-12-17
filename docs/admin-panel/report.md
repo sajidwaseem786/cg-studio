@@ -69,6 +69,15 @@ Other tests in `tests/Feature/AdminPanelTest.php` cover:
 | | Roles & audit | Role matrix, holders, append-only audit trail and its export |
 | | Platform settings | Emergency paid-generation stop, public-sharing switch, budget and world caps |
 
+## Separate administrator sign-in (added 17 Dec 2026)
+
+- **The page:** `/admin/login` uses the Admin Panel's own style, with no Studio navigation.
+- **Who can sign in:** only active accounts with an admin role. A Studio account gets the same error as a wrong password and stays signed out.
+- **Redirects:** signed-out visits to any `/admin/*` page go to this page, and the panel's Sign out returns to it. The Studio keeps its own `/login`.
+- **Password confirmation:** signing in here counts as the 30-minute password confirmation.
+- **Limits and audit:** sign-in is limited to 5 attempts per email and network address, then a 5-minute wait. Successful and refused sign-ins are written to the audit trail.
+- **Tests:** 3 new tests, so the admin suite is now 22 passed. The full suite is 147 passed. The browser smoke test now signs in through `/admin/login` and checks that the demo Studio account is refused there.
+
 ## How the Studio is affected
 
 - **Prices and models.** `PriceBook` applies disabled models and effective price revisions to the Studio configuration on every request and before every queue job.

@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\TrackPriceVersion::class,
         ]);
         $middleware->alias(['admin' => \App\Http\Middleware\EnsureAdmin::class]);
+        // Signed-out visits to the Admin Panel go to its own sign-in page, not the Studio's.
+        $middleware->redirectGuestsTo(fn ($request) => $request->is('admin', 'admin/*') ? route('admin.login') : route('login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

@@ -141,6 +141,17 @@ Route::middleware('auth')->group(function () {
     Route::get('/account/storage', StorageOverview::class)->name('storage.index');
 });
 // Admin Panel (V1.40, reference/v1.40/CG_Studio_Admin_Panel_v1_40.html) — separate privilege boundary (TE-05).
+Route::get('/admin/login', \App\Livewire\Admin\Login::class)->name('admin.login');
+Route::post('/admin/logout', function () {
+    if (auth()->check()) {
+        \App\Support\Admin\Audit::log('Admin signed out');
+    }
+    \Illuminate\Support\Facades\Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+
+    return redirect()->route('admin.login');
+})->middleware('auth')->name('admin.logout');
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/confirm', \App\Livewire\Admin\Confirm::class)->name('confirm');
     Route::redirect('/', '/admin/overview');

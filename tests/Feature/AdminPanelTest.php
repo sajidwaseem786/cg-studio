@@ -88,10 +88,55 @@ class AdminPanelTest extends TestCase
         }
     }
 
-    public function test_guest_is_sent_to_login(): void
+    public function test_guest_is_sent_to_the_admin_login_page(): void
     {
-        $this->get(route('admin.pricing'))->assertRedirect(route('login'));
-        $this->get(route('admin.confirm'))->assertRedirect(route('login'));
+        $this->get(route('admin.pricing'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.confirm'))->assertRedirect(route('admin.login'));
+        $this->get('/admin')->assertRedirect();
+        $this->get(route('admin.login'))->assertOk()->assertSee('Administrator sign in')->assertDontSee('Operations overview');
+        $this->get(route('projects.index'))->assertRedirect(route('login')); // the Studio keeps its own sign-in
+    }
+
+    public function test_admin_login_signs_in_admins_only(): void
+    {
+        $studio = User::factory()->create();
+        Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $studio->email)->set('password', 'password')->call('login')
+            ->assertHasErrors('email')->assertSee('not valid for administrator access');
+        $this->assertGuest();
+
+        $admin = $this->admin('Moderator');
+        Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $admin->email)->set('password', 'wrong')->call('login')->assertHasErrors('email');
+        $this->assertGuest();
+        Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $admin->email)->set('password', 'password')->call('login')
+            ->assertHasNoErrors()->assertRedirect(route('admin.overview'));
+        $this->assertAuthenticatedAs($admin);
+        $this->assertNotNull(session('cg_admin_confirmed_at'), 'signing in counts as the password confirmation');
+        $this->assertTrue(AdminAudit::where('action', 'Admin signed in')->where('user_id', $admin->id)->exists());
+        $this->assertTrue(AdminAudit::where('action', 'Admin sign-in refused')->exists());
+    }
+
+    public function test_admin_login_is_rate_limited_and_refuses_suspended_admins(): void
+    {
+        $admin = $this->admin();
+        for ($i = 0; $i < 5; $i++) {
+            Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $admin->email)->set('password', 'bad')->call('login');
+        }
+        Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $admin->email)->set('password', 'password')->call('login')
+            ->assertHasErrors('email')->assertSee('Too many attempts');
+        $this->assertGuest();
+
+        $suspended = $this->admin('Finance');
+        $suspended->forceFill(['suspended_at' => now()])->save();
+        Livewire::test(\App\Livewire\Admin\Login::class)->set('email', $suspended->email)->set('password', 'password')->call('login')->assertHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_admin_sign_out_returns_to_the_admin_login(): void
+    {
+        $admin = $this->admin();
+        $this->confirmed($admin)->post(route('admin.logout'))->assertRedirect(route('admin.login'));
+        $this->assertGuest();
+        $this->assertTrue(AdminAudit::where('action', 'Admin signed out')->exists());
     }
 
     public function test_admin_must_reconfirm_password_then_every_page_renders(): void

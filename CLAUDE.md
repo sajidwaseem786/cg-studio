@@ -16,7 +16,7 @@ Laravel 12 + Livewire 3 + Vite. MySQL `cg_film` (XAMPP). Tests: `php artisan tes
 - Never print or commit secrets (`FAL_KEY` lives in `.env`). No secrets in client JS, prompts, logs.
 - Max 30 s per generation, no automatic segmentation. Max 5 speakers per dialogue shot (I11).
 - Annotation marks (I10) are metadata — never baked into source or output media. Square X is the only source of the removal mask (white = remove, black = preserve).
-- Quick Creation (routes 02–08 + My creations) was built on 13 Dec 2026 and the Admin Panel (24 routes under `/admin`, prompt W) on 15 Dec 2026, both at the owner's request. Admin pages extend `App\Livewire\Admin\AdminPage`; every admin write calls `authorizeWrite()` and `Audit::log()`. Grant roles with `php artisan cgstudio:admin {email} {role}`.
+- Quick Creation (routes 02–08 + My creations) was built on 13 Dec 2026 and the Admin Panel (24 routes under `/admin`, prompt W) on 15 Dec 2026, both at the owner's request. Admin pages extend `App\Livewire\Admin\AdminPage`; every admin write calls `authorizeWrite()` and `Audit::log()`. Grant roles with `php artisan cgstudio:admin {email} {role}`. Admins sign in at `/admin/login` (separate from the Studio `/login`).
 
 ## Conventions
 - Prototype CSS lives verbatim in `resources/css/studio.css`; reuse its classes rather than inventing styles.

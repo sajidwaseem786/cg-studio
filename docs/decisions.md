@@ -78,7 +78,8 @@ Source: `reference/prompt-pack-v1.40/prompts/W_Work_On_Administration.txt` + `re
 | 37 | Credit adjustments | Admin credits are non-transferable coins (never purchased, shareable coins) and cannot take a balance below zero. **To confirm** | Coins are a local ledger; avoid creating transferable value |
 | 38 | Admin media access | The panel shows project metadata only; no admin download of private media. **To confirm** | Prototype: "no unauthorized private media access" |
 | 39 | 3D world sessions | Read-only list of local rehearsal worlds (free). There are no paid realtime sessions to stop yet. **To confirm** | Realtime world provider is not connected |
+| 40 | Separate administrator sign-in | `/admin/login` is its own page in the Admin Panel style. It signs in only active accounts with an admin role; a Studio account gets the same error as a wrong password and is not signed in. Signed-out visits to `/admin/*` go there, and admin Sign out returns there. Sign-in counts as the 30-minute password confirmation. 5 attempts per email and address, then a 5-minute wait. **To confirm** | Requested by the owner (17 Dec 2026); the Admin Panel prototype has no sign-in screen |
 
 **Still for the client (Admin Panel)**
-- Confirm decisions 31–39.
+- Confirm decisions 31–40.
 - Choose who gets the first Super Admin role on the server (`php artisan cgstudio:admin email "Super Admin"`).

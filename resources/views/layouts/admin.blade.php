@@ -29,7 +29,7 @@
             <span class="status">● {{ \App\Support\Admin\Platform::killSwitch() ? 'Paid generation stopped' : (\App\Services\Ai\FalClient::configured() ? 'Live services' : 'Generation offline · no provider key') }}</span>
             <span class="tag" id="role" title="Your administrator role">{{ $me?->admin_role }}</span>
             <a href="{{ route('projects.index') }}">Studio ↗</a>
-            <form method="POST" action="{{ route('logout') }}" style="margin:0">@csrf<button type="submit">Sign out</button></form>
+            <form method="POST" action="{{ route('admin.logout') }}" style="margin:0">@csrf<button type="submit">Sign out</button></form>
         </div>
     </header>
     <main class="content" id="content">

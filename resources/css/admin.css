@@ -15,3 +15,5 @@ a.navbtn{text-decoration:none}
 .adm-error{color:#f0a6a5;font-size:12px;display:block;margin-top:4px}
 /* Laravel port: links that act like the prototype's B() buttons. */
 a.btn{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#e8eff3;background:#0d1924;border:1px solid #3b5261;border-radius:7px;padding:9px 11px;margin-top:8px}a.btn:hover{border-color:#79d9c2}a.btn svg{width:16px;height:16px}
+/* Laravel port: standalone administrator sign-in page (same palette as the Admin Panel). */
+.adm-auth{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}.adm-auth-box{width:min(440px,100%)}.adm-auth-box .brand{justify-content:center}.adm-auth-box input{width:100%}.adm-auth-box h1{font-size:25px}.adm-auth-box .foot{text-align:center}.adm-auth-box .caption{text-align:center}
