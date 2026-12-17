@@ -16,7 +16,7 @@ class BlockSuspendedUsers
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
-            return redirect()->route('login')->withErrors(['email' => 'This account is suspended. Contact CG Studio support.']);
+            return redirect()->route($request->is('admin', 'admin/*') ? 'admin.login' : 'login')->withErrors(['email' => 'This account is suspended. Contact CG Studio support.']);
         }
 
         return $next($request);

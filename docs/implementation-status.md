@@ -69,7 +69,7 @@ Separate backend at `/admin` (24 routes + `/admin/confirm`), styled from `CG_Stu
 
 | Area | Pages | Status |
 |---|---|---|
-| Access | all | Done: admin roles (`users.admin_role`), 403 for Studio users (TE-05), password re-confirmation every 30 min (decision 31), suspended accounts signed out |
+| Access | all | Done: separate sign-in page `/admin/login` (admins only, decision 40), admin roles (`users.admin_role`), 403 for Studio users (TE-05), password re-confirmation every 30 min (decision 31), suspended accounts signed out |
 | Operations | Overview, Generation jobs, 3D world sessions, Collaboration & locks, Resolve exports | Done: live data. Jobs can be stopped with a reason. Worlds, locks and exports are read-only |
 | AI & creative system | Model catalogue, capabilities, recommendations, prompt templates, provider connections | Done: enable/disable endpoints (the Studio hides disabled ones), schema-review notes, default model per task. Prompt templates are read-only (decision 32). Provider page shows only whether the key is configured |
 | Commercial | Pricing, ledger, plans, wallets, reports | Done: versioned price revisions with reason and effective date (FI-04), audited credit adjustments, plan/top-up/retention overrides, read-only wallets, measured reports + CSV exports |

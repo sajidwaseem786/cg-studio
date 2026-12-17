@@ -7,27 +7,36 @@ const out = process.argv[2] || 'storage/app/playwright/admin';
 const pages = ['overview', 'jobs', 'worlds', 'collaboration', 'exports', 'models', 'capabilities', 'recommendations', 'prompts', 'providers',
     'pricing', 'ledger', 'plans', 'wallets', 'reports', 'projects', 'presets', 'wiki', 'visual-catalogue', 'users', 'support', 'security', 'roles', 'system'];
 
-async function login(browser, email, viewport) {
+async function login(browser, email, viewport, path = '/login') {
     const ctx = await browser.newContext({ viewport });
     const page = await ctx.newPage();
-    await page.goto(base + '/login');
+    await page.goto(base + path);
     await page.fill('input[type=email]', email);
     await page.fill('input[type=password]', 'password');
-    await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+    await Promise.all([page.waitForNavigation(), page.click('main button[type=submit], form button[type=submit]')]);
     return { ctx, page };
 }
 
 const browser = await chromium.launch();
 const problems = [];
 for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
-    const { ctx, page } = await login(browser, 'admin@cgstudio.test', viewport);
+    // Separate administrator sign-in page.
+    const ctx = await browser.newContext({ viewport });
+    const page = await ctx.newPage();
     page.on('console', m => m.type() === 'error' && problems.push(`${label} console: ${m.text()}`));
     page.on('pageerror', e => problems.push(`${label} pageerror: ${e.message}`));
-    await page.goto(base + '/admin/overview');
-    if (page.url().includes('/admin/confirm')) {
-        await page.fill('input[type=password]', 'password');
-        await Promise.all([page.waitForURL('**/admin/overview'), page.click('main button[type=submit]')]);
-    }
+    const g = await page.goto(base + '/admin/pricing');
+    if (!page.url().endsWith('/admin/login')) problems.push(`${label}: signed-out visit went to ${page.url()}`);
+    await page.screenshot({ path: `${out}/${label}-admin-login.png` });
+    // A Studio account is refused on the admin sign-in page.
+    await page.fill('input[type=email]', 'demo@cgstudio.test');
+    await page.fill('input[type=password]', 'password');
+    await page.click('main button[type=submit]');
+    await page.waitForSelector('.adm-error');
+    await page.screenshot({ path: `${out}/${label}-admin-login-refused.png` });
+    await page.fill('input[type=email]', 'admin@cgstudio.test');
+    await page.fill('input[type=password]', 'password');
+    await Promise.all([page.waitForURL('**/admin/pricing'), page.click('main button[type=submit]')]);
     for (const p of pages) {
         const r = await page.goto(base + '/admin/' + p);
         if (r.status() !== 200) problems.push(`${label} ${p}: HTTP ${r.status()}`);
