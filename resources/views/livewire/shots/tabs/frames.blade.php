@@ -1,3 +1,4 @@
+<x-guides-toggle />
 <div class="frames-grid">
     @foreach (\App\Models\Shot::FRAMES as $w => $label)
         @php($f = $shot->frame($w))
@@ -9,7 +10,7 @@
             </div>
             <div class="frame-preview">
                 @if ($f?->currentVersion)
-                    <img src="{{ route('assets.file', $f->currentVersion) }}" alt="{{ $label }} {{ $shot->code() }}">
+                    <div class="v141-frame" x-data x-bind:class="$store.cgGuides.classes()"><img src="{{ route('assets.file', $f->currentVersion) }}" alt="{{ $label }} {{ $shot->code() }}"><span class="v141-guides"><i></i></span></div>
                 @else
                     <span>No {{ strtolower($label) }} yet<br><small>{{ $w === 'start' ? 'How the shot opens' : 'How the shot ends' }}</small></span>
                 @endif
@@ -61,7 +62,7 @@
     <p class="muted small-text">References sent: the storyboard panel image, the approved main image of each character in the shot{{ $shot->start_frame_asset_id ? ', and the start frame (for the end frame)' : '' }}. Lighting and exposure targets are written into the prompt.</p>
     <label class="field">Director notes for AI (optional)<textarea wire:model.live.debounce.500ms="ai.notes" rows="2" maxlength="1000"></textarea><x-preset-field :fields="['asset|frame|description', 'asset|image|light', 'asset|image|composition', 'asset|frame|continuity']" title="Director notes for AI" /></label>
     <details><summary class="small-text">Prompt for the start frame (built from the shot)</summary><p class="mono small-text prompt-preview">{{ $promptStart }}</p></details>
-    <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? '$' . number_format($estimate, 2) . ' per frame' : 'no price set' }}</b> · the result becomes a new Draft version of the frame.</p>
+    <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) . ' per frame' : 'no price set' }}</b> · the result becomes a new Draft version of the frame.</p>
     @error('generate')<p class="error">{{ $message }}</p>@enderror
     <div class="row wrap">
         <button type="button" class="primary" wire:click="generate('start')" @disabled(! $aiReady)>✦ Generate start frame</button>

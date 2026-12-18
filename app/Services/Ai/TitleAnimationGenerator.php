@@ -33,7 +33,7 @@ class TitleAnimationGenerator
             'reference_asset_ids' => [], 'estimated_cost' => GenerationService::estimate($cfg, $duration), 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($t->project, 'ai.started', "Title animation requested for “{$t->title}” with {$cfg['label']} ({$duration} s, est. $".number_format((float) $gen->estimated_cost, 2).')');
+        Activity::log($t->project, 'ai.started', "Title animation requested for “{$t->title}” with {$cfg['label']} ({$duration} s, est. ".\App\Support\Coins::label((float) $gen->estimated_cost).')');
 
         return $gen;
     }

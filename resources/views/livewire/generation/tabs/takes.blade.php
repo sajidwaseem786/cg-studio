@@ -37,7 +37,7 @@
                             <dt>Made by</dt><dd>{{ $g->purposeLabel() }} · job #{{ $g->id }}@if ($g->attempt > 1) (attempt {{ $g->attempt }})@endif</dd>
                             <dt>Model</dt><dd class="mono">{{ $g->model }}</dd>
                             <dt>Settings</dt><dd>{{ collect(['duration' => ($g->params['duration'] ?? null) ? $g->params['duration'] . ' s' : null, 'resolution' => $g->params['resolution'] ?? null])->filter()->implode(' · ') ?: '—' }}</dd>
-                            <dt>Est. cost</dt><dd>{{ $g->estimated_cost !== null ? '$' . number_format($g->estimated_cost, 2) : '—' }}</dd>
+                            <dt>Est. cost</dt><dd>{{ $g->estimated_cost !== null ? \App\Support\Coins::label($g->estimated_cost) : '—' }}</dd>
                             <dt>References</dt><dd class="mini-refs">@foreach (\App\Models\Asset::with('currentVersion')->whereIn('id', $g->reference_asset_ids ?? [])->get() as $r)
                                 @if ($r->type === 'image' && $r->currentVersion)<img src="{{ route('assets.file', $r->currentVersion) }}" alt="{{ $r->title }}" title="{{ $r->title }}">@else<span class="chip" title="{{ $r->title }}">{{ \Illuminate\Support\Str::limit($r->title, 22) }}</span>@endif
                             @endforeach</dd>

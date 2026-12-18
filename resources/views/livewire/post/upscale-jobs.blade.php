@@ -44,7 +44,7 @@
                         <div class="stat"><b>{{ $current->percent() }}%</b><small>processed · {{ $current->items_done }} of {{ $current->workTotal() }} clips upscaled</small></div>
                         <div class="stat"><b>{{ $current->items_failed }}</b><small>failed / cancelled</small></div>
                         <div class="stat"><b>{{ $current->items_skipped }}</b><small>skipped (no approved take…)</small></div>
-                        <div class="stat"><b>${{ number_format($spent, 2) }}</b><small>of est. ${{ number_format($current->estimated_cost, 2) }} · {{ gmdate($current->seconds_total >= 3600 ? 'H:i:s' : 'i:s', (int) $current->seconds_total) }} of video</small></div>
+                        <div class="stat"><b>{{ \App\Support\Coins::label($spent) }}</b><small>of est. {{ \App\Support\Coins::label($current->estimated_cost) }} · {{ gmdate($current->seconds_total >= 3600 ? 'H:i:s' : 'i:s', (int) $current->seconds_total) }} of video</small></div>
                     </div>
                     <div class="meter big"><i style="width: {{ $current->percent() }}%"></i></div>
                     <p class="small-text muted">Started {{ $current->started_at?->format('Y-m-d H:i') ?? '—' }} · last checkpoint {{ $current->heartbeat_at?->diffForHumans() ?? '—' }} @if ($current->finished_at)· finished {{ $current->finished_at->format('Y-m-d H:i') }}@endif</p>
@@ -69,7 +69,7 @@
                                             @if ($it->error)<p @class(['small-text', 'error' => $it->status === 'failed', 'muted' => $it->status !== 'failed'])>{{ $it->error }}</p>@endif
                                         </td>
                                         <td>@if ($it->resultVersion)<a href="{{ route('assets.show', [$project, $it->result_asset_id]) }}" wire:navigate>v{{ $it->resultVersion->version }}</a>@endif</td>
-                                        <td class="nowrap">{{ $it->estimated_cost !== null ? '$' . number_format($it->estimated_cost, 3) : '' }}</td>
+                                        <td class="nowrap">{{ $it->estimated_cost !== null ? \App\Support\Coins::label($it->estimated_cost) : '' }}</td>
                                     </tr>
                                 @empty
                                     <tr><td colspan="8" class="muted">No clips with this status.</td></tr>

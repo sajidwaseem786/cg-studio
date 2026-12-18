@@ -130,6 +130,7 @@ class AssetService
                 'status_changed_at' => now(),
             ]);
             $version = $this->storeVersion($asset, $file, $user, 'Initial upload');
+            app(\App\Services\Media\MediaNaming::class)->nameNew($asset, $user); // AM-012
             Activity::log($project, 'asset.uploaded', "Uploaded {$original} as ".$version->generatedFilename(), $asset);
 
             return $asset;
@@ -173,6 +174,7 @@ class AssetService
                 'note' => $note ? Str::limit($note, 255, '') : null,
             ]);
             $asset->update(['current_version_id' => $version->id]);
+            \App\Services\Media\MediaNaming::probe($version); // AM-006: measured metadata only
         } catch (Throwable $e) {
             Storage::disk($disk)->delete($path);
             throw $e;

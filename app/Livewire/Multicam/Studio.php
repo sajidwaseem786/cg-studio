@@ -235,7 +235,7 @@ class Studio extends Component
         $each = GenerationService::estimate($cfg, $secs);
         $this->quoteWhich = $targets->isEmpty() ? '' : $which;
         $this->quote = $targets->isEmpty() ? 'No cameras to quote.'
-            : $targets->count().' camera(s) × '.($each !== null ? '$'.number_format($each, 2) : 'unknown').' ('.$secs.' s) ≈ '.($each !== null ? '$'.number_format($each * $targets->count(), 2) : 'unknown')
+            : $targets->count().' camera(s) × '.($each !== null ? \App\Support\Coins::label($each) : 'unknown').' ('.$secs.' s) ≈ '.($each !== null ? \App\Support\Coins::label($each * $targets->count()) : 'unknown')
               .' (fal.ai list price). Camera A is not charged again. Each angle arrives as a new pending take; matching timing is not guaranteed.';
     }
 

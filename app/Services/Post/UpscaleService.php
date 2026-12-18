@@ -174,7 +174,7 @@ class UpscaleService
 
             return $job;
         });
-        Activity::log($project, 'upscale.started', "Upscale #{$job->id} ({$job->scope_label}): {$plan['count']} clips, ".gmdate('H:i:s', (int) $plan['seconds']).', est. $'.number_format($plan['cost'], 2));
+        Activity::log($project, 'upscale.started', "Upscale #{$job->id} ({$job->scope_label}): {$plan['count']} clips, ".gmdate('H:i:s', (int) $plan['seconds']).', est. '.\App\Support\Coins::label($plan['cost']));
         AdvanceUpscaleJob::dispatch($job->id);
 
         return $job;

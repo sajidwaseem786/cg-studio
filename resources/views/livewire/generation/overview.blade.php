@@ -42,7 +42,7 @@
                                 <td><input type="checkbox" value="{{ $o['key'] }}" wire:model.live="selected" @disabled($o['status'] !== 'Ready') aria-label="Select {{ $o['shot']->code() }} {{ $o['op'] }}"></td>
                                 <td>{{ $o['shot']->shotCode() }} · {{ $o['op'] }}<br><small class="muted">{{ \Illuminate\Support\Str::limit($o['shot']->purpose ?: $o['shot']->action, 40) }}</small></td>
                                 <td>{{ $o['status'] }}<br><small class="muted">{{ $o['why'] }}</small></td>
-                                <td>{{ $o['usd'] !== null ? '$'.number_format($o['usd'], 2) : '—' }}</td>
+                                <td>{{ $o['usd'] !== null ? \App\Support\Coins::label($o['usd']) : '—' }}</td>
                                 <td><a class="btn small" href="{{ $o['url'] }}" wire:navigate>Open</a></td>
                             </tr>
                         @empty
@@ -52,15 +52,15 @@
                 </table>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-                <div><b>{{ count($selected) }} selected · ${{ number_format($selTotal, 2) }} est.</b><br><small class="muted">fal.ai list prices; each job shows its exact quote before you confirm it.</small></div>
+                <div><b>{{ count($selected) }} selected · {{ \App\Support\Coins::label($selTotal) }} est.</b><br><small class="muted">fal.ai list prices; each job shows its exact quote before you confirm it.</small></div>
                 <button type="button" class="primary" wire:click="$set('confirming', true)" @disabled(! $selected)>Review &amp; confirm generation</button>
             </div>
             @if ($confirming && $selected)
                 <div class="v35-panel" role="dialog" aria-label="Batch quotation" style="margin-top:10px">
-                    <b>Confirm {{ count($selected) }} paid fal.ai job(s) · about ${{ number_format($selTotal, 2) }}</b>
+                    <b>Confirm {{ count($selected) }} paid fal.ai job(s) · about {{ \App\Support\Coins::label($selTotal) }}</b>
                     <p class="muted">Frames use the default frame model from AI presets (text-only when a shot has no reference images); videos use the default final-video model at the nearest supported duration. Each job is sent once — no automatic retries. Every result arrives as a new pending version for review.</p>
                     @unless (\App\Services\Ai\FalClient::configured())<p class="error">{{ \App\Services\Generation\GenerationService::offMessage() }}</p>@endunless
-                    <div class="toolbar"><button type="button" class="primary" wire:click="confirmBatch" wire:confirm="Spend about ${{ number_format($selTotal, 2) }} on {{ count($selected) }} fal.ai job(s)?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('confirming', false)">Cancel</button></div>
+                    <div class="toolbar"><button type="button" class="primary" wire:click="confirmBatch" wire:confirm="Spend about {{ \App\Support\Coins::label($selTotal) }} on {{ count($selected) }} fal.ai job(s)?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('confirming', false)">Cancel</button></div>
                 </div>
             @endif
             @if ($batchReport)<div class="note" role="status">@foreach ($batchReport as $r)<div>{{ $r }}</div>@endforeach</div>@endif

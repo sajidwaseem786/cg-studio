@@ -91,7 +91,7 @@
                             <small class="muted">Planned at {{ rtrim(rtrim(number_format((float) $saved->duration_seconds, 1), '0'), '.') }} s — trim in the edit.</small></label>
                     </div>
                     @php($est = \App\Services\Generation\GenerationService::estimate($vm, (float) $v['duration']))
-                    <p class="estimate small-text">Estimated cost: <b>{{ $est !== null ? '$' . number_format($est, 2) : 'no price set' }}</b></p>
+                    <p class="estimate small-text">Estimated cost: <b>{{ $est !== null ? \App\Support\Coins::label($est) : 'no price set' }}</b></p>
                     @error("video_{$key}")<p class="error">{{ $message }}</p>@enderror
                     <button type="button" class="primary" wire:click="generateVideo('{{ $key }}')" wire:loading.attr="disabled" @disabled(! $aiReady || ! $saved->readyForVideo())>✦ Generate bridge video</button>
                     @if ($jobs->has($saved->id))

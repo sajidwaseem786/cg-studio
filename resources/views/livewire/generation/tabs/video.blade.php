@@ -39,7 +39,7 @@
                 <p class="mono small-text prompt-preview">{{ $prompt }}</p>
                 <p class="small-text muted">Also sent: the approved start frame and end frame images. Kept with the job for lineage: shot settings, camera path, lighting, exposure and calibration.</p>
             </details>
-            <p class="estimate">Estimated cost: <b>{{ $videoEstimate !== null ? '$' . number_format($videoEstimate, 2) : 'no price set' }}</b>
+            <p class="estimate">Estimated cost: <b>{{ $videoEstimate !== null ? \App\Support\Coins::label($videoEstimate) : 'no price set' }}</b>
                 · {{ \App\Services\Generation\GenerationService::unitLabel($videoModels[$video['model']] ?? null) }} · credits are charged in Module 8 (billing).</p>
             @error('video')<p class="error">{{ $message }}</p>@enderror
             <button type="button" class="primary" wire:click="generateVideo" wire:loading.attr="disabled" @disabled(! $aiReady || ! $shot->readyForVideo())>▶ Generate video</button>

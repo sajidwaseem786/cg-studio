@@ -245,7 +245,7 @@
                         <label class="method {{ $gen['model'] === $id ? 'on' : '' }}">
                             <span><input type="radio" wire:model.live="gen.model" value="{{ $id }}"> <b>{{ $m['label'] }}</b></span>
                             <small>{{ $m['help'] }}</small>
-                            <small>Price: {{ is_numeric($m['price'] ?? null) ? '$' . number_format((float) $m['price'], 3) . ' per image' . (! empty($m['needs_references']) ? ' + $' . number_format((float) $m['price_extra_mp'], 3) . ' per reference image' : '') : 'not set' }}</small>
+                            <small>Price: {{ is_numeric($m['price'] ?? null) ? \App\Support\Coins::label((float) $m['price']) . ' per image' . (! empty($m['needs_references']) ? ' + ' . \App\Support\Coins::label((float) $m['price_extra_mp']) . ' per reference image' : '') : 'not set' }}</small>
                         </label>
                     @endforeach
                 </div>
@@ -279,7 +279,7 @@
                 @endif
                 <label class="field">Director notes (optional)<textarea wire:model.live.debounce.500ms="gen.notes" rows="2" maxlength="1000" placeholder="e.g. tired eyes, wind in her hair"></textarea><x-preset-field :fields="['asset|character|expression', 'asset|character|pose', 'asset|character|gaze', 'asset|character|light', 'asset|character|style']" title="Director notes" /></label>
                 <details><summary class="small-text">Prompt sent to fal.ai (built automatically from the profile and look)</summary><p class="mono small-text prompt-preview">{{ $promptPreview }}</p></details>
-                <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? '$' . number_format($estimate, 2) : 'no price set' }}</b> · results arrive as Draft images to review.</p>
+                <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'no price set' }}</b> · results arrive as Draft images to review.</p>
                 @error('generate')<p class="error">{{ $message }}</p>@enderror
                 <button type="submit" class="primary" @disabled(! $aiReady) title="{{ $aiReady ? '' : 'fal.ai is not set up yet' }}">✦ Generate {{ $gen['variations'] }} image(s)</button>
             </form>
@@ -291,7 +291,7 @@
                             <span><b>#{{ $g->id }}</b> · {{ \App\Models\CharacterReference::ROLES[$g->params['view'] ?? 'other'][0] ?? '' }} <span class="status gen-{{ $g->status }}">{{ $g->statusLabel() }}</span></span>
                             @if ($g->isRunning())<button type="button" class="small" wire:click="cancelGeneration({{ $g->id }})">Cancel</button>@endif
                         </div>
-                        <small class="muted">{{ $g->model }} · {{ $g->created_at->diffForHumans() }}{{ $g->estimated_cost !== null ? ' · est. $' . number_format($g->estimated_cost, 3) : '' }}</small>
+                        <small class="muted">{{ $g->model }} · {{ $g->created_at->diffForHumans() }}{{ $g->estimated_cost !== null ? ' · est. ' . \App\Support\Coins::label($g->estimated_cost) : '' }}</small>
                         @if ($g->error)<p class="error">{{ $g->error }}</p>@endif
                         @if ($g->status === 'completed')<small class="muted">→ {{ count($g->result_asset_ids ?? []) }} image(s) added to Reference images as Draft.</small>@endif
                     </div>

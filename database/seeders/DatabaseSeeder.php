@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
         $this->call(DemoFarmAdventureSeeder::class); // 2-minute demo through all modules (incl. post-production)
         $this->call(LibraryPresetSeeder::class); // Preset Settings creative library + demo custom presets
         $this->call(VisualCatalogueSeeder::class); // V1.37 central visual catalogue (Mini Wiki, preset visuals)
-        $this->call(DemoStorySeeder::class); // Story & Synopsis versions + 3D World blocking for the farm demo
+        $this->call(DemoStorySeeder::class);
+        $this->call(DemoRunwareSeeder::class); // V1.41 Runware sample routes and jobs (unverified, no provider call) // Story & Synopsis versions + 3D World blocking for the farm demo
     }
 }

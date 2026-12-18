@@ -14,7 +14,7 @@
         <div class="panel stat"><b>{{ $shots->filter->readyForVideo()->count() }} / {{ $shots->count() }}</b><small>shots ready for video</small></div>
         <div class="panel stat"><b>{{ $shots->filter(fn ($s) => $s->videoAsset)->count() }}</b><small>shots with a video take</small></div>
         <div class="panel stat"><b>{{ $running }}</b><small>jobs running</small>@if ($failed)<small class="error">{{ $failed }} failed — <a href="{{ route('generation.jobs', [$project, 'status' => 'failed']) }}" wire:navigate>see</a></small>@endif</div>
-        <div class="panel stat"><b>${{ number_format($spent, 2) }}</b><small>estimated spend (finished jobs)</small></div>
+        <div class="panel stat"><b>{{ \App\Support\Coins::label($spent) }}</b><small>estimated spend (finished jobs)</small></div>
     </div>
 
     @include('livewire.generation.partials.shot-table')

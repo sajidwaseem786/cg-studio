@@ -143,7 +143,7 @@ class VoiceStudioGenerator
             'reference_asset_ids' => [], 'estimated_cost' => $cost, 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($p->project, 'ai.started', str_replace('_', ' ', $purpose)." requested for voice {$p->name} (est. $".number_format((float) $cost, 2).' · '.VoiceStudio::coins($cost).' coins)');
+        Activity::log($p->project, 'ai.started', str_replace('_', ' ', $purpose)." requested for voice {$p->name} (est. ".\App\Support\Coins::label((float) $cost).')');
 
         return $gen;
     }

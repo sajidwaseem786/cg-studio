@@ -59,7 +59,7 @@
                     <p class="error small-text">This recording is {{ number_format($c->duration_seconds, 1) }} s; {{ $pm['label'] }} needs {{ $pm['min_seconds'] ?? 0 }}–{{ $pm['max_seconds'] }} s. Choose another model or record again.</p>
                 @endif
                 @php($est = \App\Services\Generation\GenerationService::estimate($pm, (float) $c->duration_seconds, $perf['resolution']))
-                <p class="estimate small-text">Estimated cost: <b>{{ $est !== null ? '$' . number_format($est, 2) : 'no price set' }}</b> for {{ number_format($c->duration_seconds, 1) }} s</p>
+                <p class="estimate small-text">Estimated cost: <b>{{ $est !== null ? \App\Support\Coins::label($est) : 'no price set' }}</b> for {{ number_format($c->duration_seconds, 1) }} s</p>
                 @error("perf_{$c->id}")<p class="error">{{ $message }}</p>@enderror
                 <button type="button" class="primary" wire:click="generatePerformance({{ $c->id }})" @disabled(! $aiReady || $c->generation?->isRunning())>✦ Generate AI video from this performance</button>
             </section>

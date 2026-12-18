@@ -57,7 +57,7 @@ class BridgeVideoGenerator extends ShotVideoGenerator
             'reference_asset_ids' => [$end->id, $start->id], 'estimated_cost' => GenerationService::estimate($cfg, $duration), 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($bridge->project, 'ai.started', "Bridge video requested for {$bridge->label()} with {$cfg['label']} ({$duration} s, est. $".number_format((float) $gen->estimated_cost, 2).')');
+        Activity::log($bridge->project, 'ai.started', "Bridge video requested for {$bridge->label()} with {$cfg['label']} ({$duration} s, est. ".\App\Support\Coins::label((float) $gen->estimated_cost).')');
 
         return $gen;
     }

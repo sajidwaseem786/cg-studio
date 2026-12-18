@@ -11,6 +11,7 @@ class ResolveExport extends Model
     public const STATUSES = ['queued' => 'Queued', 'building' => 'Building', 'ready' => 'Ready', 'failed' => 'Failed'];
 
     protected $fillable = [
+        'target',
         'project_id', 'user_id', 'scope', 'scope_ref', 'scope_label', 'settings', 'status', 'progress', 'clips_total',
         'missing_count', 'file_path', 'file_size', 'report', 'error', 'finished_at',
     ];
@@ -34,6 +35,6 @@ class ResolveExport extends Model
 
     public function fileName(): string
     {
-        return sprintf('P%03d_Resolve_%s_%d.zip', $this->project_id, ucfirst($this->scope), $this->id);
+        return sprintf('P%03d_%s_%s_%d.zip', $this->project_id, $this->target === 'invideo' ? 'InVideo' : 'Resolve', ucfirst($this->scope), $this->id);
     }
 }

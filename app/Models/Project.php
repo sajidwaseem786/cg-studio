@@ -212,6 +212,15 @@ class Project extends Model
     }
 
     /** Short project code used in generated filenames, e.g. P001. */
+    /** V1.41 AM-012 production prefix: initials of the title (e.g. "The Last Harbour" → TLH), else the project code. */
+    public function productionCode(): string
+    {
+        $words = preg_split('/[^A-Za-z0-9]+/', (string) $this->title, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        $initials = strtoupper(implode('', array_map(fn ($w) => $w[0], $words)));
+
+        return mb_substr($initials, 0, 6) ?: $this->code();
+    }
+
     public function code(): string
     {
         return 'P' . str_pad((string) $this->id, 3, '0', STR_PAD_LEFT);

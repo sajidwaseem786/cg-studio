@@ -83,3 +83,29 @@ Source: `reference/prompt-pack-v1.40/prompts/W_Work_On_Administration.txt` + `re
 **Still for the client (Admin Panel)**
 - Confirm decisions 31–40.
 - Choose who gets the first Super Admin role on the server (`php artisan cgstudio:admin email "Super Admin"`).
+
+
+## V1.41 Enhanced Production Workflow (18 Dec 2026)
+Source: `reference/v1.41/Claude_Master_Implementation_Prompt.md` (AM-001 – AM-017) + `Acceptance_Checklist.md` (R01–R20).
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 41 | Runware integration | Runware is a second provider (`RUNWARE_API_KEY`, queue `ai-runware`) for Quick image and video jobs. The REST contract (task array, async delivery, polling by task UUID, `conflictTaskUUID`, cost) comes from the Runware docs read on 18 Dec 2026. Fields for reference images and first / last frames were **not verified**, so a Runware route is used only after an administrator records a capability check in the Model catalogue. No Runware call has been made. **To confirm** | AM-004 / AM-005: "Verify named models and capabilities against provider docs before enabling" |
+| 42 | InVideo AI | InVideo AI has no API keys (sign-in through its own MCP server or CLI only). CG Studio builds an InVideo package (media in shot order, script, SRT subtitles, markers, metadata, a brief with branding, Director Vision, aspect, duration and editing objectives). The filmmaker uploads it to InVideo. No `.env` key. **To confirm** | AM-008: "Direct integrations contingent on verified API support" |
+| 43 | DaVinci Resolve | No cloud API. The package includes FCPXML and EDL only when they pass validation (well-formed XML / CMX 3600 header and events); media, subtitles, script, markers and metadata are always included. AAF is not produced. **To confirm** | AM-008: "timeline interchange XML/AAF/EDL only when validated" |
+| 44 | Coin debit | Quotes, reservation, settlement and release are built and tested, but actual wallet debit for generation stays off (`CGSTUDIO_DEBIT_GENERATION=false`) until commercial rates are approved. **To confirm** | AM-013: "Commercial rates are not finalized" |
+| 45 | Coin price | Filmmakers see coins only (provider USD × `coins_per_usd`, rounded up), or a fixed coin price per unit set in the Model catalogue. Subscription and top-up prices (CAD) stay on the billing pages. **To confirm** | AM-013 |
+| 46 | Quote expiry | A server quote is valid 15 minutes (`config cgstudio.coins.quote_minutes`), can be used once, and any change to the inputs, model or prices needs a new quote. **To confirm** | Not specified |
+| 47 | Duration steps | Quick Video offers 5, 10, 15, 20, 25 and 30 s; steps a model cannot do are disabled. Veo 3.1 (4 / 6 / 8 s) therefore has no Quick Video duration. **To confirm** | AM-015 five-second steps vs provider limits |
+| 48 | History retention | Rolling 5 calendar years from creation, checked daily at 03:15 (`cgstudio:history-retention`), months grouped in UTC. Purging clears the job's prompt and parameters and keeps the Job ID, coins, audit records and the generated media (provenance is copied to the asset version first). **To confirm** | AM-017; "document a consistent timezone" |
+| 49 | Production prefix | A project's pre-name is the initials of its title (e.g. "The Last Harbour" → TLH) followed by the existing scene / shot hierarchy. There are no Episode / Sequence levels in the data, so they are not in the name. Approved names never change. **To confirm** | AM-012 |
+| 50 | Upload limit | 128 MB per file (`CGSTUDIO_MAX_UPLOAD_MB`). PHP must allow it: `upload_max_filesize=130M`, `post_max_size=140M` (XAMPP is at 40M). **To confirm** | Non-regression constraint "Preserve 128 MB per-file upload" |
+| 51 | Composition guides | CMP-001 thirds, CMP-002 180° line, CMP-003 headroom, CMP-004 lead room are browser overlays (remembered per browser) on Quick Creation, My creations, compare, storyboard panels, shot frames and frame review. They link to the existing Mini Wiki entries. Continuity warnings, director override, per-camera guide controls and prompt mapping are **not built yet**. **To confirm** | AM-011 lists them as optional; behaviour not specified |
+| 52 | Routing | Default: single provider, fal.ai. Failover only after a definite refusal (never in single mode); an uncertain submission is reconciled by its task UUID first. Daily spending limits are in USD (admin only). **To confirm** | AM-005 |
+| 53 | Transfer | Copy is the default; Move is allowed only when the item is not approved, delivered, linked or generating. Cross-environment items must be copied before use. **To confirm** | AM-007 / AM-014 |
+| 54 | Not built in this update | 3D asset-library import (AM-014 "3D" items), Runware live connection test, catalogue live sync. **To confirm** | Need provider evidence or owner authorization |
+
+**Still for the client (V1.41)**
+- Confirm decisions 41–54.
+- Provide `RUNWARE_API_KEY` and authorize the first paid Runware test before any Runware route is verified and enabled.
+- Approve commercial coin rates before `CGSTUDIO_DEBIT_GENERATION` is switched on.

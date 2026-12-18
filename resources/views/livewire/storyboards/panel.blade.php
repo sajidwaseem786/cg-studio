@@ -18,7 +18,8 @@
         <div>
             <div class="panel preview sb-preview">
                 @if ($panel->asset?->currentVersion)
-                    <img src="{{ route('assets.file', $panel->asset->currentVersion) }}" alt="Storyboard {{ $panel->code() }}">
+                    <div class="v141-frame" x-data x-bind:class="$store.cgGuides.classes()"><img src="{{ route('assets.file', $panel->asset->currentVersion) }}" alt="Storyboard {{ $panel->code() }}"><span class="v141-guides"><i></i></span></div>
+                    <x-guides-toggle />
                 @else
                     <div class="doc-preview"><span aria-hidden="true">▦</span><p>No image yet — upload one, make a free quick sketch, or generate with AI.</p></div>
                 @endif
@@ -127,7 +128,7 @@
                 @endif
                 <label class="field">Director notes for AI (optional)<textarea wire:model.live.debounce.500ms="ai.notes" rows="2" maxlength="1000"></textarea><x-preset-field :fields="['asset|frame|description', 'asset|image|composition', 'asset|image|light']" title="Notes for the AI sketch" /></label>
                 <details><summary class="small-text">Prompt sent to fal.ai (built from the shot details)</summary><p class="mono small-text prompt-preview">{{ $promptPreview }}</p></details>
-                <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? '$' . number_format($estimate, 2) : 'no price set' }}</b> · result becomes a new Draft version of this panel.</p>
+                <p class="estimate">Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'no price set' }}</b> · result becomes a new Draft version of this panel.</p>
                 @error('generate')<p class="error">{{ $message }}</p>@enderror
                 <button type="submit" class="primary" @disabled(! $aiReady)>✦ Generate frame</button>
                 @foreach ($generations as $g)

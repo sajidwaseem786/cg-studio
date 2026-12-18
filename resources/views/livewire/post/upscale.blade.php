@@ -40,7 +40,7 @@
                 <option value="project">Interpolate to the project rate ({{ $project->frame_rate }} fps)</option>
                 <option value="60">Interpolate to 60 fps (double price)</option>
             </select></label>
-            <p class="muted small-text">fal.ai price per second of video, by output size: up to 720p ${{ $cfg['prices']['720'] }}, up to 1080p ${{ $cfg['prices']['1080'] }}, above 1080p ${{ $cfg['prices']['above'] }}. 60 fps doubles it; Gaia 2 halves it. Output is H.264 (imports directly into DaVinci Resolve).</p>
+            <p class="muted small-text">Price per second of video, by output size: up to 720p {{ \App\Support\Coins::label((float) $cfg['prices']['720']) }}, up to 1080p {{ \App\Support\Coins::label((float) $cfg['prices']['1080']) }}, above 1080p {{ \App\Support\Coins::label((float) $cfg['prices']['above']) }}. 60 fps doubles it; Gaia 2 halves it. Output is H.264 (imports directly into DaVinci Resolve).</p>
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
@@ -53,7 +53,7 @@
                     <span class="chip">{{ $plan['count'] }} to upscale</span>
                     @if ($plan['skipped'])<span class="chip">{{ $plan['skipped'] }} skipped</span>@endif
                     <span class="chip">{{ gmdate($plan['seconds'] >= 3600 ? 'H:i:s' : 'i:s', (int) $plan['seconds']) }} of video</span>
-                    <b>est. {{ $plan['cost'] === null ? 'price not set' : '$' . number_format($plan['cost'], 2) }}</b>
+                    <b>est. {{ $plan['cost'] === null ? 'price not set' : \App\Support\Coins::label($plan['cost']) }}</b>
                 </span>
             @endif
         </div>
@@ -72,7 +72,7 @@
                                 <td>{{ $r['seconds'] !== null ? number_format($r['seconds'], 1) . ' s' : '—' }}</td>
                                 <td>@if ($r['height']){{ $r['height'] }}p @unless ($r['height_known'])<small title="The file does not say; 720p assumed">(assumed)</small>@endunless @else — @endif</td>
                                 <td>{{ $r['skip'] ?: '×' . rtrim(rtrim(number_format($r['factor'], 2), '0'), '.') }}</td>
-                                <td>{{ $r['skip'] ? '' : ($r['cost'] === null ? '—' : '$' . number_format($r['cost'], 3)) }}</td>
+                                <td>{{ $r['skip'] ? '' : ($r['cost'] === null ? '—' : \App\Support\Coins::label($r['cost'])) }}</td>
                             </tr>
                         @endforeach
                     </tbody>
@@ -81,7 +81,7 @@
             @error('start')<p class="error">{{ $message }}</p>@enderror
             <div class="row wrap">
                 <button type="button" class="primary" wire:click="start" @disabled(! $aiReady || ! $plan['count'] || $plan['cost'] === null)
-                        wire:confirm="Upscale {{ $plan['count'] }} clip(s) with fal.ai Topaz for about ${{ number_format((float) $plan['cost'], 2) }}?">⇪ Upscale {{ $plan['count'] }} clip(s) · est. ${{ number_format((float) $plan['cost'], 2) }}</button>
+                        wire:confirm="Upscale {{ $plan['count'] }} clip(s) with fal.ai Topaz for about {{ \App\Support\Coins::label((float) $plan['cost']) }}?">⇪ Upscale {{ $plan['count'] }} clip(s) · est. {{ \App\Support\Coins::label((float) $plan['cost']) }}</button>
                 <span class="muted small-text">Skipped clips are listed in the job too, so nothing is left out silently. Masters are saved in 06 Final Production › Upscaled masters.</span>
             </div>
         @endif

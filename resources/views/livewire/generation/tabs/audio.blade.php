@@ -94,13 +94,13 @@
                 @endif
                 @php($chars = mb_strlen((string) $f['text']))
                 @php($est = \App\Services\Generation\GenerationService::estimate($vm, $chars))
-                <p class="estimate small-text">{{ $chars }} characters · estimated {{ $est !== null ? '$' . number_format($est, 3) : 'no price set' }}</p>
+                <p class="estimate small-text">{{ $chars }} characters · estimated {{ $est !== null ? \App\Support\Coins::label($est) : 'no price set' }}</p>
             </div>
         </div>
         @error("track_{$t->id}")<p class="error">{{ $message }}</p>@enderror
         <div class="row wrap track-actions">
             <button type="button" wire:click="saveTrack({{ $t->id }})">Save track</button>
-            <button type="button" class="primary" wire:click="generateVoice({{ $t->id }})" wire:confirm="Generate {{ $t->character_name }}’s line with a paid fal.ai request ({{ $est !== null ? 'about $'.number_format($est, 3) : 'price not set' }})? Approved audio is never overwritten — the result is a new version." @disabled(! $aiReady)>✦ Generate voice</button>
+            <button type="button" class="primary" wire:click="generateVoice({{ $t->id }})" wire:confirm="Generate {{ $t->character_name }}’s line with a paid fal.ai request ({{ $est !== null ? 'about ' . \App\Support\Coins::label($est) : 'price not set' }})? Approved audio is never overwritten — the result is a new version." @disabled(! $aiReady)>✦ Generate voice</button>
             <span class="upload-inline" x-data="{ up: false }" x-on:livewire-upload-start="up = true" x-on:livewire-upload-finish="up = false" x-on:livewire-upload-error="up = false">
                 <input type="file" wire:model="trackFiles.{{ $t->id }}" accept="audio/*" aria-label="Recorded audio for {{ $t->character_name }}">
                 <button type="button" class="small" wire:click="uploadTrack({{ $t->id }})" wire:loading.attr="disabled" wire:target="trackFiles.{{ $t->id }},uploadTrack">⇧ Use recording</button>

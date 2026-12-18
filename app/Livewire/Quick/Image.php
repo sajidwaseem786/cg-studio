@@ -28,6 +28,8 @@ class Image extends QuickPage
 
     public string $model = 'fal-ai/flux-2-pro';
 
+    protected array $quoted = ['prompt', 'style', 'aspect', 'strength', 'refs', 'model'];
+
     public function mount(): void
     {
         $this->refs = array_values(array_filter(array_map('intval', $this->refs)));
@@ -60,6 +62,34 @@ class Image extends QuickPage
         $this->quoting = false;
     }
 
+    /** AM-009: references loaded through Quick Load (current environment only). */
+    #[\Livewire\Attributes\On('quick-loaded')]
+    public function quickLoaded(string $target, array $ids): void
+    {
+        if ($target !== 'refs') {
+            return;
+        }
+        foreach ($ids as $id) {
+            if (! in_array((int) $id, $this->refs, true)) {
+                $this->toggleRef((int) $id);
+            }
+        }
+    }
+
+    /** AM-001 regenerate: the same settings, always with a fresh quote and explicit confirmation. */
+    public function regenerate(int $id): void
+    {
+        $qc = \App\Models\QuickCreation::where('user_id', auth()->id())->where('kind', 'image')->findOrFail($id);
+        $p = $qc->data['params'] ?? [];
+        $this->prompt = (string) mb_substr(explode(' Visual style:', (string) ($qc->data['prompt'] ?? ''))[0], 0, 2000);
+        $this->style = $p['style'] ?? $this->style;
+        $this->aspect = $p['aspect'] ?? $this->aspect;
+        $this->strength = (int) ($p['strength'] ?? $this->strength);
+        $this->model = isset(config('cgstudio.ai.models')[$qc->data['model'] ?? '']) ? $qc->data['model'] : $this->model;
+        $this->refs = array_values(array_map('intval', (array) ($qc->data['reference_asset_ids'] ?? [])));
+        $this->openQuote();
+    }
+
     public function uploadRef(): void
     {
         if ($qc = $this->storeUpload('image')) {
@@ -76,32 +106,42 @@ class Image extends QuickPage
 
             return;
         }
-        $this->quoting = true;
+        $cfg = config('cgstudio.ai.models')[$this->model] ?? null;
+        $used = ! empty($cfg['needs_references']) ? count($this->refs) : 0;
+        $this->quote('quick_image', $this->model, QuickGenerator::imageInputs($this->settings()), $cfg ? QuickGenerator::imageQuote($this->model, $used) : null, $cfg);
+    }
+
+    private function settings(): array
+    {
+        return ['model' => $this->model, 'prompt' => $this->prompt, 'style' => $this->style, 'aspect' => $this->aspect, 'strength' => $this->strength, 'refs' => $this->refs];
     }
 
     public function confirm(QuickGenerator $g): void
     {
         try {
-            $g->startImage(auth()->user(), ['model' => $this->model, 'prompt' => $this->prompt, 'style' => $this->style, 'aspect' => $this->aspect, 'strength' => $this->strength, 'refs' => $this->refs]);
+            $qc = $g->startImage(auth()->user(), $this->settings() + ['quote' => $this->quoteId]);
         } catch (RuntimeException $e) {
             $this->fail($e);
 
             return;
         }
         $this->quoting = false;
-        $this->notice = 'Submitted once to fal.ai. The result appears below as a Pending creation; nothing is approved automatically.';
+        $this->quoteId = null;
+        $this->notice = 'Submitted once ('.$qc->generation?->display_id.'). The result appears below for instant review as a Pending creation; nothing is approved automatically.';
     }
 
     public function render()
     {
-        $models = config('cgstudio.ai.models');
+        $models = array_filter(config('cgstudio.ai.models'), fn ($m) => \App\Support\Admin\ModelCatalogue::eligible($m, auth()->user()));
         $cfg = $models[$this->model] ?? null;
+        [$strip, $total, $pages, $prefixes] = $this->strip(['image']);
         $usedRefs = ! empty($cfg['needs_references']) ? count($this->refs) : 0;
 
         return view('livewire.quick.image', [
             'models' => $models, 'cfg' => $cfg, 'images' => $this->quick()->media(auth()->user(), 'image'),
             'quote' => $cfg ? QuickGenerator::imageQuote($this->model, $usedRefs) : null, 'usedRefs' => $usedRefs,
-            'results' => $this->recent('image'),
+            'results' => $this->recent('image'), 'focusQc' => $this->focused(['image']), 'jobs' => $this->activeJobs(['image']),
+            'strip' => $strip, 'stripTotal' => $total, 'stripPages' => $pages, 'prefixes' => $prefixes,
         ]);
     }
 }

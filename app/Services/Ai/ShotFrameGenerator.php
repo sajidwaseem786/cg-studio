@@ -83,7 +83,7 @@ class ShotFrameGenerator
             'reference_asset_ids' => $refs, 'estimated_cost' => \App\Services\Generation\GenerationService::imageEstimate($o['model'], count($refs)), 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($shot->project, 'ai.started', 'AI '.mb_strtolower(Shot::FRAMES[$which])." requested for {$shot->code()} (est. $".number_format((float) $gen->estimated_cost, 2).')');
+        Activity::log($shot->project, 'ai.started', 'AI '.mb_strtolower(Shot::FRAMES[$which])." requested for {$shot->code()} (est. ".\App\Support\Coins::label((float) $gen->estimated_cost).')');
 
         return $gen;
     }
