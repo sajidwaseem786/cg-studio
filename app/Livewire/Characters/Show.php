@@ -68,7 +68,7 @@ class Show extends Component
         }
         $this->fillProfile();
         // Starting model and number of variations from AI Generation Presets (character identity).
-        $this->gen['model'] = \App\Models\AiModelPreset::pick('character', config('cgstudio.ai.models'), $this->gen['model']);
+        $this->gen['model'] = \App\Models\AiModelPreset::pick('character', \App\Support\Admin\ModelCatalogue::studio('models'), $this->gen['model']);
         $outputs = \App\Models\AiModelPreset::where('user_id', auth()->id())->where('task', 'character')->first()?->settings['outputs'] ?? null;
         if ($outputs) {
             $this->gen['variations'] = max(1, min((int) config('cgstudio.ai.max_variations', 4), (int) $outputs));
@@ -300,7 +300,7 @@ class Show extends Component
     {
         $this->guard();
         $this->validate([
-            'gen.model' => ['required', Rule::in(array_keys(config('cgstudio.ai.models')))],
+            'gen.model' => ['required', Rule::in(array_keys(\App\Support\Admin\ModelCatalogue::studio('models')))],
             'gen.view' => ['required', Rule::in(array_keys(CharacterReference::ROLES))],
             'gen.look' => ['nullable', Rule::exists('character_looks', 'id')->where('character_id', $this->character->id)],
             'gen.image_size' => ['required', Rule::in(array_keys(config('cgstudio.ai.image_sizes')))],
@@ -357,7 +357,7 @@ class Show extends Component
         }
         if ($this->tab === 'generate') {
             $data['aiReady'] = FalClient::configured();
-            $data['models'] = config('cgstudio.ai.models');
+            $data['models'] = \App\Support\Admin\ModelCatalogue::studio('models');
             $look = $this->gen['look'] ? $c->looks->firstWhere('id', (int) $this->gen['look']) : null;
             $data['promptPreview'] = $generator->buildPrompt($c, $look, $this->gen['view'], $this->gen['notes']);
             $price = \App\Services\Generation\GenerationService::imageEstimate($this->gen['model'], count(array_filter((array) $this->gen['refs'])));

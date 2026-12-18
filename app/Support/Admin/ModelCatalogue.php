@@ -133,6 +133,15 @@ class ModelCatalogue
         ], fn ($v) => $v !== null);
     }
 
+    /**
+     * Models of a configuration group that the project tools can run. Runware only runs Quick Creation image and
+     * video jobs (RunwareAdapter::supports), so a Runware-only model is left out of Characters, Shots and Storyboards.
+     */
+    public static function studio(string $group): array
+    {
+        return array_filter((array) config("cgstudio.ai.{$group}"), fn ($m) => empty($m['providers']) || in_array('fal', (array) $m['providers'], true));
+    }
+
     /** Subscription eligibility (null / empty = every plan). */
     public static function eligible(?array $cfg, ?\App\Models\User $user): bool
     {
