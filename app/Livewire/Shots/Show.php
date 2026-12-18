@@ -68,7 +68,7 @@ class Show extends Component
             $this->tab = 'details';
         }
         $this->fillForms();
-        $this->ai['model'] = \App\Models\AiModelPreset::pick('frame', config('cgstudio.ai.models'), $this->ai['model']);
+        $this->ai['model'] = \App\Models\AiModelPreset::pick('frame', \App\Support\Admin\ModelCatalogue::studio('models'), $this->ai['model']);
     }
 
     private function fillForms(): void
@@ -195,7 +195,7 @@ class Show extends Component
     public function generate(string $which, ShotFrameGenerator $g): void
     {
         $this->guard();
-        $this->validate(['ai.model' => ['required', Rule::in(array_keys(config('cgstudio.ai.models')))], 'ai.notes' => ['nullable', 'string', 'max:1000']]);
+        $this->validate(['ai.model' => ['required', Rule::in(array_keys(\App\Support\Admin\ModelCatalogue::studio('models')))], 'ai.notes' => ['nullable', 'string', 'max:1000']]);
         try {
             $g->start($this->shot, $which === 'end' ? 'end' : 'start', auth()->user(), $this->ai);
         } catch (RuntimeException $e) {
@@ -329,7 +329,7 @@ class Show extends Component
             'characterRefs' => Asset::with('currentVersion')->whereIn('id', $charRefIds)->get(),
             'libraryImages' => $this->tab === 'frames' ? $this->project->assets()->where('type', 'image')->orderBy('title')->get(['id', 'title']) : collect(),
             'aiReady' => FalClient::configured(),
-            'models' => config('cgstudio.ai.models'),
+            'models' => \App\Support\Admin\ModelCatalogue::studio('models'),
             'promptStart' => $this->tab === 'frames' ? $g->buildPrompt($this->shot, 'start', $this->ai['notes']) : '',
             'generations' => $generations,
             'running' => $generations->contains(fn (AiGeneration $x) => $x->isRunning()),

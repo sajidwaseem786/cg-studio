@@ -55,12 +55,18 @@ class ResolveExporter
             'include_titles' => (bool) ($s['include_titles'] ?? true),
             'include_audio' => (bool) ($s['include_audio'] ?? true),
             'size' => ($s['size'] ?? '1080') === '2160' ? '2160' : '1080',
+            'objectives' => mb_substr(trim((string) ($s['objectives'] ?? '')), 0, 2000),
         ];
+        $target = ($s['target'] ?? 'resolve') === 'invideo' ? 'invideo' : 'resolve';
+        $integrations = (array) \App\Support\Admin\Platform::get('integrations');
+        if (! ($integrations[$target] ?? true)) {
+            throw new RuntimeException(($target === 'invideo' ? 'InVideo AI' : 'DaVinci Resolve').' export is switched off by an administrator.');
+        }
         $export = $project->resolveExports()->create([
-            'user_id' => $user->id, 'scope' => $scope, 'scope_ref' => $ref, 'scope_label' => $this->timeline->label($project, $scope, $ref),
+            'user_id' => $user->id, 'target' => $target, 'scope' => $scope, 'scope_ref' => $ref, 'scope_label' => $this->timeline->label($project, $scope, $ref),
             'settings' => $settings, 'status' => 'queued',
         ]);
-        Activity::log($project, 'export.requested', "DaVinci Resolve export #{$export->id} requested ({$export->scope_label}, ".($settings['media'] === 'master' ? 'upscaled masters where ready' : 'proxies').')');
+        Activity::log($project, 'export.requested', ($target === 'invideo' ? 'InVideo AI package' : 'DaVinci Resolve export')." #{$export->id} requested ({$export->scope_label}, ".($settings['media'] === 'master' ? 'upscaled masters where ready' : 'proxies').')');
         BuildResolveExport::dispatch($export->id);
 
         return $export;
@@ -155,7 +161,10 @@ class ResolveExporter
                         'frames' => $frames(MediaDuration::seconds(Storage::disk($av->disk)->path($av->path), $av->extension), 1), 'approved' => $t->asset->approved_version_id === $av->id];
                 }
             }
-            $add(['type' => $e['type'], 'id' => $name, 'name' => $e['label'], 'file' => $path, 'frames' => $len, 'subtype' => $master ? 'master' : 'proxy',
+            $subs = $m instanceof Shot ? $m->audioTracks()->get()->filter(fn ($t) => trim((string) $t->text) !== '')
+                ->map(fn ($t) => ['offset' => (int) round((float) $t->offset_seconds * $fps), 'character' => $t->character_name, 'text' => trim((string) $t->text)])->values()->all() : [];
+            $add(['type' => $e['type'], 'id' => $name, 'name' => $e['label'], 'file' => $path, 'frames' => $len, 'subtype' => $master ? 'master' : 'proxy', 'subs' => $subs,
+                'asset_id' => $use->asset_id, 'version' => $use->version, 'provenance' => $use->provenance,
                 'titleText' => '', 'notes' => ($master ? 'Upscaled master v'.$master->version : 'Approved take v'.$take->version.' (proxy)').($m instanceof Shot && $m->purpose ? ' · '.$m->purpose : ''),
                 'conflict' => $conflict ?? '', 'audio' => $audio]);
         }
@@ -316,9 +325,31 @@ class ResolveExporter
         if ($zip->open($abs, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new RuntimeException('Could not create the export file.');
         }
-        $root = $plan['code'].'_Resolve/';
-        $zip->addFromString($root.$plan['code'].'_Timeline.fcpxml', $xml);
-        $zip->addFromString($root.$plan['code'].'_Timeline.edl', $this->edl($export, $plan));
+        $invideo = $export->target === 'invideo';
+        $root = $plan['code'].($invideo ? '_InVideo/' : '_Resolve/');
+        $edl = $this->edl($export, $plan);
+        // AM-008: timeline interchange files are included only when they validate.
+        $validated = ['fcpxml' => self::validXml($xml), 'edl' => self::validEdl($edl)];
+        if (! $invideo) {
+            if ($validated['fcpxml']) {
+                $zip->addFromString($root.$plan['code'].'_Timeline.fcpxml', $xml);
+            } else {
+                $plan['problems'][] = ['title' => 'FCPXML', 'problem' => 'The timeline XML did not validate and was left out.'];
+            }
+            if ($validated['edl']) {
+                $zip->addFromString($root.$plan['code'].'_Timeline.edl', $edl);
+            }
+        } else {
+            $zip->addFromString($root.'Brief.json', json_encode($this->brief($export, $plan), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
+            $zip->addFromString($root.'Brief.md', $this->briefText($export, $plan));
+        }
+        $zip->addFromString($root.'Subtitles.srt', $this->srt($plan));
+        $zip->addFromString($root.'Script.txt', $this->script($export, $plan));
+        $zip->addFromString($root.'Markers.csv', $this->markers($plan));
+        $zip->addFromString($root.'Metadata.json', json_encode(['project' => $export->project->title, 'scope' => $export->scope_label, 'clips' => collect($plan['events'])
+            ->where('type', '!=', 'gap')->map(fn ($e) => ['id' => $e['id'], 'file' => $e['file'], 'asset_id' => $e['asset_id'] ?? null, 'version' => $e['version'] ?? null,
+                'provenance' => $e['provenance'] ?? null, 'inTimecode' => self::tc($e['in'], $plan['fps']), 'outTimecode' => self::tc($e['out'], $plan['fps'])])->values()->all()],
+            JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         $cues = $this->cues($plan);
         $manifest = array_values(array_map(fn ($m) => collect($m)->only(['file', 'source', 'asset_id', 'version', 'bytes', 'sha256'])->all(), $plan['media']));
         $zip->addFromString($root.'Timing_Cue_Sheet.json', json_encode([
@@ -333,7 +364,7 @@ class ResolveExporter
         rewind($csv);
         $zip->addFromString($root.'Timing_Cue_Sheet.csv', stream_get_contents($csv));
         fclose($csv);
-        $zip->addFromString($root.'README.txt', $this->readme($export, $plan));
+        $zip->addFromString($root.'README.txt', $invideo ? $this->briefText($export, $plan) : $this->readme($export, $plan));
 
         $missingFiles = [];
         $total = max(1, count($plan['media']));
@@ -368,9 +399,130 @@ class ResolveExporter
                 'masters' => collect($plan['events'])->where('subtype', 'master')->count(), 'proxies' => collect($plan['events'])->where('subtype', 'proxy')->count(),
                 'titles' => collect($plan['events'])->where('type', 'title')->count(), 'audio' => collect($plan['events'])->sum(fn ($e) => count($e['audio'])),
                 'gaps' => $gaps->pluck('name')->values()->all(), 'conflicts' => collect($plan['events'])->filter(fn ($e) => $e['conflict'] && $e['conflict'] !== 'missing')->map(fn ($e) => $e['name'].': '.$e['conflict'])->values()->all(),
-                'problems' => $plan['problems'], 'transitions' => 0,
+                'problems' => $plan['problems'], 'transitions' => 0, 'validated' => $validated, 'target' => $export->target,
+                'asset_ids' => collect($plan['media'])->pluck('asset_id')->unique()->values()->all(),
             ],
         ]);
-        Activity::log($export->project, 'export.ready', "DaVinci Resolve export #{$export->id} ready ({$export->scope_label}, {$export->clips_total} clips, {$gaps->count()} gaps)");
+        Activity::log($export->project, 'export.ready', ($export->target === 'invideo' ? 'InVideo AI package' : 'DaVinci Resolve export')." #{$export->id} ready ({$export->scope_label}, {$export->clips_total} clips, {$gaps->count()} gaps)");
+    }
+
+    /* ------------------------------------------------------------------ V1.41 AM-008 package files */
+
+    public static function validXml(string $xml): bool
+    {
+        $prev = libxml_use_internal_errors(true);
+        $doc = new \DOMDocument;
+        $ok = $doc->loadXML($xml, LIBXML_NONET) && $doc->documentElement?->nodeName === 'fcpxml';
+        libxml_clear_errors();
+        libxml_use_internal_errors($prev);
+
+        return $ok;
+    }
+
+    public static function validEdl(string $edl): bool
+    {
+        if (! preg_match('/^TITLE: .+$/m', $edl)) {
+            return false;
+        }
+        foreach (preg_split('/\R/', $edl) as $line) {
+            if (preg_match('/^\d{3,}\s/', $line) && ! preg_match('/^\d{3,}\s+\S+\s+\S+\s+C\s+(\d{2}:\d{2}:\d{2}:\d{2}\s+){4}$/', trim($line).' ')) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private static function srtTime(int $frames, int $fps): string
+    {
+        $ms = (int) round($frames / max(1, $fps) * 1000);
+
+        return sprintf('%02d:%02d:%02d,%03d', intdiv($ms, 3600000), intdiv($ms, 60000) % 60, intdiv($ms, 1000) % 60, $ms % 1000);
+    }
+
+    /** Dialogue lines as subtitles, from each line's offset to the end of its shot. */
+    public function srt(array $plan): string
+    {
+        $out = [];
+        $n = 0;
+        foreach ($plan['events'] as $e) {
+            $lines = $e['subs'] ?? [];
+            foreach ($lines as $i => $l) {
+                $start = $e['in'] + min(max(0, $l['offset']), max(0, $e['frames'] - 1));
+                $end = isset($lines[$i + 1]) ? $e['in'] + min(max(1, $lines[$i + 1]['offset']), $e['frames']) : $e['out'];
+                $out[] = (++$n)."\r\n".self::srtTime($start, $plan['fps']).' --> '.self::srtTime(max($start + 1, $end), $plan['fps'])."\r\n".$l['character'].': '.$l['text']."\r\n";
+            }
+        }
+
+        return implode("\r\n", $out);
+    }
+
+    public function script(ResolveExport $export, array $plan): string
+    {
+        $rows = ['SCRIPT / SHOT ORDER — '.$export->project->title.' — '.$export->scope_label, ''];
+        foreach ($plan['events'] as $i => $e) {
+            $rows[] = sprintf('%03d  %s  %s–%s  %s', $i + 1, $e['id'], self::tc($e['in'], $plan['fps']), self::tc($e['out'], $plan['fps']), $e['name']);
+            if ($e['notes']) {
+                $rows[] = '     '.$e['notes'];
+            }
+            foreach ($e['subs'] ?? [] as $l) {
+                $rows[] = '     '.mb_strtoupper($l['character']).': '.$l['text'];
+            }
+        }
+
+        return implode("\r\n", $rows)."\r\n";
+    }
+
+    public function markers(array $plan): string
+    {
+        $csv = fopen('php://temp', 'r+');
+        fputcsv($csv, ['timecode', 'frame', 'name', 'color', 'note']);
+        foreach ($plan['events'] as $e) {
+            $note = match (true) {
+                $e['type'] === 'gap' => ['Missing take', 'Red', $e['notes']],
+                ($e['conflict'] ?? '') !== '' => ['Check', 'Yellow', $e['conflict']],
+                $e['type'] === 'title' => ['Title', 'Blue', $e['titleText']],
+                default => null,
+            };
+            if ($note) {
+                fputcsv($csv, [self::tc($e['in'], $plan['fps']), $e['in'], $note[0].' · '.$e['name'], $note[1], $note[2]]);
+            }
+        }
+        rewind($csv);
+        $s = stream_get_contents($csv);
+        fclose($csv);
+
+        return $s;
+    }
+
+    /** InVideo AI editing brief: branding, director vision, aspect / duration and editing objectives. */
+    public function brief(ResolveExport $export, array $plan): array
+    {
+        $p = $export->project;
+        $story = $p->story();
+        $vision = trim(implode("\n", array_filter([$story?->logline, $story?->direction, $story?->tone ? 'Tone: '.$story->tone : null]))) ?: null;
+
+        return [
+            'project' => $p->title, 'scope' => $export->scope_label, 'branding' => array_filter(['title' => $p->title, 'genre' => $p->genre?->name ?? $story?->genre]),
+            'directorVision' => $vision, 'aspectRatio' => $p->aspect_ratio, 'fps' => $plan['fps'], 'duration' => self::tc($plan['frames'], $plan['fps']),
+            'editingObjectives' => trim(($export->settings['objectives'] ?? '') ?: ((array) \App\Support\Admin\Platform::get('integrations'))['invideo_objectives'] ?? ''),
+            'shots' => collect($plan['events'])->map(fn ($e) => ['order' => $e['in'], 'id' => $e['id'], 'name' => $e['name'], 'file' => $e['file'], 'type' => $e['type'],
+                'in' => self::tc($e['in'], $plan['fps']), 'out' => self::tc($e['out'], $plan['fps'])])->values()->all(),
+            'files' => ['subtitles' => 'Subtitles.srt', 'script' => 'Script.txt', 'markers' => 'Markers.csv', 'metadata' => 'Metadata.json'],
+            'reimport' => 'Upload the finished edit in CG Studio → Post-production → Edit externally → Re-import. It becomes a new version; nothing is replaced.',
+        ];
+    }
+
+    public function briefText(ResolveExport $export, array $plan): string
+    {
+        $b = $this->brief($export, $plan);
+
+        return implode("\r\n", [
+            'CG Studio → InVideo AI editing package', "Project: {$b['project']}   Scope: {$b['scope']}", "Aspect ratio: {$b['aspectRatio']}   Duration: {$b['duration']}   {$b['fps']} fps",
+            '', 'DIRECTOR VISION', $b['directorVision'] ?: '(not written yet)', '', 'EDITING OBJECTIVES', $b['editingObjectives'] ?: '(none)', '',
+            'HOW TO USE', '1. Unzip the package.', '2. In InVideo AI, start a new project and upload the Media folder (shots are numbered in order).',
+            '3. Paste this brief as the instructions; add Subtitles.srt if you want captions.', '4. '.$b['reimport'], '',
+            'InVideo AI has no API keys; CG Studio does not send anything to InVideo automatically.', '',
+        ]);
     }
 }

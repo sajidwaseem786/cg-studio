@@ -75,3 +75,22 @@ Separate backend at `/admin` (24 routes + `/admin/confirm`), styled from `CG_Stu
 | Commercial | Pricing, ledger, plans, wallets, reports | Done: versioned price revisions with reason and effective date (FI-04), audited credit adjustments, plan/top-up/retention overrides, read-only wallets, measured reports + CSV exports |
 | Content | Projects, presets & moderation, Mini Wiki, Visual Catalogue | Done: metadata-only projects, moderation queue (PR-10), official presets, text drafts, visual revisions with atomic publish and rollback (VC-04/05) |
 | Account & control | Users, support, security, roles & audit, platform settings | Done: suspend/reactivate, roles (Super Admin only), support cases, security policy, append-only audit + export, emergency stop, public-sharing switch |
+
+## V1.41 Enhanced Production Workflow (18 Dec 2026)
+Branch `v1.41`. Source: `reference/v1.41/` (AM-001 – AM-017, checklist R01–R20).
+
+**Built**
+- **Generation pipeline:** server quotes in coins (input hash, 15-minute expiry, used once), idempotency key per job, coin reserve / settle / release exactly once (debit switch off, decision 44), Job IDs `JOB-YYYYMM-000001` (atomic, never reused), 8 persisted progress stages, dependent jobs (end frame → video).
+- **Providers:** `ProviderAdapter` with fal.ai and Runware adapters, `ProviderRouter` (single / balanced / cost / speed, category preference, daily limits, safe failover), separate queues `ai-fal` and `ai-runware`.
+- **Quick Creation (03 / 04):** instant review with filmstrip, rejected results kept for reuse, Quick Load with compare (slider, side-by-side, toggle, fullscreen, synced zoom), inline start / end frames with swap and frame generation, 5–30 s durations, 66 visual camera movements, composition guides, gear menu.
+- **My creations:** environment tabs (Quick Creation / each project), universal search, three card views with field toggles, ratings, pre-name and pagination, copy / validated move, import (128 MB), job history with month groups, filters, auto-deletion toggle and Delete All.
+- **Projects:** Job queue shows Job IDs, month groups, Job ID / month / model filters, retention toggle and Delete All; Post export targets DaVinci Resolve or InVideo AI, includes subtitles / script / markers / metadata, validated timelines only, and reimport as a new Pending version.
+- **Coins only for filmmakers (AM-013):** every generation estimate, confirmation and activity entry shows coins; USD remains in the Admin Panel.
+- **Admin Panel:** Model catalogue editor (routes, lifecycle, default, inputs, durations, eligibility, fixed coins, Runware verification), Providers (fal.ai + Runware status, routing, category preference, enable switches, daily limits), Exports (Resolve / InVideo switches, objectives template). All writes need a reason and are audited.
+- Commands: `cgstudio:history-retention {--dry-run}` (daily 03:15), `cgstudio:catalogue-sync`.
+
+**Run the worker for both providers:** `php artisan queue:work --queue=ai-fal,ai-runware,default` (`composer dev` already does this).
+
+**Not built:** see decision 51 (continuity warnings, override, per-camera guides, prompt mapping) and decision 54.
+
+**Tests:** `tests/Feature/V141WorkflowTest.php` (19 tests).

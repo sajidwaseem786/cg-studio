@@ -71,7 +71,7 @@
                         @if (($cfg['adapter'] ?? '') === 'veo_t2v')<label class="field compact">Size<select wire:model.live="ai.{{ $t->id }}.resolution"><option value="1080p">1080p</option><option value="720p">720p</option></select></label>@endif
                     </div>
                     @php($est = \App\Services\Generation\GenerationService::estimate($cfg, (int) $o['duration']))
-                    <button type="button" class="primary" wire:click="generate({{ $t->id }})" @disabled(! $aiReady) wire:confirm="Generate a title animation for about ${{ number_format((float) $est, 2) }}?">✦ Generate · est. ${{ number_format((float) $est, 2) }}</button>
+                    <button type="button" class="primary" wire:click="generate({{ $t->id }})" @disabled(! $aiReady) wire:confirm="Generate a title animation for about {{ \App\Support\Coins::label((float) $est) }}?">✦ Generate · est. {{ \App\Support\Coins::label((float) $est) }}</button>
                     @error("ai.{$t->id}")<p class="error">{{ $message }}</p>@enderror
                     <h4 style="margin:8px 0 0">…or upload</h4>
                     <input type="file" wire:model="upload.{{ $t->id }}" accept="video/*">

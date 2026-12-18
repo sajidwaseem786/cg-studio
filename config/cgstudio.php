@@ -13,7 +13,7 @@ return [
     'default_storage_limit_mb' => (int) env('CGSTUDIO_STORAGE_LIMIT_MB', 5120),
 
     // Must not exceed PHP upload_max_filesize / post_max_size on the host.
-    'max_upload_mb' => (int) env('CGSTUDIO_MAX_UPLOAD_MB', 40),
+    'max_upload_mb' => (int) env('CGSTUDIO_MAX_UPLOAD_MB', 128), // V1.41 AM-014: 128 MB per uploaded file
 
     // Usage at or above this percentage is shown as "limited" (yellow).
     'storage_warning_percent' => 80,
@@ -64,6 +64,20 @@ return [
             'submit_retries' => 3, // fal.ai busy (429 / 5xx) → try again later
         ],
 
+        // V1.41 AM-005: Runware (second provider). Used only for models whose Runware route an administrator
+        // has verified in Admin Panel → Models. Docs: https://runware.ai/docs/models-api/introduction
+        'runware' => [
+            'key' => env('RUNWARE_API_KEY'),
+            'url' => env('RUNWARE_API_URL', 'https://api.runware.ai/v1'),
+            'poll_seconds' => 5,
+        ],
+
+        // Independent queues per provider: php artisan queue:work --queue=ai-fal,ai-runware,default
+        'queues' => [
+            'fal' => env('CGSTUDIO_QUEUE_FAL', 'ai-fal'),
+            'runware' => env('CGSTUDIO_QUEUE_RUNWARE', 'ai-runware'),
+        ],
+
         /*
         | How stored files reach fal.ai (stored files are private):
         | - fal_storage (default): uploaded to fal.ai's own file storage with your key, works from any computer.
@@ -105,19 +119,19 @@ return [
         'video_models' => [
             'fal-ai/kling-video/v2.5-turbo/pro/image-to-video' => [
                 'label' => 'Kling 2.5 Turbo Pro — start + end frame',
-                'help' => 'Animates from the approved start frame to the end frame. 5 or 10 seconds ($0.35 for 5 s, $0.07 per extra second).',
+                'help' => 'Animates from the approved start frame to the end frame. 5 or 10 seconds.',
                 'adapter' => 'kling', 'durations' => [5, 10],
                 'price' => env('FAL_PRICE_KLING25_TURBO_PRO', 0.07), 'price_unit' => 'second',
             ],
             'fal-ai/kling-video/o3/standard/image-to-video' => [
                 'label' => 'Kling O3 Standard — start + end frame, 3–15 s',
-                'help' => 'Newer Kling model with any length from 3 to 15 seconds. $0.14 per second.',
+                'help' => 'Newer Kling model with any length from 3 to 15 seconds.',
                 'adapter' => 'kling_o3', 'durations' => range(3, 15),
                 'price' => env('FAL_PRICE_KLING_O3_STANDARD', 0.14), 'price_unit' => 'second', // fal.ai pricing API 2026-12-07 (page: $0.084 sound off)
             ],
             'fal-ai/veo3.1/fast/first-last-frame-to-video' => [
                 'label' => 'Veo 3.1 Fast — first + last frame',
-                'help' => 'Google Veo between the two frames at 720p. 4, 6 or 8 seconds. $0.15 per second.',
+                'help' => 'Google Veo between the two frames at 720p. 4, 6 or 8 seconds.',
                 'adapter' => 'veo', 'durations' => [4, 6, 8],
                 'price' => env('FAL_PRICE_VEO31_FAST', 0.15), 'price_unit' => 'second', // fal.ai pricing API 2026-12-07 (page: $0.10 sound off)
             ],
@@ -126,7 +140,7 @@ return [
         'voice_models' => [
             'fal-ai/minimax/speech-02-hd' => [
                 'label' => 'MiniMax Speech-02 HD',
-                'help' => 'Natural voices with speed, pitch and emotion. $0.10 per 1,000 characters.',
+                'help' => 'Natural voices with speed, pitch and emotion.',
                 'adapter' => 'minimax', 'speed' => [0.5, 2],
                 'voices' => ['Wise_Woman', 'Calm_Woman', 'Lively_Girl', 'Lovely_Girl', 'Sweet_Girl_2', 'Exuberant_Girl', 'Inspirational_girl', 'Abbess', 'Friendly_Person',
                     'Deep_Voice_Man', 'Casual_Guy', 'Patient_Man', 'Determined_Man', 'Elegant_Man', 'Young_Knight', 'Decent_Boy', 'Imposing_Manner'],
@@ -135,7 +149,7 @@ return [
             ],
             'fal-ai/elevenlabs/tts/turbo-v2.5' => [
                 'label' => 'ElevenLabs Turbo v2.5',
-                'help' => 'ElevenLabs stock voices. $0.05 per 1,000 characters.',
+                'help' => 'ElevenLabs stock voices.',
                 'adapter' => 'elevenlabs', 'speed' => [0.7, 1.2],
                 'voices' => ['Rachel', 'Aria', 'Sarah', 'Laura', 'Charlotte', 'Alice', 'Matilda', 'Jessica', 'Lily', 'River',
                     'Roger', 'Charlie', 'George', 'Callum', 'Liam', 'Will', 'Eric', 'Chris', 'Brian', 'Daniel', 'Bill'],
@@ -226,19 +240,19 @@ return [
         'sound_models' => [
             'fal-ai/elevenlabs/sound-effects/v2' => [
                 'label' => 'ElevenLabs Sound Effects V2 — ambience & SFX (until 1 Feb 2027)',
-                'help' => 'Sound effects and ambience from a description, 0.5–22 s, optional seamless loop. $0.002 per second. fal.ai removes this model on 1 February 2027.',
+                'help' => 'Sound effects and ambience from a description, 0.5–22 s, optional seamless loop. fal.ai removes this model on 1 February 2027.',
                 'adapter' => 'eleven_sfx', 'categories' => ['ambience', 'sfx'], 'min_seconds' => 1, 'max_seconds' => 22, 'formats' => ['mp3', 'wav'],
                 'price' => env('FAL_PRICE_ELEVENLABS_SFX_V2', 0.002), 'price_unit' => 'second', 'available_until' => '2027-02-01',
             ],
             'fal-ai/stable-audio-25/text-to-audio' => [
                 'label' => 'Stable Audio 2.5 — music & ambience',
-                'help' => 'Music or atmospheric beds from a description, any length up to 30 s here. $0.20 per generated clip. WAV output.',
+                'help' => 'Music or atmospheric beds from a description, any length up to 30 s here. WAV output.',
                 'adapter' => 'stable_audio', 'categories' => ['music', 'ambience'], 'min_seconds' => 1, 'max_seconds' => 30, 'formats' => ['wav'],
                 'price' => env('FAL_PRICE_STABLE_AUDIO_25', 0.20), 'price_unit' => 'request',
             ],
             'fal-ai/elevenlabs/music' => [
                 'label' => 'ElevenLabs Music — instrumental',
-                'help' => 'Instrumental music, 3–30 s here. $0.60 per output minute, rounded up to the minute (so any clip up to 30 s costs $0.60). MP3 output.',
+                'help' => 'Instrumental music, 3–30 s here. MP3 output.',
                 'adapter' => 'eleven_music', 'categories' => ['music'], 'min_seconds' => 3, 'max_seconds' => 30, 'formats' => ['mp3'],
                 'price' => env('FAL_PRICE_ELEVENLABS_MUSIC', 0.60), 'price_unit' => 'minute_rounded',
             ],
@@ -258,6 +272,24 @@ return [
         'enabled' => (bool) env('CGSTUDIO_QUICK', true),
         'max_references' => 3,
         'max_seconds' => 30, // CG Studio limit per generation (no automatic segmentation)
+        'durations' => [5, 10, 15, 20, 25, 30], // V1.41 AM-015 duration choices (unsupported ones are disabled per model)
+    ],
+
+    // V1.41 generation flow: quote → confirmation → reservation → settle / release exactly once.
+    // Off by default (decision 5): real jobs do not debit coins until real payments exist.
+    'coins' => [
+        'debit_generation' => (bool) env('CGSTUDIO_DEBIT_GENERATION', false),
+        'quote_minutes' => 15,
+    ],
+
+    // V1.41 AM-017 job history retention (rolling, calendar years from creation).
+    'history' => [
+        'retention_years' => 5,
+    ],
+
+    // V1.41 AM-012 latest-media filmstrip page sizes.
+    'media' => [
+        'page_sizes' => [8, 12, 24, 48],
     ],
 
     // V1.40.1 I12 — Character Voice Studio. Set CGSTUDIO_I12=false to hide it; existing data is kept and the V1.40

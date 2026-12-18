@@ -23,6 +23,11 @@ class Platform
         'plans' => null,                 // CoinWallet plan overrides (list)
         'pack' => null,                  // top-up pack override
         'policy' => null,                // retention grace / reminders override
+        // V1.41 AM-005: provider routing (single | balanced | cost | speed), per-category overrides, spending limits.
+        'routing' => ['mode' => 'single', 'provider' => 'fal', 'overrides' => []],
+        'providers' => ['fal' => ['enabled' => true, 'daily_limit_usd' => null], 'runware' => ['enabled' => true, 'daily_limit_usd' => null]],
+        // V1.41 AM-008E: external editing integrations (packages only; no direct API calls).
+        'integrations' => ['resolve' => true, 'invideo' => true, 'invideo_objectives' => 'Tighten pacing, keep the approved shot order, add titles and music where marked.'],
     ];
 
     private static ?array $cache = null;

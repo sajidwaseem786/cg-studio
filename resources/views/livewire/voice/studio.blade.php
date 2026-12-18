@@ -101,7 +101,7 @@
                                     Minimum recording: {{ \App\Services\Voice\VoiceStudio::dur($pv['min_seconds']) }} · recommended: {{ \App\Services\Voice\VoiceStudio::dur($pv['recommended_seconds']) }}<br>
                                     Voice controls: {{ implode(', ', $pv['controls']) }}<br>
                                     Processing: {{ $pv['processing'] }}<br>
-                                    Estimated cost: @if ($pv['price'] !== null)${{ number_format(\App\Services\Ai\VoiceStudioGenerator::cloneQuote($pv), 2) }} · {{ \App\Services\Voice\VoiceStudio::coins(\App\Services\Ai\VoiceStudioGenerator::cloneQuote($pv)) }} <x-coin/>@else set by the provider account @endif<br>
+                                    Estimated cost: @if ($pv['price'] !== null){{ \App\Support\Coins::label(\App\Services\Ai\VoiceStudioGenerator::cloneQuote($pv)) }}@else set by the provider account @endif<br>
                                     Verification: {{ $pv['verification'] }}<br>Recurring cost: {{ $pv['recurring'] }}</small>
                                 <details><summary>Limitations</summary><ul>@foreach ($pv['limitations'] as $l)<li><small>{{ $l }}</small></li>@endforeach</ul></details>
                                 @if ($why)<div class="notice warn"><small>{{ $why }}</small></div>@endif
@@ -309,16 +309,16 @@
                     <div class="panel">
                         <div class="kicker">Itemized quotation</div>
                         @if ($prov['price'] !== null)
-                            <div class="keyrow"><span class="grow">{{ $prov['label'] }} — one voice</span><b>${{ number_format((float) $prov['price'], 2) }}</b></div>
-                            <div class="keyrow"><span class="grow">Provider preview sample ({{ mb_strlen(\App\Services\Ai\VoiceStudioGenerator::PREVIEW) }} characters)</span><b>${{ number_format($cloneQuote - $prov['price'], 4) }}</b></div>
-                            <div class="keyrow"><span class="grow"><b>Total</b> (fal.ai list price)</span><b>${{ number_format($cloneQuote, 2) }} · {{ \App\Services\Voice\VoiceStudio::coins($cloneQuote) }} <x-coin/></b></div>
+                            <div class="keyrow"><span class="grow">{{ $prov['label'] }} — one voice</span><b>{{ \App\Support\Coins::label((float) $prov['price']) }}</b></div>
+                            <div class="keyrow"><span class="grow">Provider preview sample ({{ mb_strlen(\App\Services\Ai\VoiceStudioGenerator::PREVIEW) }} characters)</span><b>{{ \App\Support\Coins::label($cloneQuote - $prov['price']) }}</b></div>
+                            <div class="keyrow"><span class="grow"><b>Total</b> (fal.ai list price)</span><b>{{ \App\Support\Coins::label($cloneQuote) }}</b></div>
                         @else
                             <p>Pricing is set by the provider account.</p>
                         @endif
                         <small class="muted">Coins shown at the configured rate (local ledger; real generations are not debited in coins yet). One request, no automatic retry. A failed request does not start another paid operation.</small>
                         @if ($why)<div class="notice warn">{{ $why }}</div>@endif
                         <div class="bar" style="margin-top:8px">
-                            <button type="button" class="primary" wire:click="confirmClone" wire:confirm="Start the paid {{ $prov['label'] }} request (about ${{ number_format((float) $cloneQuote, 2) }})?" @disabled($why || $coverage['state'] !== 'Ready for Training' || in_array($profile->status, ['queued', 'cloning', 'training', 'processing'], true))>Confirm &amp; start</button>
+                            <button type="button" class="primary" wire:click="confirmClone" wire:confirm="Start the paid {{ $prov['label'] }} request (about {{ \App\Support\Coins::label((float) $cloneQuote) }})?" @disabled($why || $coverage['state'] !== 'Ready for Training' || in_array($profile->status, ['queued', 'cloning', 'training', 'processing'], true))>Confirm &amp; start</button>
                             @if ($profile->status === 'queued')<button type="button" wire:click="cancelJob">Cancel</button>@endif
                         </div>
                     </div>
@@ -352,7 +352,7 @@
                         <small class="muted">Whispering, shouting and sarcasm are not provider emotions for this model; use performance presets as delivery guidance.</small>
                         <div class="bar"><button type="button" class="primary" wire:click="openQuote('test')" @disabled(trim($test['text']) === '')>Generate test sample…</button></div>
                         @if ($quoting === 'test')
-                            <div class="notice">Quotation: MiniMax Speech-02 HD · {{ mb_strlen($test['text']) }} characters · <b>${{ number_format((float) $testQuote, 4) }}</b> · {{ \App\Services\Voice\VoiceStudio::coins($testQuote) }} <x-coin/>. One request, no retry.
+                            <div class="notice">Quotation: MiniMax Speech-02 HD · {{ mb_strlen($test['text']) }} characters · <b>{{ \App\Support\Coins::label((float) $testQuote) }}</b>. One request, no retry.
                                 <div class="bar"><button type="button" class="primary" wire:click="confirmTest">Confirm &amp; generate</button><button type="button" wire:click="$set('quoting', '')">Cancel</button></div></div>
                         @endif
                     </div>
@@ -443,7 +443,7 @@
                 </div>
                 <div class="kicker" style="margin-top:12px">Speech-to-speech (perform the line yourself)</div>
                 <div class="bar"><select wire:model="stsAsset" aria-label="Performance"><option value="">Choose a recorded performance…</option>@foreach ($samples as $s)<option value="{{ $s->asset_id }}">{{ $s->name }} ({{ $s->duration }} s)</option>@endforeach @foreach ($quickLoad as $a)<option value="{{ $a->id }}">{{ \Illuminate\Support\Str::limit($a->title, 50) }}</option>@endforeach</select>
-                    <select wire:model="stsModel">@foreach ($stsModels as $id => $m)<option value="{{ $id }}">{{ $m['label'] }} · ${{ $m['price'] }}/min</option>@endforeach</select>
+                    <select wire:model="stsModel">@foreach ($stsModels as $id => $m)<option value="{{ $id }}">{{ $m['label'] }} · {{ \App\Support\Coins::label((float) $m['price']) }}/min</option>@endforeach</select>
                     <button type="button" wire:click="openQuote('sts')" @disabled(! $stsAsset)>Convert…</button></div>
                 @if ($quoting === 'sts')<div class="notice">Quotation: {{ $stsModels[$stsModel]['label'] ?? '' }} · billed per minute of audio (about $0.01–0.02 per minute). The approved reference recordings are used as the target voice. <div class="bar"><button type="button" class="primary" wire:click="confirmSts">Confirm &amp; convert</button><button type="button" wire:click="$set('quoting', '')">Cancel</button></div></div>@endif
                 @foreach (array_reverse($profile->review['conversions'] ?? []) as $cv)@php($ca = $generated[$cv['asset_id']] ?? null)@if ($ca?->currentVersion)<div class="two"><small>Converted performance</small><audio src="{{ route('assets.file', $ca->currentVersion) }}" controls preload="none" style="width:100%"></audio></div>@endif @endforeach

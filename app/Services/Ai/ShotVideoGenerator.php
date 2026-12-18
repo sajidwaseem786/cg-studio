@@ -93,7 +93,7 @@ class ShotVideoGenerator
             'reference_asset_ids' => array_values(array_filter($refs)), 'estimated_cost' => GenerationService::estimate($cfg, $duration), 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($shot->project, 'ai.started', "Video requested for {$shot->code()} with {$cfg['label']} ({$duration} s, est. $".number_format((float) $gen->estimated_cost, 2).')');
+        Activity::log($shot->project, 'ai.started', "Video requested for {$shot->code()} with {$cfg['label']} ({$duration} s, est. ".\App\Support\Coins::label((float) $gen->estimated_cost).')');
 
         return $gen;
     }

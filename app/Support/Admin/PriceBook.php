@@ -76,6 +76,7 @@ class PriceBook
         }
         $disabled = ModelOverride::where('status', 'disabled')->pluck('model_key')->all();
         $revisions = self::effective();
+        $all = [];
         foreach (self::GROUPS as $group => [$path]) {
             $models = self::$original[$group];
             foreach ($models as $id => $cfg) {
@@ -95,9 +96,13 @@ class PriceBook
                     }
                 }
             }
-            config([$path => $models]);
+            $all[$group] = $models;
         }
-        self::$fingerprint = md5(json_encode([$disabled, collect($revisions)->map(fn ($v) => collect($v)->map->id)->all()]));
+        $catalogue = ModelCatalogue::apply($all); // V1.41 AM-004
+        foreach (self::GROUPS as $group => [$path]) {
+            config([$path => $all[$group]]);
+        }
+        self::$fingerprint = md5(json_encode([$disabled, collect($revisions)->map(fn ($v) => collect($v)->map->id)->all(), $catalogue]));
     }
 
     /** Latest revision in effect now, per model and variant: key => [variant => PriceRevision]. */

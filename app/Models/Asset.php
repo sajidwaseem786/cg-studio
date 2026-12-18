@@ -54,9 +54,10 @@ class Asset extends Model
         'project_id', 'folder_id', 'user_id', 'type', 'title', 'base_name', 'original_filename', 'status',
         'description', 'tags', 'context', 'script_ref', 'character_ref', 'scene_ref', 'shot_ref',
         'current_version_id', 'approved_version_id', 'status_changed_at',
+        'rating', 'display_name', 'origin', // V1.41 AM-006 / AM-012 / AM-007
     ];
 
-    protected $casts = ['tags' => 'array', 'status_changed_at' => 'datetime'];
+    protected $casts = ['tags' => 'array', 'status_changed_at' => 'datetime', 'origin' => 'array', 'rating' => 'integer'];
 
     public function project(): BelongsTo
     {

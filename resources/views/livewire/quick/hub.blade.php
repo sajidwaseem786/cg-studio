@@ -10,7 +10,7 @@
                 <a class="btn tile launch-card" href="{{ route($route) }}" wire:navigate><x-quick-art :n="$n" :art="'hub.'.substr($route, 6)" /><span>{{ $label }}</span><small>Open workspace →</small></a>
             @endforeach
         </div>
-        <div class="note">Standalone creations · saved to your library · project import: Coming soon</div>
+        <div class="note">Standalone creations · saved to your library · copy or import into a project from My creations</div>
         <div class="panel"><h4>My creations</h4><p>Review and reuse your saved creations.@if ($count) {{ $count }} saved.@endif</p><a class="btn" href="{{ route('quick.library') }}" wire:navigate>Open library →</a></div>
     </div>
 </div>

@@ -220,7 +220,7 @@ class GenerationStudioTest extends TestCase
         $this->assertNotEmpty($gen->error);
         $this->assertEquals(1.0, $gen->estimated_cost);
 
-        $jobs = Livewire::test(Jobs::class, ['project' => $this->project])->assertSee('#'.$gen->id)->assertSee($shot->code());
+        $jobs = Livewire::test(Jobs::class, ['project' => $this->project])->assertSee($gen->display_id)->assertSee($shot->code()); // V1.41 AM-017 Job IDs
         Http::fake(['queue.fal.run/*' => Http::response(['request_id' => 'r2', 'status_url' => 'https://queue.fal.run/x/requests/r2/status', 'response_url' => 'https://queue.fal.run/x/requests/r2'])]);
         \Illuminate\Support\Facades\Queue::fake();
         $jobs->call('retry', $gen->id)->assertHasNoErrors();
@@ -231,7 +231,7 @@ class GenerationStudioTest extends TestCase
 
         $jobs->call('cancel', $retry->id);
         $this->assertSame('cancelled', $retry->fresh()->status);
-        $jobs->set('status', 'failed')->assertSee('#'.$gen->id)->assertDontSee('attempt 2');
+        $jobs->set('status', 'failed')->assertSee($gen->display_id)->assertDontSee('attempt 2');
     }
 
     public function test_every_character_gets_an_independent_audio_track(): void

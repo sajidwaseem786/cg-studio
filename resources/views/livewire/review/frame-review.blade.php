@@ -36,8 +36,10 @@
                 @endforeach
             </div>
             <label>Instruction for next mark (optional)<input x-model="note" maxlength="300" placeholder="e.g. reveal more of the window" @disabled($locked)></label>
-            <div class="vd38-stage" wire:ignore>
+            <x-guides-toggle />
+            <div class="vd38-stage v141-frame" wire:ignore x-bind:class="$store.cgGuides.classes()">
                 <img src="{{ route('assets.file', $version) }}" alt="Image under review: {{ $asset->title }}">
+                <span class="v141-guides"><i></i></span>
                 <svg class="vd38-overlay" x-ref="board" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-label="Annotation drawing surface" style="touch-action:none"
                     @pointerdown="down($event)" @pointermove="move($event)" @pointerup="up($event)" @pointercancel="drag = null" x-html="svg" @if ($locked) data-locked="true" @endif></svg>
             </div>
@@ -95,10 +97,10 @@
                 <div class="v35-panel" role="dialog" aria-label="Regeneration quotation" style="margin-top:10px">
                     <b>Regeneration quotation · {{ $shot->code() }} {{ strtolower(\App\Models\Shot::FRAMES[$frame]) }}</b>
                     <label>Model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] ?? $id }}</option>@endforeach</select></label>
-                    <p>Estimated cost: <b>{{ $estimate !== null ? '$'.number_format($estimate, 2) : 'unknown' }}</b> (fal.ai list price) · result is a new Draft version · no automatic retry.</p>
+                    <p>Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown' }}</b> (fal.ai list price) · result is a new Draft version · no automatic retry.</p>
                     @if ($mask)<p class="v27hint">ⓘ Square X correction: the removal mask (white = remove, black = preserve) is sent with the source image to a mask-based fill model. Areas outside the mask are preserved; other written corrections in the prompt are guidance only.</p>@endif
                     <div class="v35-row">
-                        <button type="button" class="primary" wire:click="confirmRegeneration" wire:confirm="Confirm a paid fal.ai generation (about {{ $estimate !== null ? '$'.number_format($estimate, 2) : 'unknown cost' }})?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
+                        <button type="button" class="primary" wire:click="confirmRegeneration" wire:confirm="Confirm a paid fal.ai generation (about {{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown cost' }})?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
                         <button type="button" wire:click="$set('quoting', false)">Cancel</button>
                     </div>
                 </div>

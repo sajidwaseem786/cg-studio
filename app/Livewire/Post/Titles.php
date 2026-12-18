@@ -104,7 +104,7 @@ class Titles extends Component
         $t = $this->find($id);
         try {
             $gen = $g->start($t, auth()->user(), $this->aiFor($t));
-            $this->notice = "Title animation job #{$gen->id} started (est. $".number_format((float) $gen->estimated_cost, 2).').';
+            $this->notice = "Title animation job #{$gen->id} started (est. ".\App\Support\Coins::label((float) $gen->estimated_cost).').';
         } catch (RuntimeException $e) {
             $this->addError("ai.{$id}", $e->getMessage());
         }

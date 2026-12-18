@@ -137,8 +137,21 @@ class GenerationService
         if (! FalClient::configured()) {
             throw new RuntimeException(self::offMessage());
         }
-        $copy = $gen->replicate(['provider_request_id', 'status_url', 'response_url', 'cancel_url', 'error', 'result_asset_ids', 'polls', 'submitted_at', 'finished_at']);
-        $copy->fill(['status' => 'queued', 'user_id' => $user->id, 'attempt' => $gen->attempt + 1, 'retry_of_id' => $gen->id, 'polls' => 0])->save();
+        // A retry is a new, explicitly requested job: new job ID, new idempotency key, fresh route and coin reservation.
+        $copy = $gen->replicate(['provider_request_id', 'status_url', 'response_url', 'cancel_url', 'error', 'result_asset_ids', 'polls', 'submitted_at', 'finished_at',
+            'display_id', 'idempotency_key', 'quote_id', 'stage', 'stage_log', 'progress', 'route_log', 'coin_state', 'provider_cost', 'purged_at']);
+        $params = $copy->params ?? [];
+        unset($params['coin_split'], $params['runware_result'], $params['reconciling'], $params['submit_tries']);
+        $copy->fill(['status' => 'queued', 'user_id' => $user->id, 'attempt' => $gen->attempt + 1, 'retry_of_id' => $gen->id, 'polls' => 0,
+            'idempotency_key' => (string) \Illuminate\Support\Str::uuid(), 'params' => $params]);
+        if ($copy->coins && config('cgstudio.coins.debit_generation')) {
+            $split = \App\Services\CoinWallet::reserve($user, (int) $copy->coins, 'Retry of '.$gen->display_id, $gen->project);
+            if ($split === null) {
+                throw new RuntimeException('Not enough CG Coins for this retry.');
+            }
+            $copy->fill(['coin_state' => 'reserved', 'params' => array_merge($params, ['coin_split' => $split])]);
+        }
+        $copy->save();
         if ($gen->subject instanceof PerformanceCapture) {
             $gen->subject->update(['ai_generation_id' => $copy->id]);
         }
@@ -148,19 +161,19 @@ class GenerationService
         return $copy;
     }
 
-    public function cancel(AiGeneration $gen, FalClient $fal): void
+    public function cancel(AiGeneration $gen, ?FalClient $fal = null): void
     {
         if (! $gen->isRunning()) {
             return;
         }
-        if ($gen->cancel_url) {
-            try {
-                $fal->cancel($gen->cancel_url);
-            } catch (\Throwable $e) {
-                report($e);
-            }
+        try {
+            app(\App\Services\Ai\Providers\ProviderRouter::class)->adapter($gen->provider ?: 'fal')->cancel($gen);
+        } catch (\Throwable $e) {
+            report($e);
         }
+        $wasSubmitted = $gen->status !== 'queued';
         $gen->update(['status' => 'cancelled', 'finished_at' => now(), 'error' => 'Cancelled by user.']);
+        $wasSubmitted ? $gen->settleCoins() : $gen->releaseCoins(); // a submitted request may already be billed by the provider
         Activity::log($gen->project, 'ai.cancelled', "{$gen->purposeLabel()} job #{$gen->id} cancelled");
         if ($gen->purpose === 'upscale') {
             app(\App\Services\Post\UpscaleService::class)->generationFinished($gen->fresh());

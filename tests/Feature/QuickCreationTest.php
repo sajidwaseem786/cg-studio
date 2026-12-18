@@ -70,7 +70,7 @@ class QuickCreationTest extends TestCase
         foreach (['quick.index', 'quick.image', 'quick.video', 'quick.character', 'quick.environment', 'quick.performance', 'quick.sound', 'quick.library'] as $r) {
             $this->get(route($r))->assertOk()->assertSee('QUICK CREATION');
         }
-        $this->get(route('quick.index'))->assertSee('project import: Coming soon')->assertSee('Image Creation');
+        $this->get(route('quick.index'))->assertSee('copy or import into a project')->assertSee('Image Creation');
         config(['cgstudio.quick.enabled' => false]);
         $this->get(route('quick.image'))->assertNotFound();
     }

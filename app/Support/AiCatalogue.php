@@ -74,17 +74,18 @@ class AiCatalogue
         return $rec && isset($models[$rec]) ? $rec : array_key_first($models);
     }
 
-    /** "$0.03 / megapixel" or "from $0.01 / second" — fal.ai list price, an estimate only. */
+    /** "4 coins / megapixel" or "from 2 coins / second". V1.41 AM-013: filmmakers see CG Coins only, never provider USD. */
     public static function price(array $m): string
     {
         $unit = ['megapixel' => 'megapixel', 'second' => 'second', '1k_chars' => '1,000 characters'][$m['price_unit'] ?? ''] ?? ($m['price_unit'] ?? 'run');
+        if (isset($m['coins_per_unit'])) {
+            return \App\Support\Coins::labelCoins((int) $m['coins_per_unit']).' / '.$unit;
+        }
         if (isset($m['price'])) {
-            return '$'.rtrim(rtrim(number_format((float) $m['price'], 3), '0'), '.').' / '.$unit;
+            return \App\Support\Coins::label((float) $m['price']).' / '.$unit;
         }
         if (! empty($m['prices'])) {
-            $min = min(array_map('floatval', $m['prices']));
-
-            return 'from $'.rtrim(rtrim(number_format($min, 3), '0'), '.').' / '.$unit;
+            return 'from '.\App\Support\Coins::label(min(array_map('floatval', $m['prices']))).' / '.$unit;
         }
 
         return 'Quote required';

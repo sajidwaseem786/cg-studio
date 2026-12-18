@@ -145,6 +145,53 @@ class CoinWallet
         });
     }
 
+    /**
+     * V1.41 generation flow: reserves coins for one confirmed job (starting allowance first, then purchased).
+     * Returns the split so a failed job can be released into the same buckets exactly once, or null when short.
+     */
+    public static function reserve(User $u, int $n, string $label, ?Project $p = null): ?array
+    {
+        if ($n <= 0) {
+            return ['starter' => 0, 'purchased' => 0];
+        }
+
+        return self::locked($u, function (User $f) use ($n, $label, $p) {
+            if ($n > self::balance($f)) {
+                return null;
+            }
+            $a = min($f->starter_coins, $n);
+            $b = $n - $a;
+            $f->starter_coins -= $a;
+            $f->purchased_coins -= $b;
+            $f->save();
+            if ($a) {
+                self::log($f, 'Generation', -$a, 'Starting allowance', $label, $p);
+            }
+            if ($b) {
+                self::log($f, 'Generation', -$b, 'Purchased', $label, $p);
+            }
+
+            return ['starter' => $a, 'purchased' => $b];
+        });
+    }
+
+    public static function release(User $u, array $split, string $label, ?Project $p = null): void
+    {
+        self::locked($u, function (User $f) use ($split, $label, $p) {
+            $a = max(0, (int) ($split['starter'] ?? 0));
+            $b = max(0, (int) ($split['purchased'] ?? 0));
+            $f->starter_coins += $a;
+            $f->purchased_coins += $b;
+            $f->save();
+            if ($a) {
+                self::log($f, 'Generation released', $a, 'Starting allowance', $label, $p);
+            }
+            if ($b) {
+                self::log($f, 'Generation released', $b, 'Purchased', $label, $p);
+            }
+        });
+    }
+
     /** Personal spend: starting allowance first, then purchased coins. Returns false when the balance is short. */
     public static function spend(User $u, int $n, string $label, ?Project $p = null): bool
     {

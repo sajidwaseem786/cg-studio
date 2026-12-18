@@ -55,7 +55,51 @@ class QuickStudio
 
     public const SOUND_CATEGORIES = ['ambience' => 'Ambience', 'sfx' => 'SFX', 'music' => 'Music'];
 
+    private static ?array $movements = null;
+
     public function __construct(private AssetService $assets) {}
+
+    /**
+     * V1.41 AM-016: the canonical camera movement catalogue (66 animated references, canonical VC ids).
+     * Falls back to the three V1.40 Quick Creation motions when the catalogue has not been seeded.
+     *
+     * @return array<int, array{id:string,name:string,svg:string,definition:string,prompt:string}>
+     */
+    public static function movements(): array
+    {
+        if (self::$movements !== null) {
+            return self::$movements;
+        }
+        try {
+            $rows = \App\Models\VisualCatalogueEntry::where('category', 'camera-movement')->orderBy('id')->get(['vc_id', 'name', 'svg', 'definition', 'instructions']);
+        } catch (\Throwable) {
+            $rows = collect();
+        }
+        $out = $rows->map(fn ($e) => ['id' => $e->vc_id, 'name' => $e->name, 'svg' => (string) $e->svg, 'definition' => (string) $e->definition,
+            'prompt' => trim('Camera movement: '.$e->name.'. '.((string) ($e->instructions ?: $e->definition)))])->values()->all();
+        if (! $out) {
+            foreach (self::MOTIONS as $name => $text) {
+                $out[] = ['id' => 'QC-'.\Illuminate\Support\Str::slug($name), 'name' => $name, 'svg' => '', 'definition' => $text, 'prompt' => $text];
+            }
+        }
+
+        return self::$movements = $out;
+    }
+
+    /** Prompt text for a movement name (V1.40 names keep their original wording), or null when unknown. */
+    public static function motionText(string $name): ?string
+    {
+        if (isset(self::MOTIONS[$name])) {
+            return self::MOTIONS[$name];
+        }
+        foreach (self::movements() as $m) {
+            if (strcasecmp($m['name'], $name) === 0) {
+                return \Illuminate\Support\Str::limit($m['prompt'], 400, '');
+            }
+        }
+
+        return null;
+    }
 
     public static function enabled(): bool
     {
@@ -95,12 +139,12 @@ class QuickStudio
         return $qc;
     }
 
-    /** Creations whose current file is an image / video the user owns and has not rejected. */
+    /** Creations whose current file is an image / video the user owns (rejected results stay selectable — V1.41 AM-001). */
     public function media(User $user, string $type): Collection
     {
         return QuickCreation::with('asset.currentVersion')->where('user_id', $user->id)->whereNotNull('asset_id')
             ->whereIn('kind', $type === 'image' ? ['image'] : ['video', 'performance', 'audio']) // characters / environments only point at their images
-            ->whereNotIn('status', ['rejected', 'failed', 'cancelled', 'generating'])
+            ->whereNotIn('status', ['failed', 'cancelled', 'generating'])
             ->whereHas('asset', fn ($q) => $q->where('type', $type))->latest()->limit(60)->get();
     }
 

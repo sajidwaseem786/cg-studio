@@ -64,7 +64,11 @@ class CharacterImageGenerator
         if (! $cfg) {
             throw new RuntimeException('Unknown AI model.');
         }
-        if (! FalClient::configured()) {
+        // V1.41: a Runware-only model needs Runware, not fal.ai.
+        $providers = (array) ($cfg['providers'] ?? ['fal']);
+        $ready = (in_array('fal', $providers, true) && FalClient::configured())
+            || (in_array('runware', $providers, true) && \App\Services\Ai\Providers\RunwareClient::configured());
+        if (! $ready) {
             throw new RuntimeException(\App\Services\Generation\GenerationService::offMessage());
         }
         if (\App\Services\Generation\GenerationService::estimate($cfg, 0) === null) {
@@ -104,7 +108,7 @@ class CharacterImageGenerator
             $jobs[] = $gen;
         }
         Activity::log($character->project, 'ai.started', "AI generation started for {$character->name}: {$count} × ".CharacterReference::ROLES[$o['view']][0]
-            .' (est. $'.number_format($count * (float) \App\Services\Generation\GenerationService::imageEstimate($o['model'], count($refIds)), 2).')');
+            .' (est. '.\App\Support\Coins::label($count * (float) \App\Services\Generation\GenerationService::imageEstimate($o['model'], count($refIds))).')');
 
         return $jobs;
     }

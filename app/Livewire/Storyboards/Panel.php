@@ -44,7 +44,7 @@ class Panel extends Component
         $this->authorize('view', $project);
         abort_unless($storyboard->project_id === $project->id && $panel->storyboard_id === $storyboard->id, 404);
         $this->fillForm();
-        $this->ai['model'] = \App\Models\AiModelPreset::pick('board', config('cgstudio.ai.models'), $this->ai['model']);
+        $this->ai['model'] = \App\Models\AiModelPreset::pick('board', \App\Support\Admin\ModelCatalogue::studio('models'), $this->ai['model']);
     }
 
     private function fillForm(): void
@@ -152,7 +152,7 @@ class Panel extends Component
         $this->authorize('update', $this->project);
         $this->resetErrorBag();
         $this->validate([
-            'ai.model' => ['required', Rule::in(array_keys(config('cgstudio.ai.models')))],
+            'ai.model' => ['required', Rule::in(array_keys(\App\Support\Admin\ModelCatalogue::studio('models')))],
             'ai.style' => ['required', Rule::in(array_keys(StoryboardImageGenerator::STYLES))],
             'ai.notes' => ['nullable', 'string', 'max:1000'],
         ]);
@@ -183,7 +183,7 @@ class Panel extends Component
             'scene' => $this->panel->scene,
             'libraryImages' => $this->project->assets()->where('type', 'image')->orderBy('title')->get(['id', 'title']),
             'aiReady' => FalClient::configured(),
-            'models' => config('cgstudio.ai.models'),
+            'models' => \App\Support\Admin\ModelCatalogue::studio('models'),
             'promptPreview' => $g->buildPrompt($this->panel, $this->ai['style'], $this->ai['notes']),
             'characterRefs' => Asset::with('currentVersion')->whereIn('id', $refIds)->get(),
             'generations' => $generations,

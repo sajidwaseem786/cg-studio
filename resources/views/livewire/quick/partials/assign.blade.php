@@ -6,6 +6,6 @@
     </div>
     <div class="row wrap" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
         <a class="btn" href="{{ route('quick.library') }}" wire:navigate>Open My creations</a>
-        <button type="button" disabled title="Project import is not available yet">Import to a project · Coming soon</button>
+        <a class="btn" href="{{ route('quick.library') }}" wire:navigate title="Select media in My creations, then Copy to a project (free)">Import to a project</a>
     </div>
 </x-cgux-assign>

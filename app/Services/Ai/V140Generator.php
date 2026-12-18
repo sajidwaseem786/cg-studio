@@ -97,7 +97,7 @@ class V140Generator
             'reference_asset_ids' => array_values(array_filter($refs)), 'estimated_cost' => $cost, 'status' => 'queued',
         ]);
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($shot->project, 'ai.started', "{$label} requested for {$shot->code()} (est. $".number_format((float) $cost, 2).')');
+        Activity::log($shot->project, 'ai.started', "{$label} requested for {$shot->code()} (est. ".\App\Support\Coins::label((float) $cost).')');
 
         return $gen;
     }

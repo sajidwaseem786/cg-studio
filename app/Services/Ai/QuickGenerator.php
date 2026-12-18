@@ -82,9 +82,14 @@ class QuickGenerator
             $refs ? ($strength >= 67 ? 'Follow the reference images closely (identity, wardrobe, palette).' : ($strength >= 34 ? 'Use the reference images as a clear guide.' : 'Use the reference images only as loose inspiration.')) : null,
             ! empty($o['camera']) ? 'Camera: '.$o['camera'].'.' : null])), 3500, '');
 
-        return $this->create($user, 'image', mb_substr($prompt, 0, 80), 'quick_image', $model, $full,
-            ['image_size' => QuickStudio::ASPECTS[$aspect], 'aspect' => $aspect, 'style' => $style, 'strength' => $strength, 'output_format' => 'png'],
-            ! empty($cfg['needs_references']) ? $refs : [], self::imageQuote($model, count($refs)));
+        $usedRefs = ! empty($cfg['needs_references']) ? $refs : [];
+        $params = ['image_size' => QuickStudio::ASPECTS[$aspect], 'aspect' => $aspect, 'style' => $style, 'strength' => $strength, 'output_format' => 'png'];
+        if (in_array($o['frame_slot'] ?? null, ['start', 'end'], true)) {
+            $params['frame_slot'] = $o['frame_slot']; // AM-003 inline start / end frame
+        }
+
+        return $this->create($user, 'image', mb_substr($prompt, 0, 80), 'quick_image', $model, $full, $params, $usedRefs,
+            self::imageQuote($model, count($usedRefs)), self::imageInputs($o), $o, $cfg, 1);
     }
 
     public function startVideo(User $user, array $o): QuickCreation
@@ -102,12 +107,18 @@ class QuickGenerator
         if (! in_array($duration, $cfg['durations'], true)) {
             throw new RuntimeException('Choose a duration this model supports: '.implode(', ', $cfg['durations']).' s.');
         }
-        $motion = array_key_exists($o['motion'] ?? '', QuickStudio::MOTIONS) ? $o['motion'] : 'Static';
-        $prompt = Str::limit(trim(implode(' ', array_filter([trim((string) ($o['prompt'] ?? '')), QuickStudio::MOTIONS[$motion]]))), 2500, '');
+        if (! in_array($duration, config('cgstudio.quick.durations', [5, 10, 15, 20, 25, 30]), true)) { // V1.41 AM-015
+            throw new RuntimeException('Choose 5, 10, 15, 20, 25 or 30 seconds. Clips are never split automatically.');
+        }
+        $motion = QuickStudio::motionText($o['motion'] ?? '') !== null ? $o['motion'] : 'Static';
+        if (empty($cfg['camera_motion']) && isset($cfg['canonical_id']) && $motion !== 'Static') {
+            throw new RuntimeException("{$cfg['label']} does not support camera movement. Choose Static or another model.");
+        }
+        $prompt = Str::limit(trim(implode(' ', array_filter([trim((string) ($o['prompt'] ?? '')), QuickStudio::motionText($motion)]))), 2500, '');
 
         return $this->create($user, 'video', mb_substr(trim((string) ($o['prompt'] ?? '')) ?: $motion, 0, 80), 'quick_video', $o['model'], $prompt,
             ['adapter' => $cfg['adapter'], 'duration' => $duration, 'motion' => $motion, 'start_version_id' => $start->current_version_id, 'end_version_id' => $end?->current_version_id],
-            array_values(array_filter([$start->id, $end?->id])), self::videoQuote($o['model'], $duration));
+            array_values(array_filter([$start->id, $end?->id])), self::videoQuote($o['model'], $duration), self::videoInputs($o), $o, $cfg, $duration);
     }
 
     public function startPerformance(User $user, QuickCreation $source, array $o): QuickCreation
@@ -159,24 +170,60 @@ class QuickGenerator
             [], self::audioQuote($o['model'], $seconds));
     }
 
-    private function create(User $user, string $kind, string $title, string $purpose, string $model, string $prompt, array $params, array $refs, ?float $cost): QuickCreation
+    /** The settings a quote covers (AM-013: any material change needs a new quote). */
+    public static function imageInputs(array $o): array
+    {
+        $refs = array_values(array_unique(array_map('intval', array_filter((array) ($o['refs'] ?? [])))));
+        sort($refs);
+
+        return ['prompt' => trim((string) ($o['prompt'] ?? '')), 'style' => (string) ($o['style'] ?? ''), 'aspect' => (string) ($o['aspect'] ?? ''),
+            'strength' => (int) ($o['strength'] ?? 75), 'refs' => $refs, 'frame_slot' => (string) ($o['frame_slot'] ?? '')];
+    }
+
+    public static function videoInputs(array $o): array
+    {
+        return ['prompt' => trim((string) ($o['prompt'] ?? '')), 'start' => (int) ($o['start'] ?? 0), 'end' => (int) ($o['end'] ?? 0),
+            'duration' => (int) ($o['duration'] ?? 0), 'motion' => (string) ($o['motion'] ?? '')];
+    }
+
+    private function create(User $user, string $kind, string $title, string $purpose, string $model, string $prompt, array $params, array $refs, ?float $cost,
+        array $inputs = [], array $o = [], ?array $cfg = null, float $units = 1): QuickCreation
     {
         if ($cost === null) {
-            throw new RuntimeException('No price is set for this model. Set it in config/cgstudio.php or .env before generating.');
+            throw new RuntimeException('No price is set for this model, so it cannot run. Nothing was charged.');
+        }
+        if (! \App\Support\Admin\ModelCatalogue::eligible($cfg, $user)) {
+            throw new RuntimeException('This model is not included in your subscription plan.');
         }
         $ws = $this->quick->workspace($user);
-        [$qc, $gen] = DB::transaction(function () use ($user, $ws, $kind, $title, $purpose, $model, $prompt, $params, $refs, $cost) {
+        $coins = \App\Services\Generation\QuoteService::coins($cost, $cfg, $units);
+        [$qc, $gen] = DB::transaction(function () use ($user, $ws, $kind, $title, $purpose, $model, $prompt, $params, $refs, $cost, $inputs, $o, &$coins) {
+            $quote = null;
+            if (array_key_exists('quote', $o)) { // V1.41: one confirmed server quote = one job
+                $quote = app(\App\Services\Generation\QuoteService::class)->redeem($o['quote'], $user, $purpose, $model, $inputs);
+                $coins = $quote->coins;
+            }
+            $split = null;
+            if (config('cgstudio.coins.debit_generation') && $coins) {
+                $split = \App\Services\CoinWallet::reserve($user, (int) $coins, 'Quick Creation · '.mb_substr($title, 0, 60), $ws);
+                if ($split === null) {
+                    throw new RuntimeException('Not enough CG Coins for this generation. Nothing was charged.');
+                }
+            }
             $qc = QuickCreation::create(['user_id' => $user->id, 'project_id' => $ws->id, 'kind' => $kind, 'title' => $title ?: ucfirst($kind), 'status' => 'generating',
-                'data' => ['source' => 'ai', 'model' => $model, 'prompt' => $prompt, 'params' => $params, 'estimate' => $cost, 'reference_asset_ids' => $refs]]);
+                'data' => array_filter(['source' => 'ai', 'model' => $model, 'prompt' => $prompt, 'params' => $params, 'estimate' => $cost, 'coins' => $coins,
+                    'reference_asset_ids' => $refs, 'frame_slot' => $params['frame_slot'] ?? null], fn ($v) => $v !== null)]);
             $gen = AiGeneration::create(['project_id' => $ws->id, 'user_id' => $user->id, 'subject_type' => QuickCreation::class, 'subject_id' => $qc->id,
-                'purpose' => $purpose, 'provider' => 'fal', 'model' => $model, 'prompt' => $prompt, 'params' => $params,
-                'reference_asset_ids' => $refs, 'estimated_cost' => $cost, 'status' => 'queued']);
+                'purpose' => $purpose, 'provider' => 'fal', 'model' => $model, 'prompt' => $prompt, 'params' => $split ? $params + ['coin_split' => $split] : $params,
+                'reference_asset_ids' => $refs, 'estimated_cost' => $cost, 'status' => 'queued',
+                'idempotency_key' => $quote?->id ?? (string) Str::uuid(), 'quote_id' => $quote?->id, 'coins' => $coins, 'coin_state' => $split ? 'reserved' : null,
+                'depends_on_id' => $o['depends_on'] ?? null]);
             $qc->update(['ai_generation_id' => $gen->id]);
 
             return [$qc, $gen];
         });
         RunAiGeneration::dispatch($gen->id);
-        Activity::log($ws, 'ai.started', "Quick Creation {$qc->code()} requested (est. $".number_format($cost, 2).' · '.VoiceStudio::coins($cost).' coins)');
+        Activity::log($ws, 'ai.started', "Quick Creation {$qc->code()} requested as {$gen->display_id} (".number_format((int) $coins).' coins)');
 
         return $qc;
     }
@@ -244,8 +291,10 @@ class QuickGenerator
             @unlink($tmp);
         }
         $asset->update(['title' => mb_substr("{$qc->title} (AI)", 0, 150), 'context' => 'quick_creation', 'tags' => ['quick-creation', 'ai-generated', $qc->kind],
-            'description' => Str::limit("Generated with fal.ai {$gen->model} (job #{$gen->id}). Review before use.\n\n{$gen->prompt}", 5000, '')]);
-        $asset->currentVersion?->update(['ai_generation_id' => $gen->id]);
+            'description' => Str::limit("Generated with {$gen->model} (job {$gen->display_id}). Review before use.\n\n{$gen->prompt}", 5000, '')]);
+        $asset->currentVersion?->update(['ai_generation_id' => $gen->id,
+            'provenance' => ['job' => $gen->display_id, 'model' => $gen->model, 'provider' => $gen->provider, 'created_at' => $gen->created_at?->toIso8601String()]]);
+        app(\App\Services\Media\MediaNaming::class)->nameNew($asset, $user);
         $data = $qc->data ?? [];
         if ($gen->purpose === 'quick_audio' || $gen->purpose === 'quick_performance') {
             $data['seconds'] = (float) ($gen->params['seconds'] ?? 0);
