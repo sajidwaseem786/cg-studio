@@ -85,7 +85,7 @@ class Upscale extends Component
         try {
             $job = $s->start($this->project, auth()->user(), $this->scope, $this->ref(), $this->input());
         } catch (RuntimeException $e) {
-            $this->addError('start', $e->getMessage());
+            $this->addError('start', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return null;
         } catch (ValidationException $e) {
@@ -108,7 +108,7 @@ class Upscale extends Component
         } catch (ValidationException $e) {
             $error = collect($e->errors())->flatten()->first();
         } catch (RuntimeException $e) {
-            $error = $e->getMessage();
+            $error = \App\Support\ProviderText::neutral($e->getMessage());
         }
 
         return view('livewire.post.upscale', [

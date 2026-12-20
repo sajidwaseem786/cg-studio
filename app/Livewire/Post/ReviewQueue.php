@@ -49,7 +49,7 @@ class ReviewQueue extends Component
             $s->decide($m, auth()->user(), $status);
             $this->notice = $s->label($m).': take '.str_replace('_', ' ', $status).'.';
         } catch (RuntimeException $e) {
-            $this->addError('queue', $e->getMessage());
+            $this->addError('queue', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

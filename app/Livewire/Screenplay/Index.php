@@ -51,7 +51,7 @@ class Index extends Component
         try {
             $analysis = $service->start($asset, auth()->user(), $this->only('numbering', 'caps_props', 'keyword_props', 'continuity'));
         } catch (RuntimeException $e) {
-            $this->addError('analysis', $e->getMessage());
+            $this->addError('analysis', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

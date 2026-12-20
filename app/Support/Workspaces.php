@@ -37,6 +37,12 @@ class Workspaces
         'finishing' => ['24', 'Finishing', 'project', ['editorial', 'story', 'labels'], null],
     ];
 
+    /**
+     * V1.41.1 media monitor & audio timeline (prototype #cg1411-media): routes 04, 07, 08, 17, 21, 22, 23, 24,
+     * multicam and continuity. Route 25 (Preview & Delivery = Post\Export) adds the monitor in its own view.
+     */
+    public const MONITOR = ['quick.video', 'quick.performance', 'quick.sound', 'director', 'dialogue', 'video', 'timeline', 'finishing', 'multicam', 'continuity'];
+
     /** Workspace key of a Livewire page component, or null when the amendment does not apply to it. */
     public static function forComponent(?Component $c): ?string
     {

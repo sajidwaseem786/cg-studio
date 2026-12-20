@@ -95,7 +95,7 @@ class ReviewPlayer extends Component
             $this->decisionNote = '';
             $this->notice = 'Take '.str_replace('_', ' ', $status).'.';
         } catch (RuntimeException $e) {
-            $this->addError('decision', $e->getMessage());
+            $this->addError('decision', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

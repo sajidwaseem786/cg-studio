@@ -128,7 +128,7 @@ class Overview extends Component
                 }
                 $report[] = '✓ '.$label.' requested';
             } catch (\RuntimeException $e) {
-                $report[] = '✗ '.$label.': '.$e->getMessage();
+                $report[] = '✗ '.$label.': '.\App\Support\ProviderText::neutral($e->getMessage());
             }
         }
         $this->batchReport = $report;

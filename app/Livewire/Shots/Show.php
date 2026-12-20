@@ -145,7 +145,7 @@ class Show extends Component
         try {
             $s->setFrame($this->shot, $which, $this->{$prop}, auth()->user(), 'Uploaded image');
         } catch (RuntimeException $e) {
-            $this->addError($prop, $e->getMessage());
+            $this->addError($prop, \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -161,7 +161,7 @@ class Show extends Component
         try {
             $s->useLibraryFrame($this->shot, $which, $this->project->assets()->findOrFail($this->library[$which]));
         } catch (RuntimeException $e) {
-            $this->addError("library.{$which}", $e->getMessage());
+            $this->addError("library.{$which}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -184,7 +184,7 @@ class Show extends Component
         try {
             $s->setFrameStatus($this->shot, $which, $status);
         } catch (RuntimeException $e) {
-            $this->addError("frame_{$which}", $e->getMessage());
+            $this->addError("frame_{$which}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -199,7 +199,7 @@ class Show extends Component
         try {
             $g->start($this->shot, $which === 'end' ? 'end' : 'start', auth()->user(), $this->ai);
         } catch (RuntimeException $e) {
-            $this->addError('generate', $e->getMessage());
+            $this->addError('generate', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -287,7 +287,7 @@ class Show extends Component
                 $this->addError($prefix === 'camera' ? 'camera' : "{$prefix}.{$key}", $messages[0]);
             }
         } catch (RuntimeException $e) {
-            $this->addError($prefix, $e->getMessage());
+            $this->addError($prefix, \App\Support\ProviderText::neutral($e->getMessage()));
         }
 
         return false;
@@ -301,7 +301,7 @@ class Show extends Component
         try {
             $s->setStatus($this->shot, $status);
         } catch (RuntimeException $e) {
-            $this->addError('status', $e->getMessage());
+            $this->addError('status', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

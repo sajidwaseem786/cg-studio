@@ -61,7 +61,7 @@ class TitleAnimationGenerator
         try {
             $this->fal->downloadTo($url, $tmp);
             $asset = $this->titles->storeVideo($t, new UploadedFile($tmp, 'title-'.$t->id.'-g'.$gen->id.'.mp4', null, null, true),
-                $gen->user ?? $t->project->user, "AI title animation (fal.ai {$gen->model}, job #{$gen->id})", $gen);
+                $gen->user ?? $t->project->user, "AI title animation (".\App\Support\ProviderText::model($gen->model).", job #{$gen->id})", $gen);
         } finally {
             @unlink($tmp);
         }

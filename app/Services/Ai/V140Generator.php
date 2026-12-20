@@ -144,7 +144,7 @@ class V140Generator
         try {
             if ($gen->purpose === 'dialogue_lipsync') {
                 $asset = $this->gen->storeShotVideo($shot, new UploadedFile($tmp, "{$shot->sceneCode()}-{$shot->shotCode()}-lipsync-g{$gen->id}.mp4", null, null, true),
-                    $user, "I11 lip sync · {$gen->params['speaker']} (fal.ai {$gen->model}, job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
+                    $user, "I11 lip sync · {$gen->params['speaker']} (".\App\Support\ProviderText::model($gen->model).", job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
 
                 return [$asset->id];
             }
@@ -154,7 +154,7 @@ class V140Generator
             $name = $cams[$i]['name'] ?? 'CAM '.chr(65 + $i);
             $file = new UploadedFile($tmp, "{$shot->sceneCode()}-{$shot->shotCode()}-cam".chr(97 + $i)."-g{$gen->id}.mp4", null, null, true);
             if (! empty($cams[$i]['take_asset_id']) && ($existing = \App\Models\Asset::find($cams[$i]['take_asset_id']))) {
-                $this->assets->addVersion($existing, $file, $user, "Multicam {$name} (fal.ai {$gen->model}, job #{$gen->id})");
+                $this->assets->addVersion($existing, $file, $user, "Multicam {$name} (".\App\Support\ProviderText::model($gen->model).", job #{$gen->id})");
                 $asset = $existing->refresh();
             } else {
                 $asset = $this->assets->createFromUpload($shot->project, $this->assets->folderForType($shot->project, 'video'), $file, $user);

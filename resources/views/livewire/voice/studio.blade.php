@@ -1,7 +1,7 @@
 {{-- V1.40.1 I12 · Character Voice Studio. Reuses w29 / cg35 / cg25 prototype markup; no new visual language. --}}
 <div>
     <x-pagehead title="Character Voice Studio" lead="Prepare, clone or train, test and approve reusable character voices from authorized recordings." eyebrow="CG STUDIO / V1.40.1 · I12" badge="Voice preparation" :project="$project" />
-    <aside class="cg25-pageguide" aria-label="How it works"><span class="cg25-i" aria-hidden="true">i</span><div><strong>How it works</strong><p>Twelve guided steps. Recording, uploading, checking and preparing audio are free and done in your browser. Cloning, training, voice tests and speech-to-speech are paid fal.ai or provider operations: each one shows an itemized quotation and runs only after you confirm it. Originals are never modified, and nothing is approved automatically.</p></div></aside>
+    <aside class="cg25-pageguide" aria-label="How it works"><span class="cg25-i" aria-hidden="true">i</span><div><strong>How it works</strong><p>Twelve guided steps. Recording, uploading, checking and preparing audio are free and done in your browser. Cloning, training, voice tests and speech-to-speech are paid AI operations: each one shows an itemized quotation and runs only after you confirm it. Originals are never modified, and nothing is approved automatically.</p></div></aside>
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
     <div class="w29">
@@ -96,7 +96,7 @@
                             @php($why = \App\Services\Voice\VoiceStudio::providerAvailable($pv))
                             <div class="panel" style="margin-top:8px">
                                 <div class="bar"><b class="grow">{{ $pv['label'] }}</b><span class="tag">{{ $why ? 'Not available' : 'Available' }}</span></div>
-                                <small>Provider: {{ $pv['provider'] }}<br>
+                                <small>Engine: {{ \App\Support\ProviderText::neutral($pv['provider']) }}<br>
                                     Languages: @foreach ($pv['languages'] as $lk => $st){{ \App\Models\VoiceProfile::LANGUAGES[$lk] }} ({{ $st }})@if (! $loop->last), @endif @endforeach<br>
                                     Minimum recording: {{ \App\Services\Voice\VoiceStudio::dur($pv['min_seconds']) }} · recommended: {{ \App\Services\Voice\VoiceStudio::dur($pv['recommended_seconds']) }}<br>
                                     Voice controls: {{ implode(', ', $pv['controls']) }}<br>
@@ -199,7 +199,7 @@
                         <button type="button" @click="pause()" x-show="state === 'recording'">❚❚ Pause</button>
                         <button type="button" @click="resume()" x-show="state === 'paused'">▶ Resume</button>
                         <button type="button" @click="stop()" x-show="state !== 'idle'">■ Stop</button>
-                        <span class="time" x-text="seconds.toFixed(1) + ' s'"></span>
+                        <span class="time" x-text="seconds.toFixed(1) + ' s / 120 s'"></span>
                     </div>
                     <div class="meter"><i :style="`width:${Math.round(level * 100)}%;background:${level > .9 ? '#ef9292' : '#79dfc2'}`"></i></div>
                     <template x-if="blob">
@@ -311,7 +311,7 @@
                         @if ($prov['price'] !== null)
                             <div class="keyrow"><span class="grow">{{ $prov['label'] }} — one voice</span><b>{{ \App\Support\Coins::label((float) $prov['price']) }}</b></div>
                             <div class="keyrow"><span class="grow">Provider preview sample ({{ mb_strlen(\App\Services\Ai\VoiceStudioGenerator::PREVIEW) }} characters)</span><b>{{ \App\Support\Coins::label($cloneQuote - $prov['price']) }}</b></div>
-                            <div class="keyrow"><span class="grow"><b>Total</b> (fal.ai list price)</span><b>{{ \App\Support\Coins::label($cloneQuote) }}</b></div>
+                            <div class="keyrow"><span class="grow"><b>Total</b> (estimate)</span><b>{{ \App\Support\Coins::label($cloneQuote) }}</b></div>
                         @else
                             <p>Pricing is set by the provider account.</p>
                         @endif
@@ -323,7 +323,7 @@
                         </div>
                     </div>
                     <div class="kicker">Status</div>
-                    @forelse ($gens as $g)<div class="keyrow"><span class="grow">{{ str_replace('_', ' ', $g->purpose) }} · {{ $g->model }}</span><small>{{ $g->statusLabel() }}{{ $g->error ? ' — '.\Illuminate\Support\Str::limit($g->error, 120) : '' }}</small></div>@empty<small class="muted">Nothing submitted yet.</small>@endforelse
+                    @forelse ($gens as $g)<div class="keyrow"><span class="grow">{{ str_replace('_', ' ', $g->purpose) }} · {{ \App\Support\ProviderText::model($g->model) }}</span><small>{{ $g->statusLabel() }}{{ $g->error ? ' — '.\Illuminate\Support\Str::limit(\App\Support\ProviderText::neutral($g->error), 120) : '' }}</small></div>@empty<small class="muted">Nothing submitted yet.</small>@endforelse
                     @if (in_array($profile->status, ['queued', 'cloning', 'training', 'processing'], true))<div wire:poll.5s></div>@endif
                 @endif
             @endif

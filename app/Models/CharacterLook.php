@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class CharacterLook extends Model
 {
-    protected $fillable = ['character_id', 'name', 'description', 'wardrobe', 'hair', 'makeup', 'accessories', 'scenes', 'is_default', 'status', 'approved_at', 'position'];
+    protected $fillable = ['character_id', 'name', 'description', 'wardrobe', 'hair', 'facial_hair', 'makeup', 'accessories', 'conditions', 'scenes', 'is_default', 'status', 'approved_at', 'position'];
 
     protected $casts = ['scenes' => 'array', 'is_default' => 'boolean', 'approved_at' => 'datetime'];
 

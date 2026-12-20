@@ -60,7 +60,7 @@ class Board extends Component
         try {
             $r = $s->updateBoard($this->storyboard, $this->name, $this->description, $this->sceneSelection, $this->starterForNew);
         } catch (RuntimeException $e) {
-            $this->addError('settings', $e->getMessage());
+            $this->addError('settings', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -138,7 +138,7 @@ class Board extends Component
         try {
             $s->approveBoard($this->storyboard, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('approve', $e->getMessage());
+            $this->addError('approve', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

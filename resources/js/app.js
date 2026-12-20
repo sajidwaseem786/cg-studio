@@ -2,6 +2,8 @@ import './bootstrap';
 import './cinematography';
 import './cgux';
 import './v141';
+import './v1411';
+import './v1412';
 
 function setNavigationOpen(isOpen) {
     const navigation = document.getElementById('primary-navigation');

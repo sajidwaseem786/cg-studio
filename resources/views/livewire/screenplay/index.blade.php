@@ -37,6 +37,8 @@
     @endif
     <p class="muted small-text">Analysis reads {{ strtoupper(implode(', ', $supported)) }}. Word .doc and RTF can be stored but must be converted before analysis. Scanned (image-only) PDFs need OCR, which is not connected yet.</p>
 
+    @can('update', $project)<livewire:screenplay.import :project="$project" key="sp-import" />@endcan
+
     <h3>Screenplays in this project</h3>
     @forelse ($screenplays as $sp)
         @php($v = $sp->currentVersion)
@@ -69,9 +71,9 @@
                             <input type="radio" checked disabled> <b>Rule-based parser</b>
                             <small>Free · instant · reads standard screenplay format (scene headings, character cues, dialogue).</small>
                         </label>
-                        <label class="method off" title="Requires fal.ai integration (decision pending)">
+                        <label class="method off" title="Requires AI integration (decision pending)">
                             <input type="radio" disabled> <b>AI-assisted analysis</b> <span class="limited">Coming soon</span>
-                            <small>Richer summaries, props and continuity via an AI language model (fal.ai). Needs your approval and an API key.</small>
+                            <small>Richer summaries, props and continuity via an AI language model. Needs your approval and an API key.</small>
                         </label>
                     </div>
                     <div class="grid2">
@@ -123,7 +125,7 @@
                                     <small class="limited">⚠ No background worker picked this up. Start one with <code>php artisan queue:work</code>, or use “Run now”.</small>
                                 @endif
                             @elseif ($an->status === 'failed')
-                                <p class="error">{{ $an->error }}</p>
+                                <p class="error">{{ \App\Support\ProviderText::neutral($an->error) }}</p>
                             @elseif ($an->stats)
                                 <small class="muted">{{ $an->stats['scenes'] ?? 0 }} scenes · {{ $an->stats['characters'] ?? 0 }} characters · {{ $an->stats['locations'] ?? 0 }} locations · {{ $an->stats['props'] ?? 0 }} props · ≈ {{ $an->stats['est_pages'] ?? 0 }} pages</small>
                             @endif

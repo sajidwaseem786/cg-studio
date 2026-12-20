@@ -73,9 +73,10 @@ class GenerationService
             return 'Paid AI generation is temporarily stopped by the platform administrator. Nothing was charged.';
         }
 
+        // V1.41.2 AM-040: no provider or key names in filmmaker-facing text (admins see provider status in the Admin Panel).
         return filled(config('cgstudio.ai.fal.key'))
-            ? 'AI generation is switched off (CGSTUDIO_AI_ENABLED=false in .env).'
-            : 'AI generation is not set up yet: add the company fal.ai key as FAL_KEY in the .env file.';
+            ? 'AI generation is switched off by the platform administrator. Nothing was charged.'
+            : 'AI generation is not set up yet. The platform administrator must connect the AI service.';
     }
 
     /**
@@ -154,6 +155,10 @@ class GenerationService
         $copy->save();
         if ($gen->subject instanceof PerformanceCapture) {
             $gen->subject->update(['ai_generation_id' => $copy->id]);
+        }
+        if ($gen->subject instanceof \App\Models\QuickCreation) {
+            // The Quick Creation item follows its newest job (progress, errors and review use this link).
+            $gen->subject->update(['ai_generation_id' => $copy->id, 'status' => 'generating']);
         }
         RunAiGeneration::dispatch($copy->id);
         Activity::log($gen->project, 'ai.retry', "{$gen->purposeLabel()} job #{$gen->id} retried as #{$copy->id} (attempt {$copy->attempt})");

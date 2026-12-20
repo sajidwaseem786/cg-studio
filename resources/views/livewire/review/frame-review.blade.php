@@ -97,10 +97,10 @@
                 <div class="v35-panel" role="dialog" aria-label="Regeneration quotation" style="margin-top:10px">
                     <b>Regeneration quotation · {{ $shot->code() }} {{ strtolower(\App\Models\Shot::FRAMES[$frame]) }}</b>
                     <label>Model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] ?? $id }}</option>@endforeach</select></label>
-                    <p>Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown' }}</b> (fal.ai list price) · result is a new Draft version · no automatic retry.</p>
+                    <p>Estimated cost: <b>{{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown' }}</b> (estimate) · result is a new Draft version · no automatic retry.</p>
                     @if ($mask)<p class="v27hint">ⓘ Square X correction: the removal mask (white = remove, black = preserve) is sent with the source image to a mask-based fill model. Areas outside the mask are preserved; other written corrections in the prompt are guidance only.</p>@endif
                     <div class="v35-row">
-                        <button type="button" class="primary" wire:click="confirmRegeneration" wire:confirm="Confirm a paid fal.ai generation (about {{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown cost' }})?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
+                        <button type="button" class="primary" wire:click="confirmRegeneration" wire:confirm="Confirm a paid AI generation (about {{ $estimate !== null ? \App\Support\Coins::label($estimate) : 'unknown cost' }})?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
                         <button type="button" wire:click="$set('quoting', false)">Cancel</button>
                     </div>
                 </div>

@@ -25,12 +25,12 @@
             <span class="muted small-text">{{ $counts['to_review'] }} to review · {{ $counts['rejected'] }} rejected · {{ $counts['no_take'] }} without a take</span>
         </li>
         <li @class(['done' => $approved && $masters === $approved])>
-            <b>2 · Upscale</b> <span class="muted">Topaz upscaling (fal.ai) of approved takes — a beat, a sequence, a scene or the whole movie.</span>
+            <b>2 · Upscale</b> <span class="muted">AI upscaling of approved takes — a beat, a sequence, a scene or the whole movie.</span>
             <a class="btn small" href="{{ route('post.upscale', $project) }}" wire:navigate>Choose scope →</a>
             <span class="muted small-text">{{ $masters }} of {{ $approved }} approved clips have an up-to-date master</span>
         </li>
         <li @class(['done' => $titles->contains(fn ($t) => $t->asset?->status === 'approved')])>
-            <b>3 · Title animation</b> <span class="muted">AI title cards (fal.ai), stored as assets.</span>
+            <b>3 · Title animation</b> <span class="muted">AI title cards, stored as assets.</span>
             <a class="btn small" href="{{ route('post.titles', $project) }}" wire:navigate>Titles →</a>
             <span class="muted small-text">{{ $titles->count() }} title card(s) · {{ $titles->filter(fn ($t) => $t->asset?->status === 'approved')->count() }} approved</span>
         </li>

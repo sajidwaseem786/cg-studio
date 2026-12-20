@@ -63,7 +63,7 @@ class Performance extends QuickPage
             $this->quick()->ownedAsset(auth()->user(), $assetId, 'image');
             $this->target = $assetId;
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
         $this->quoting = false;
     }
@@ -149,7 +149,7 @@ class Performance extends QuickPage
             return;
         }
         $this->quoting = false;
-        $this->notice = 'Submitted once to fal.ai. The performance video appears below as a Pending creation.';
+        $this->notice = 'Submitted once. The performance video appears below as a Pending creation.';
     }
 
     public function render()

@@ -13,4 +13,5 @@
 - **V1.41 Runware:** the adapter follows the documented REST contract but has never called Runware. Reference-image and frame field names are unverified (decision 41). Keep every Runware route unverified until a paid test is authorized. Runware cost comes from the provider's reported cost; daily limits use the estimate before that.
 - **V1.41 coins:** generation coins are quoted and recorded but not debited (decision 44). Switching the debit on before rates are approved would charge users at placeholder rates.
 - **V1.41 uploads:** 128 MB uploads fail until php.ini allows them (decision 50).
+- **V1.41.1 media monitor:** frame stepping is approximate (reference FPS, not the source FPS) and browser codecs decide what plays. Media lives only in the tab, so a reload empties it. Sync drift was checked only in headless Chromium; test on real devices before release.
 - **V1.41 history purge** clears prompts permanently (media, coins and audit records stay). Run `php artisan cgstudio:history-retention --dry-run` first on a copied database.

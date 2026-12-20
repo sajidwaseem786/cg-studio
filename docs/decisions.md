@@ -109,3 +109,51 @@ Source: `reference/v1.41/Claude_Master_Implementation_Prompt.md` (AM-001 – AM-
 - Confirm decisions 41–54.
 - Provide `RUNWARE_API_KEY` and authorize the first paid Runware test before any Runware route is verified and enabled.
 - Approve commercial coin rates before `CGSTUDIO_DEBIT_GENERATION` is switched on.
+
+## V1.41.1 media monitor & Quick Load clear (19 Dec 2026)
+Source: `reference/v1.41.1/CG_Studio_V1_41_1_Addendum.md` (AM-018, AM-018A, AM-019, AM-020, AM-021) + prototype `CG_Studio_Studio_Master_v1_41_1.html` (`#cg1411-media`, Quick Load changes in `#cg141-extension`). The addendum names the amendments but gives no text for each one, so the build follows the prototype.
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 55 | Where the monitor appears | Routes 04 Video, 07 Voice & Performance, 08 Sound & Music, 17 Director Vision (camera tabs), 21 Dialogue (voices, audio and performance tabs), 22 Final Video, 23 Timeline (review pages), 24 Finishing (post index, titles, proxies), 25 Preview & Delivery (export), Multi-Camera and Sequence Assembly. It sits after the preset bar. **To confirm** | Prototype route list `['04','07','08','17','21','22','23','24','25','multicam','continuity']` |
+| 56 | Local only | Video and audio open as object URLs in the browser tab. Nothing is uploaded, saved to assets, charged, separated or mixed. "Capture frame" downloads a PNG to the device and is not added to My creations. Frame stepping uses the chosen reference FPS (approximate). **To confirm** | Addendum "Prototype" scope; pending items are listed below |
+| 57 | Auto-clear on navigation | One device setting (`localStorage cg1411.auto`, default on), shared by the monitor and Quick Load. On: leaving a page clears its monitor media and Quick Load filters. Off: monitor media stays for that page URL (a different shot or scene starts empty) until the tab is reloaded, and Quick Load filters carry over. "Clear" clears only its own input (video, one track, or Quick Load search / filters / selection). Loaded page inputs, assets, jobs and saved assignments are never changed. **To confirm** | AM-018 / addendum acceptance "clear only target input", "route/context reset with toggle on/off" |
+| 58 | Not built (addendum "Pending") | Shared state with the existing Motion and load panels, exact source FPS / VFR decoding, original audio track controls, waveform, trim / split / fades, rename / hide / remove / lock, drag placement, stem / mix export, authorized Quick Load sources, AI separation quote, persistent settings and saved assignments. **To confirm** | Listed as pending by the client |
+
+**Still for the client (V1.41.1)**
+- Confirm decisions 55–58, and send the full text of AM-018 – AM-021 if it differs from the prototype.
+- Functional browser testing (playback, frame accuracy, audio sync / drift, mobile / desktop) is owned by the developer, as the addendum states.
+
+## V1.41.2 locked delta — phase 1 (19 Dec 2026)
+Source: `reference/v1.41.2/Implementation_and_Acceptance.md` (AM-022 – AM-043). Full status and plan: `docs/v1.41.2-plan.md`.
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 59 | Production Toolbox & menu footer | Asset Library, Storage, Project Folders, Assignments & Assets, 3D World and Multi-Camera move to a "PRODUCTION TOOLBOX" group (prototype order). The footer is labelled with the previous / next menu item instead of "Previous / Next stage". It skips toolbox items and never completes a stage. Toolbox pages offer "↩ Return to" the last workflow page. The "five-stage main workflow" and readiness checks are **not built** (stages not defined). **To confirm** | AM-043, AM-024–031 "previous/next menu distinct from next stage", prototype sidebar |
+| 60 | Provider branding | Filmmaker-visible text never names fal.ai or Runware: labels, help, confirmations, model names (catalogue label or the ID without its prefix) and errors (`ProviderText::neutral`). The Admin Panel and stored errors keep the provider wording. Model makers (Kling, FLUX, MiniMax…) are model names and stay. **To confirm** | AM-040 |
+| 61 | Recording limit | 120 s applies to microphone recordings in the Character Voice Studio. Recording auto-stops in the browser and the server refuses longer recordings. Uploaded files are not capped. **To confirm** | AM-023 |
+| 62 | Provider IDs in page data | Hidden form values and Livewire data still use catalogue keys such as `fal-ai/…`. Replacing them needs internal aliases and a migration of stored jobs and presets. **To confirm** | AM-040 "inspect all UI and network error surfaces" |
+| 63 | Carousel / list | One device preference (`cg142-layout`, default carousel as in the prototype). Built for Final Video takes and Quick Creation results. "Watch in monitor" plays a version in the media monitor without changing the current, linked or approved version. Other version lists are pending. **To confirm** | AM-042, AM-039 |
+| 64 | LingBot World 2 · H3 Max Reference Director | LingBot World 2 is not in the catalogue (nothing to remove). H3 Max Reference Director is **not built**: its schema, limits and price must be verified from provider documentation, and a paid test needs owner authorization. **To confirm** | AM-041, AM-040 |
+
+**Still for the client (V1.41.2)**
+- The original amendment register for AM-024 – AM-031 (the handoff says the numbering is not recoverable).
+- The 28 environment view types (AM-022), the five main workflow stages and their readiness checks (AM-043), and the preset conflict rule (AM-024–031).
+- Whether "visual look" (AM-035) means a character look or a film / colour look.
+- Provider documentation for H3 Max Reference Director, and authorization for one paid test.
+
+## V1.41.2 missing requirements directive (20 Dec 2026)
+Source: client directive *CG_Studio_V1_41_2_Claude_Master_Implementation_Prompt*. Full report: `docs/v1.41.2-delivery-report.md`. Decisions 59, 64 are superseded where noted.
+
+| # | Topic | Decision | Reason |
+|---|---|---|---|
+| 65 | AM-024–031 source | Built from the directive's *reconstruction*, not the lost original register. Traceability in the delivery report. **To confirm** | Directive §04 |
+| 66 | CSSP | Proposed tag syntax (`[SCENE 01] Title`, `[LOCATION]`, `[TOD]`, `[CHARACTER] NAME — description`, `[DIALOGUE NAME] (paren) text`, `[VO NAME]`, `[OS NAME]`, `[CAMERA]`, `[SOUND]`, `[PROP]`, `[TRANSITION]`), documented in the Mini Wiki. **To confirm** | No CSSP specification exists |
+| 67 | Screenplay import | Deterministic and free; preview first; the original text is stored unchanged as a project asset; commit creates an analysis in "Ready for review" so approval stays in the existing workspace. Duplicates (hash or normalized hash) need "Import as a new version". Removal refused while anything depends on it; removed imports can be restored. | AM-025, AM-027 |
+| 68 | Readable codes | CHR / ENV / PRP-001 per project from a locked counter that only grows (no reuse); codes never change on rename; relations keep numeric ids. | AM-028 |
+| 69 | Preset conflict policy | manual > shot > scene > sequence > project > user > system; protected (locked / approved) values first; same-level conflicts stay unresolved until the person chooses; additive properties combine. Built as a separate class; `CG_PRESET_POLICY_ACTIVE` off. **Pending owner approval** | Directive §07 |
+| 70 | 28 environment views | The directive's proposed catalogue, every entry with id, description, SVG, orientation, camera guidance, categories, requirements, instruction, tags, status. Upload / Quick Load / review work now; AI generation refused until `CG_ENV_VIEWS_ACTIVE`. **Pending owner approval** (supersedes the AM-022 part of 59/64) | Directive §05 |
+| 71 | Five stages | Create Story · Prepare Production · Direct the Film · Generate & Review · Finish & Deliver, one `Readiness` service on real data. Stage 03 "released" = shot status Approved; Stage 05 "delivery check" = a ready export package; subtitles not applicable (no requirement stored). Final delivery: project owner or an accepted Director / Assistant Director member. **To confirm** (supersedes the stage part of 59) | Directive §06 |
+| 72 | Visual look | Character appearance and continuity, not colour grading. Effective look: shot → scene → default; identity stays on the character; replacing an assignment lists the affected scenes / shots and needs confirmation. | Directive §08 |
+| 73 | H3 Max Reference Director | Native page with quote → confirmation → reservation → bounded session (≤ 30 s) → reconciliation; idempotent start; disconnect sweep; no automatic restart. Simulated driver only: the provider's WebRTC session has no documented server-side budget cap, so live stays off (`CG_H3_LIVE`). Price comes from `FAL_PRICE_H3_DIRECTOR` (never hard-coded). **To confirm** (supersedes the H3 part of 64) | Directive §09 |
+| 74 | Compact icon buttons | `x-icon-btn` used on new screens only; replacing text buttons on approved screens waits for owner approval per screen. **To confirm** | AM-026 vs. "no redesign" |

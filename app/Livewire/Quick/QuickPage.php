@@ -63,7 +63,7 @@ abstract class QuickPage extends Component
         try {
             $qc = $this->quick()->upload(auth()->user(), $this->upload, $type, $data);
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return null;
         } finally {
@@ -90,7 +90,7 @@ abstract class QuickPage extends Component
 
     protected function fail(RuntimeException $e): void
     {
-        $this->notice = $e->getMessage();
+        $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         $this->quoting = false;
         $this->quoteId = null;
     }
@@ -138,7 +138,7 @@ abstract class QuickPage extends Component
             $this->quick()->review($qc, $status);
             $this->notice = $status === 'approved' ? 'Approved.' : 'Rejected. The media is kept and stays selectable for comparison and reuse.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
     }
 

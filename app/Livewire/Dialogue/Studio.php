@@ -270,7 +270,7 @@ class Studio extends Component
         try {
             $perf = $vs->setTrackPerformance($track, $presetId ? (int) $presetId : null, auth()->user());
         } catch (\RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -285,7 +285,7 @@ class Studio extends Component
         try {
             $g->start($track, auth()->user());
         } catch (\RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -321,7 +321,7 @@ class Studio extends Component
         try {
             $g->startLipSync($this->shot, $this->sourceVersion(), $line, auth()->user(), $this->lipModel ?: (string) array_key_first(\App\Services\Generation\GenerationService::models('lipsync_models')), $this->snapshot());
         } catch (\RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }

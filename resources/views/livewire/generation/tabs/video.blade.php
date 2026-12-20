@@ -17,7 +17,7 @@
         </div>
 
         <div class="panel">
-            <h4>▶ Generate shot video <span class="muted small-text">(fal.ai)</span></h4>
+            <h4>▶ Generate shot video</h4>
             <ul class="checklist vertical">
                 <li class="{{ $shot->status === 'approved' ? 'ok' : '' }}">{{ $shot->status === 'approved' ? '✓' : '○' }} Shot approved in Scenes &amp; Shots</li>
                 <li class="{{ $shot->framesApproved() ? 'ok' : '' }}">{{ $shot->framesApproved() ? '✓' : '○' }} Start and end frames approved</li>
@@ -26,7 +26,7 @@
             <div class="grid2 tight">
                 <label class="field">Video model
                     <select wire:model.live="video.model">@foreach ($videoModels as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select>
-                    <small class="muted">{{ $videoModels[$video['model']]['help'] ?? '' }}</small>
+                    <small class="muted">{{ \App\Support\ProviderText::neutral($videoModels[$video['model']]['help'] ?? '') }}</small>
                 </label>
                 <label class="field">Length
                     <select wire:model.live="video.duration">@foreach ($videoModels[$video['model']]['durations'] ?? [] as $d)<option value="{{ $d }}">{{ $d }} seconds</option>@endforeach</select>
@@ -35,7 +35,7 @@
             </div>
             <label class="field">Extra direction (optional)<textarea wire:model.live.debounce.600ms="video.notes" rows="2" maxlength="1000" placeholder="e.g. gulls cross the frame as she stops"></textarea><x-preset-field :fields="['asset|video|description', 'asset|final|description', 'asset|video|speed', 'camera|movement']" title="Extra direction" /></label>
             <label class="field">Avoid (optional)<input type="text" wire:model="video.negative" maxlength="500" placeholder="e.g. blur, distorted hands, extra people"><x-preset-field fields="asset|video|avoid" mode="append" title="Things to avoid" /></label>
-            <details><summary class="small-text">Request sent to fal.ai (built from the approved shot)</summary>
+            <details><summary class="small-text">Request sent for generation (built from the approved shot)</summary>
                 <p class="mono small-text prompt-preview">{{ $prompt }}</p>
                 <p class="small-text muted">Also sent: the approved start frame and end frame images. Kept with the job for lineage: shot settings, camera path, lighting, exposure and calibration.</p>
             </details>

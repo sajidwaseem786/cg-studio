@@ -94,3 +94,40 @@ Branch `v1.41`. Source: `reference/v1.41/` (AM-001 – AM-017, checklist R01–R
 **Not built:** see decision 51 (continuity warnings, override, per-camera guides, prompt mapping) and decision 54.
 
 **Tests:** `tests/Feature/V141WorkflowTest.php` (19 tests).
+
+## V1.41.1 — media monitor & audio timeline, Quick Load clear (19 Dec 2026)
+Branch `v1.41`. Source: `reference/v1.41.1/` (AM-018, AM-018A, AM-019, AM-020, AM-021).
+
+**Built**
+- **Media monitor** (`x-media-monitor`, `resources/js/v1411.js`) on routes 04, 07, 08, 17, 21–25, Multi-Camera and Sequence Assembly. It provides:
+  - local video load and clear; play / pause; step by frame or second; reference FPS 24 / 25 / 30 / 60; timecode and frame count
+  - seek bar; start / end; speed 0.25–2×; loop; rule of thirds; full screen; capture frame
+  - five audio tracks (Dialogue, Voice-over, SFX, Ambience, Music) plus "Add audio track". Each track has offset, mute, solo, volume and a clip bar with playhead, all synced to the video preview.
+  - "Clear all temporary media" and the 128 MB limit
+- **Auto-clear on navigation** (decision 57), shared with Quick Load.
+- **Quick Load:** "Clear Quick Load" clears the search, filters and selection; remembered filters follow to another page only when auto-clear is off.
+- **Quick Video:** the start frame now has "Remove" like the end frame. It clears only that input.
+
+**Not built:** the addendum's pending list (decision 58).
+
+**Tests:** `tests/Feature/V1411MediaMonitorTest.php` (4 tests). Checked in headless Chromium: load audio, offset, play, step, end, clear one track, auto-clear on / off across `wire:navigate`. No console errors.
+
+## V1.41.2 — locked delta, phase 1 (19 Dec 2026)
+Source: `reference/v1.41.2/`. Plan and requirement-by-requirement status: `docs/v1.41.2-plan.md`.
+
+**Built:** Production Toolbox sidebar group and menu footer (AM-043), provider branding removed from filmmaker screens (AM-040), 120-second recording cap (AM-023), carousel / list preference and "Watch in monitor" for takes and Quick results (AM-042 / AM-039). AM-041 is already met (no LingBot World 2 in the catalogue).
+
+**Not built:** the rest of AM-022 – AM-043 (see the plan); several items wait for client input (decisions 59–64).
+
+**Tests:** `tests/Feature/V1412WorkflowTest.php` (6 tests).
+
+
+## V1.41.2 — missing requirements, phase 2 (20 Dec 2026)
+Built from the client's implementation directive. Detail, traceability, tests and owner decisions: `docs/v1.41.2-delivery-report.md`.
+- **Screenplay**: import / paste in four formats with an editable preview, duplicates with dependency-protected removal and restore, Mini Wiki (WIKI-SCR-001 / 002), approved descriptions loaded into characters, environments, props and empty Director Vision fields with a change review.
+- **Production records**: CHR / ENV / PRP codes; Environments page with settings, master reference and the proposed 28-view catalogue (upload / Quick Load / review now, AI generation after owner approval).
+- **Presets**: several presets per shot, scene, sequence or project as tags, conflict review, Smart Sliders (admin-editable), compiled instruction with sources.
+- **Looks**: facial hair and condition fields, duplicate, shot appearance, confirmation before replacing.
+- **Workflow**: five main stages with one readiness service, "Complete stage & continue" on stage pages, stage cards on Production Overview, toolbox return restores scroll.
+- **H3 Max Reference Director**: native page with quote, reservation, bounded session and reconciliation — simulated only.
+- Tests: `tests/Feature/V1412MissingRequirementsTest.php` (28). Migration: `2026_12_26_100000_v1412_missing_requirements`.

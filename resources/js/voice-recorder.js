@@ -124,6 +124,8 @@ export function drawWave(canvas, buf) {
     }
 }
 
+const MAX_RECORDING_SECONDS = 120;
+
 /** Alpine component for microphone test (Step 03) and recording / upload (Step 05). */
 window.cgVoiceRecorder = ($wire, opts = {}) => ({
     devices: [], device: '', level: 0, state: 'idle', seconds: 0, blob: null, buf: null, metrics: null, error: '', url: '',
@@ -149,7 +151,12 @@ window.cgVoiceRecorder = ($wire, opts = {}) => ({
             await this.load(raw, 'record');
         };
         this.rec.start(); this.state = 'recording'; this.seconds = 0; this.t0 = Date.now(); tick();
-        this.timer = setInterval(() => { if (this.state === 'recording') this.seconds = +((Date.now() - this.t0) / 1000).toFixed(1); }, 200);
+        // V1.41.2 AM-023: one recording is at most 120 seconds; it stops by itself (recording is free).
+        this.timer = setInterval(() => {
+            if (this.state !== 'recording') return;
+            this.seconds = +((Date.now() - this.t0) / 1000).toFixed(1);
+            if (this.seconds >= MAX_RECORDING_SECONDS) { this.stop(); this.error = 'Recording stopped automatically at the 120-second limit.'; }
+        }, 200);
     },
     pause() { this.rec?.pause(); this.state = 'paused'; this.pausedAt = Date.now(); },
     resume() { this.rec?.resume(); this.t0 += Date.now() - this.pausedAt; this.state = 'recording'; },

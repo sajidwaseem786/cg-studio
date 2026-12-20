@@ -60,39 +60,7 @@ class ScreenplayAnalysisService
             }
 
             $step(70, 'Building production breakdown…');
-            DB::transaction(function () use ($analysis, $result, $text) {
-                $this->clear($analysis);
-                $sceneIds = [];
-                foreach ($result['scenes'] as $i => $s) {
-                    $sceneIds[$i] = $analysis->scenes()->create([
-                        'position' => $i + 1, 'number' => Str::limit($s['number'], 10, ''), 'heading' => Str::limit($s['heading'], 255, ''),
-                        'setting' => $s['setting'], 'location' => Str::limit((string) $s['location'], 150, '') ?: null,
-                        'time_of_day' => Str::limit((string) $s['time_of_day'], 40, '') ?: null, 'summary' => $s['summary'],
-                        'characters' => $s['characters'], 'props' => $s['props'], 'line_start' => $s['line_start'], 'line_end' => $s['line_end'],
-                        'dialogue_lines' => $s['dialogue_lines'], 'est_pages' => $s['est_pages'],
-                    ])->id;
-                }
-                foreach ($result['characters'] as $c) {
-                    $analysis->characters()->create([
-                        'name' => Str::limit($c['name'], 100, ''), 'description' => $c['description'] ? Str::limit($c['description'], 500, '') : null,
-                        'first_scene' => $c['scenes'][0] ?? null, 'scene_count' => count(array_unique($c['scenes'])), 'dialogue_lines' => $c['dialogue_lines'],
-                    ]);
-                }
-                foreach ($result['locations'] as $l) {
-                    $analysis->locations()->create(['name' => Str::limit($l['name'], 150, ''), 'setting' => $l['setting'], 'times' => $l['times'], 'scene_count' => count($l['scenes'])]);
-                }
-                foreach ($result['props'] as $p) {
-                    $analysis->props()->create(['name' => Str::limit($p['name'], 100, ''), 'scene_count' => count($p['scenes'])]);
-                }
-                foreach ($result['notes'] as $n) {
-                    $analysis->continuityNotes()->create([
-                        'analysis_scene_id' => $n['scene'] !== null ? $sceneIds[$n['scene']] : null,
-                        'category' => $n['category'], 'subject' => $n['subject'] ? Str::limit($n['subject'], 100, '') : null,
-                        'note' => Str::limit($n['note'], 500, ''), 'source' => 'auto',
-                    ]);
-                }
-                $analysis->update(['script_text' => $text, 'title' => $result['title'] ? Str::limit($result['title'], 150, '') : null, 'stats' => $result['stats']]);
-            });
+            $this->persist($analysis, $result, $text);
 
             $analysis->update(['status' => 'ready', 'progress' => 100, 'progress_label' => 'Ready for review', 'finished_at' => now()]);
             Activity::log($analysis->project, 'analysis.ready',
@@ -107,6 +75,44 @@ class ScreenplayAnalysisService
             ]);
             Activity::log($analysis->project, 'analysis.failed', 'Screenplay analysis failed: '.Str::limit($analysis->error, 150), $analysis->asset);
         }
+    }
+
+    /** Stores a parsed breakdown (shared by file analysis and V1.41.2 screenplay import). */
+    public function persist(ScreenplayAnalysis $analysis, array $result, string $text): void
+    {
+        DB::transaction(function () use ($analysis, $result, $text) {
+            $this->clear($analysis);
+            $sceneIds = [];
+            foreach ($result['scenes'] as $i => $s) {
+                $sceneIds[$i] = $analysis->scenes()->create([
+                    'position' => $i + 1, 'number' => Str::limit($s['number'], 10, ''), 'heading' => Str::limit($s['heading'], 255, ''),
+                    'setting' => $s['setting'], 'location' => Str::limit((string) $s['location'], 150, '') ?: null,
+                    'time_of_day' => Str::limit((string) $s['time_of_day'], 40, '') ?: null, 'summary' => $s['summary'],
+                    'characters' => $s['characters'], 'props' => $s['props'], 'line_start' => $s['line_start'], 'line_end' => $s['line_end'],
+                    'dialogue_lines' => $s['dialogue_lines'], 'est_pages' => $s['est_pages'],
+                ])->id;
+            }
+            foreach ($result['characters'] as $c) {
+                $analysis->characters()->create([
+                    'name' => Str::limit($c['name'], 100, ''), 'description' => $c['description'] ? Str::limit($c['description'], 500, '') : null,
+                    'first_scene' => $c['scenes'][0] ?? null, 'scene_count' => count(array_unique($c['scenes'])), 'dialogue_lines' => $c['dialogue_lines'],
+                ]);
+            }
+            foreach ($result['locations'] as $l) {
+                $analysis->locations()->create(['name' => Str::limit($l['name'], 150, ''), 'setting' => $l['setting'], 'times' => $l['times'], 'scene_count' => count($l['scenes'])]);
+            }
+            foreach ($result['props'] as $p) {
+                $analysis->props()->create(['name' => Str::limit($p['name'], 100, ''), 'scene_count' => count($p['scenes'])]);
+            }
+            foreach ($result['notes'] as $n) {
+                $analysis->continuityNotes()->create([
+                    'analysis_scene_id' => $n['scene'] !== null ? $sceneIds[$n['scene']] : null,
+                    'category' => $n['category'], 'subject' => $n['subject'] ? Str::limit($n['subject'], 100, '') : null,
+                    'note' => Str::limit($n['note'], 500, ''), 'source' => 'auto',
+                ]);
+            }
+            $analysis->update(['script_text' => $text, 'title' => $result['title'] ? Str::limit($result['title'], 150, '') : null, 'stats' => $result['stats']]);
+        });
     }
 
     private function clear(ScreenplayAnalysis $analysis): void

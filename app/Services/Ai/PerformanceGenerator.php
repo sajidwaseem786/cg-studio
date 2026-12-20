@@ -77,7 +77,7 @@ class PerformanceGenerator
         file_put_contents($tmp, $this->fal->download($url));
         try {
             $asset = $this->gen->storeShotVideo($capture->shot, new UploadedFile($tmp, "{$capture->shot->sceneCode()}-{$capture->shot->shotCode()}-performance-g{$gen->id}.mp4", null, null, true),
-                $gen->user ?? $capture->project->user, "Performance capture take (fal.ai {$gen->model}, job #{$gen->id})", $gen, [$capture->source_asset_id, $capture->identity_asset_id]);
+                $gen->user ?? $capture->project->user, "Performance capture take (".\App\Support\ProviderText::model($gen->model)." · job #{$gen->id})", $gen, [$capture->source_asset_id, $capture->identity_asset_id]);
         } finally {
             @unlink($tmp);
         }

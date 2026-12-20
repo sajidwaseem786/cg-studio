@@ -44,7 +44,7 @@ class Environment extends Character
         try {
             $qc = $this->quick()->saveVersion(auth()->user(), 'environment', $this->creation(), $this->fields(), $this->refs, true);
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }

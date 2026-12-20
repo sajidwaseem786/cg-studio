@@ -83,7 +83,7 @@ class Character extends QuickPage
             $this->quick()->ownedAsset(auth()->user(), $assetId, 'image');
             $this->refs[array_key_exists($this->slot, $this->slots()) ? $this->slot : array_key_first($this->slots())] = $assetId;
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
     }
 
@@ -105,7 +105,7 @@ class Character extends QuickPage
         try {
             $qc = $this->quick()->saveVersion(auth()->user(), $this->kind, $this->creation(), $this->fields(), $this->refs);
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }

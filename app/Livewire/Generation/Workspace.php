@@ -96,7 +96,7 @@ class Workspace extends Component
 
             return true;
         } catch (RuntimeException $e) {
-            $this->addError($errorKey, $e->getMessage());
+            $this->addError($errorKey, \App\Support\ProviderText::neutral($e->getMessage()));
 
             return false;
         }

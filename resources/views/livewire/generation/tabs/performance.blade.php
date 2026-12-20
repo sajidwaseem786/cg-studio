@@ -54,7 +54,7 @@
                     <label class="field">Resolution<select wire:model.live="perf.resolution">@foreach ($perfModels[$perf['model']]['resolutions'] ?? [] as $r)<option value="{{ $r }}">{{ $r }}</option>@endforeach</select></label>
                 </div>
                 @php($pm = $perfModels[$perf['model']] ?? null)
-                @if ($pm)<p class="muted small-text">{{ $pm['help'] }}</p>@endif
+                @if ($pm)<p class="muted small-text">{{ \App\Support\ProviderText::neutral($pm['help']) }}</p>@endif
                 @if ($pm && ((isset($pm['min_seconds']) && $c->duration_seconds < $pm['min_seconds']) || (isset($pm['max_seconds']) && $c->duration_seconds > $pm['max_seconds'] + 0.05)))
                     <p class="error small-text">This recording is {{ number_format($c->duration_seconds, 1) }} s; {{ $pm['label'] }} needs {{ $pm['min_seconds'] ?? 0 }}–{{ $pm['max_seconds'] }} s. Choose another model or record again.</p>
                 @endif

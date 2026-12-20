@@ -10,7 +10,7 @@ class AiGeneration extends Model
 {
     public const STATUSES = [
         'queued' => 'Queued',
-        'submitted' => 'Sent to fal.ai',
+        'submitted' => 'Sent for generation',
         'running' => 'Generating',
         'completed' => 'Completed',
         'failed' => 'Failed',

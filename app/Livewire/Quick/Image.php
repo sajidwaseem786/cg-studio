@@ -54,7 +54,7 @@ class Image extends QuickPage
                 $this->quick()->ownedAsset(auth()->user(), $assetId, 'image');
                 $this->refs[] = $assetId;
             } catch (RuntimeException $e) {
-                $this->notice = $e->getMessage();
+                $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
             }
         } else {
             $this->notice = 'Use up to '.config('cgstudio.quick.max_references', 3).' reference images.';

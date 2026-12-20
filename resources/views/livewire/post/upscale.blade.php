@@ -3,7 +3,7 @@
         <div>
             <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Upscale</h1>
-            <p class="muted">AI upscaling of <b>approved takes</b> with {{ $cfg['label'] ?? 'Topaz' }} on fal.ai. Pick a scope; the clip list and the cost appear before anything is sent. Each clip is processed and saved on its own, so long scopes (a whole movie) run in the background, show progress and can be paused and resumed without losing finished clips.</p>
+            <p class="muted">AI upscaling of <b>approved takes</b> with {{ $cfg['label'] ?? 'Topaz' }}. Pick a scope; the clip list and the cost appear before anything is sent. Each clip is processed and saved on its own, so long scopes (a whole movie) run in the background, show progress and can be paused and resumed without losing finished clips.</p>
         </div>
         @if ($running)<a class="btn" href="{{ route('post.upscale.jobs', $project) }}" wire:navigate>{{ $running }} job(s) running →</a>@endif
     </div>
@@ -81,7 +81,7 @@
             @error('start')<p class="error">{{ $message }}</p>@enderror
             <div class="row wrap">
                 <button type="button" class="primary" wire:click="start" @disabled(! $aiReady || ! $plan['count'] || $plan['cost'] === null)
-                        wire:confirm="Upscale {{ $plan['count'] }} clip(s) with fal.ai Topaz for about {{ \App\Support\Coins::label((float) $plan['cost']) }}?">⇪ Upscale {{ $plan['count'] }} clip(s) · est. {{ \App\Support\Coins::label((float) $plan['cost']) }}</button>
+                        wire:confirm="Upscale {{ $plan['count'] }} clip(s) with AI upscaling for about {{ \App\Support\Coins::label((float) $plan['cost']) }}?">⇪ Upscale {{ $plan['count'] }} clip(s) · est. {{ \App\Support\Coins::label((float) $plan['cost']) }}</button>
                 <span class="muted small-text">Skipped clips are listed in the job too, so nothing is left out silently. Masters are saved in 06 Final Production › Upscaled masters.</span>
             </div>
         @endif

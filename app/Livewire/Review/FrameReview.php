@@ -120,7 +120,7 @@ class FrameReview extends Component
         try {
             $a = $this->editable();
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -177,7 +177,7 @@ class FrameReview extends Component
         try {
             $a = $this->editable();
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -231,7 +231,7 @@ class FrameReview extends Component
                 : $g->start($this->shot, $this->frame, auth()->user(), ['model' => $this->model, 'notes' => $a->correction['prompt'],
                 'extra_references' => $a->correction['reuse'] ? [$a->asset_id] : []]);
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }

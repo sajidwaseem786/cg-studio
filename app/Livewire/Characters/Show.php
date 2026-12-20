@@ -131,7 +131,7 @@ class Show extends Component
         try {
             $ref = $service->upload($this->character, $this->upload, $this->uploadRole, $this->uploadLook ? $this->character->looks()->find($this->uploadLook) : null, $this->consent, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('upload', $e->getMessage());
+            $this->addError('upload', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -150,7 +150,7 @@ class Show extends Component
             $service->attach($this->character, $this->project->assets()->findOrFail($this->libraryAsset), $this->libraryRole,
                 $this->uploadLook ? $this->character->looks()->find($this->uploadLook) : null, 'library', $this->consent, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('libraryAsset', $e->getMessage());
+            $this->addError('libraryAsset', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -196,6 +196,7 @@ class Show extends Component
         $this->look = [
             'name' => (string) ($l?->name ?? ''), 'description' => (string) ($l?->description ?? ''), 'wardrobe' => (string) ($l?->wardrobe ?? ''),
             'hair' => (string) ($l?->hair ?? ''), 'makeup' => (string) ($l?->makeup ?? ''), 'accessories' => (string) ($l?->accessories ?? ''),
+            'facial_hair' => (string) ($l?->facial_hair ?? ''), 'conditions' => (string) ($l?->conditions ?? ''), // V1.41.2 AM-035
             'scenes' => array_map('strval', $l?->scenes ?? []),
         ];
         $this->resetValidation();
@@ -211,13 +212,15 @@ class Show extends Component
             'look.hair' => ['nullable', 'string', 'max:1000'],
             'look.makeup' => ['nullable', 'string', 'max:1000'],
             'look.accessories' => ['nullable', 'string', 'max:1000'],
+            'look.facial_hair' => ['nullable', 'string', 'max:191'],
+            'look.conditions' => ['nullable', 'string', 'max:255'],
             'look.scenes' => ['array'],
         ], [], ['look.name' => 'look name']);
         $data = collect($this->look)->except('scenes')->map(fn ($v) => $v === '' ? null : $v)->all();
         $data['scenes'] = array_values(array_unique(array_map('strval', $this->look['scenes'] ?? [])));
         if ($this->editLook) {
             $l = $this->character->looks()->findOrFail($this->editLook);
-            $changed = collect(['wardrobe', 'hair', 'makeup', 'accessories'])->contains(fn ($k) => ($l->{$k} ?? null) !== $data[$k]);
+            $changed = collect(['wardrobe', 'hair', 'facial_hair', 'makeup', 'accessories', 'conditions'])->contains(fn ($k) => ($l->{$k} ?? null) !== $data[$k]);
             if ($changed && $l->status === 'approved') {
                 $data['status'] = 'under_review';
                 $data['approved_at'] = null;
@@ -258,24 +261,64 @@ class Show extends Component
         try {
             $service->approveLook($this->character->looks()->findOrFail($id), auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('looks', $e->getMessage());
+            $this->addError('looks', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
         $this->notice = 'Look approved. Its main reference image is now approved in the Asset Library.';
     }
 
-    public function assignLook(string $scene, string $lookId): void
+    /** V1.41.2 AM-035: pending replacement, shown with the affected scenes / shots until confirmed. */
+    public ?array $pendingAssign = null;
+
+    public function assignLook(string $scene, string $lookId, bool $confirmed = false): void
+    {
+        $this->assignTo('scene', $scene, $lookId, $confirmed);
+    }
+
+    public function assignShotLook(string $shotId, string $lookId, bool $confirmed = false): void
+    {
+        $this->assignTo('shot', $shotId, $lookId, $confirmed);
+    }
+
+    private function assignTo(string $scope, string $key, string $lookId, bool $confirmed): void
     {
         $this->guard();
-        foreach ($this->character->looks()->get() as $l) {
-            $scenes = array_values(array_diff($l->scenes ?? [], [$scene]));
-            if ((string) $l->id === $lookId) {
-                $scenes[] = $scene;
-            }
-            $l->update(['scenes' => $scenes]);
+        $svc = app(\App\Services\Characters\LookService::class);
+        $this->pendingAssign = null;
+        if ($lookId === '') {
+            $svc->unassign(auth()->user(), $this->character, $scope, $key);
+            $this->notice = 'Look assignment removed; the '.($scope === 'shot' ? 'scene or default look' : 'default look').' applies.';
+
+            return;
         }
-        $this->notice = "Look assigned for scene {$scene}.";
+        try {
+            $r = $svc->assign(auth()->user(), $this->character->looks()->findOrFail((int) $lookId), $scope, [$key], $confirmed);
+        } catch (RuntimeException $e) {
+            $this->addError('looks', $e->getMessage());
+
+            return;
+        }
+        if (! $r['saved']) {
+            $this->pendingAssign = ['scope' => $scope, 'key' => $key, 'look' => $lookId, 'affected' => $r['affected']];
+
+            return;
+        }
+        $this->notice = 'Look assigned for '.($scope === 'shot' ? 'the shot' : "scene {$key}").'. The character identity is unchanged.';
+    }
+
+    public function confirmAssign(): void
+    {
+        if ($p = $this->pendingAssign) {
+            $this->assignTo($p['scope'], $p['key'], $p['look'], true);
+        }
+    }
+
+    public function duplicateLook(int $id): void
+    {
+        $this->guard();
+        $copy = app(\App\Services\Characters\LookService::class)->duplicate(auth()->user(), $this->character->looks()->findOrFail($id));
+        $this->notice = "Look duplicated as “{$copy->name}”.";
     }
 
     // ------------------------------------------------------------------ approval
@@ -287,7 +330,7 @@ class Show extends Component
         try {
             $service->setStatus($this->character, $status, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('approve', $e->getMessage());
+            $this->addError('approve', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -314,11 +357,11 @@ class Show extends Component
                 'variations' => (int) $this->gen['variations'], 'notes' => $this->gen['notes'], 'reference_asset_ids' => $this->gen['refs'],
             ]);
         } catch (RuntimeException $e) {
-            $this->addError('generate', $e->getMessage());
+            $this->addError('generate', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
-        $this->notice = count($jobs).' image(s) requested from fal.ai. Results arrive as Draft references for review.';
+        $this->notice = count($jobs).' image(s) requested. Results arrive as Draft references for review.';
     }
 
     public function cancelGeneration(int $id, FalClient $fal): void
@@ -350,6 +393,12 @@ class Show extends Component
             $data['scenes'] = $c->scenes();
         }
         if ($this->tab === 'continuity') {
+            // V1.41.2 AM-035: per-shot appearance (shot → scene → default) for the shots this character is in.
+            $name = mb_strtoupper($c->name);
+            $looksSvc = app(\App\Services\Characters\LookService::class);
+            $data['shotRows'] = $this->project->shots()->orderBy('position')->get()
+                ->filter(fn ($s) => collect($s->characters ?? [])->contains(fn ($n) => mb_strtoupper(trim($n)) === $name))
+                ->map(fn ($s) => ['shot' => $s, 'effective' => $looksSvc->effective($c, $s)])->values();
             $data['rows'] = app(CharacterService::class)->continuity($c);
             $analysis = $this->project->approvedAnalysis;
             $data['notes'] = $analysis ? $analysis->continuityNotes()->with('scene')->get()

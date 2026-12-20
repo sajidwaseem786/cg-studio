@@ -8,7 +8,7 @@
         <span class="pagebadge">Project workspace</span>
     </div>
     <x-cgux-bar />
-    <p class="note small-text">ⓘ No visual transition effects are added here (no dissolves, wipes or fades). Transitions are done in DaVinci Resolve. A bridge is a real shot: once approved, its video is generated from the two frames with fal.ai.</p>
+    <p class="note small-text">ⓘ No visual transition effects are added here (no dissolves, wipes or fades). Transitions are done in DaVinci Resolve. A bridge is a real shot: once approved, its video is generated from the two frames with AI.</p>
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
     @forelse ($boundaries as $b)
@@ -74,7 +74,7 @@
                 @php($v = $video[$key] ?? ['model' => '', 'duration' => ''])
                 @php($vm = $videoModels[$v['model']] ?? null)
                 <div class="bridge-video">
-                    <h4 style="margin:0">▶ Bridge video (fal.ai)</h4>
+                    <h4 style="margin:0">▶ Bridge video</h4>
                     @if ($saved->videoAsset?->currentVersion)
                         <video class="take-player" controls preload="metadata" src="{{ route('assets.file', $saved->videoAsset->currentVersion) }}"></video>
                         <p class="small-text"><span class="status status-{{ $saved->videoAsset->status }}">{{ \App\Models\Asset::STATUSES[$saved->videoAsset->status] }} · v{{ $saved->videoAsset->currentVersion->version }}</span>

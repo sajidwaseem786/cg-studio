@@ -107,7 +107,7 @@ class StoryboardImageGenerator
         file_put_contents($tmp, $bytes);
         try {
             $asset = $this->boards->setImage($panel, new UploadedFile($tmp, "storyboard-{$panel->sceneCode()}-{$panel->shotCode()}-ai-g{$gen->id}.png", null, null, true),
-                $gen->user ?? $panel->project->user, "AI frame (fal.ai {$gen->model}, request {$gen->provider_request_id})");
+                $gen->user ?? $panel->project->user, "AI frame (".\App\Support\ProviderText::model($gen->model).", request {$gen->provider_request_id})");
         } finally {
             @unlink($tmp);
         }

@@ -8,6 +8,7 @@
         <span class="pagebadge">Project workspace</span>
     </div>
     @include('partials.post-nav')
+    <x-media-monitor route="25" />
     @if ($notice)<p class="note" role="status">{{ $notice }}</p>@endif
 
     <div class="grid2">
@@ -67,7 +68,7 @@
                             <td class="small-text">{{ ($x->settings['media'] ?? '') === 'master' ? 'Masters + proxies' : 'Proxies' }}</td>
                             <td><span class="status exp-{{ $x->status }}">{{ $x->statusLabel() }}</span>
                                 @if (in_array($x->status, ['queued', 'building'], true))<div class="meter"><i style="width: {{ $x->progress }}%"></i></div>@endif
-                                @if ($x->error)<p class="error small-text">{{ $x->error }}</p>@endif</td>
+                                @if ($x->error)<p class="error small-text">{{ \App\Support\ProviderText::neutral($x->error) }}</p>@endif</td>
                             <td class="small-text">@if ($x->report){{ $x->report['duration'] }} · {{ $x->clips_total }} clips ({{ $x->report['masters'] }} masters) · {{ $x->report['audio'] }} audio · {{ $x->report['titles'] }} titles @if ($x->missing_count)· <span class="limited">{{ $x->missing_count }} gaps</span>@endif · {{ number_format(($x->file_size ?? 0) / 1048576, 1) }} MB @endif</td>
                             <td class="small-text muted">{{ $x->created_at->diffForHumans() }}<br>{{ $x->user?->name }}</td>
                             <td>@if ($x->status === 'ready')<a class="btn small primary" href="{{ route('post.export.download', [$project, $x]) }}">⇩ Download</a>@endif</td>

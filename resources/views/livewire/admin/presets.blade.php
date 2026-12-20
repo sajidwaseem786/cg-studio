@@ -16,6 +16,21 @@
             @foreach ($official as $o)<tr><td>{{ $o->name }}</td><td>{{ $o->field_label }}</td><td>{{ ucfirst($o->category) }}</td><td><x-admin.tag s="Published" /></td></tr>@endforeach
         </x-admin.table>
     </x-admin.card>
+    <x-admin.card title="Smart sliders (V1.41.2)">
+        <x-admin.table :headers="['Slider', 'Steps', 'Values', 'Default']" :empty="false">
+            @foreach (config('v1412.smart_sliders') as $k => $sl)<tr><td><strong>{{ $sl['label'] }}</strong><small>{{ $sl['property'] }}</small></td><td>{{ implode(' · ', $sl['steps']) }}</td><td>{{ implode(', ', $sl['values']) }} {{ $sl['unit'] ?? '' }}</td><td>{{ $sl['steps'][$sl['default'] - 1] ?? '' }}</td></tr>@endforeach
+        </x-admin.table>
+        <button type="button" wire:click="open('sliders')" @disabled(! $this->canWrite())><x-admin.icon n="edit" />Edit sliders</button>
+        <div class="note">Beginner labels map to precise values. Moving a slider is a free manual change and never triggers paid AI.</div>
+    </x-admin.card>
+    @if ($dialog === 'sliders')
+        <x-admin.dialog title="Edit smart sliders" :save="$this->canWrite() ? 'saveSliders' : null" save-label="Save sliders">
+            <label>Slider definitions (JSON)<textarea wire:model="slidersJson" rows="16" style="width:100%;font-family:monospace;font-size:12px"></textarea></label>
+            @error('slidersJson')<p class="adm-error">{{ $message }}</p>@enderror
+            <label>Reason (audit) <textarea wire:model="reason" rows="2" style="width:100%"></textarea></label>
+            @error('reason')<p class="adm-error">{{ $message }}</p>@enderror
+        </x-admin.dialog>
+    @endif
     @if ($dialog === 'review' && $review)
         <x-admin.dialog title="Review · {{ $review->name }}" :save="$this->canWrite() && $review->user_id !== auth()->id() ? 'decide' : null" save-label="Record decision">
             <div class="statline"><span>Creator</span><strong>{{ $review->user?->name }}</strong></div>

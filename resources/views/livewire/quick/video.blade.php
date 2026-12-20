@@ -23,7 +23,7 @@
                                 </button>
                                 <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px">
                                     <button type="button" x-on:click="$dispatch('open-quick-load', { target: '{{ $s }}', type: 'image' })">⊞ Quick Load</button>
-                                    @if ($s === 'end' && $end)<button type="button" wire:click="clearEnd">Remove</button>@endif
+                                    @if ($s === 'end' ? $end : $start)<button type="button" wire:click="{{ $s === 'end' ? 'clearEnd' : 'clearStart' }}">Remove</button>@endif
                                 </div>
                                 <details style="margin-top:8px" @if ($frameDesc[$s] ?? '') open @endif>
                                     <summary><b>Generate {{ strtolower($title) }}</b> <small class="v141-muted">· own settings & quote</small></summary>
@@ -71,7 +71,7 @@
                     <div class="row between"><h4 style="margin:0">Motion settings</h4>
                         <x-gear label="Video settings">
                             <label class="field">AI model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
-                            <p class="v141-muted">{{ $cfg['help'] ?? '' }}</p>
+                            <p class="v141-muted">{{ \App\Support\ProviderText::neutral($cfg['help'] ?? '') }}</p>
                             <p class="v141-muted">Adjusting settings never starts a generation. Composition guides:</p><x-guides-toggle />
                         </x-gear>
                     </div>
@@ -90,7 +90,7 @@
             <a class="btn" href="{{ route('camera.library') }}" wire:navigate>Open Director Vision</a>
             <div class="cg12-compact" data-task="video">
                 <label class="field">Selected AI model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
-                <p class="muted">{{ $cfg['help'] ?? '' }} Camera movement is requested in words; the model decides how accurately it follows it.</p>
+                <p class="muted">{{ \App\Support\ProviderText::neutral($cfg['help'] ?? '') }} Camera movement is requested in words; the model decides how accurately it follows it.</p>
             </div>
         </div>
         @include('livewire.quick.partials.review')

@@ -121,7 +121,7 @@ class ShotFrameGenerator
         file_put_contents($tmp, $bytes);
         try {
             $asset = $this->shots->setFrame($shot, $which, new UploadedFile($tmp, "{$shot->sceneCode()}-{$shot->shotCode()}-{$which}-ai-g{$gen->id}.png", null, null, true),
-                $gen->user ?? $shot->project->user, "AI frame (fal.ai {$gen->model}, request {$gen->provider_request_id})");
+                $gen->user ?? $shot->project->user, "AI frame (".\App\Support\ProviderText::model($gen->model).", request {$gen->provider_request_id})");
         } finally {
             @unlink($tmp);
         }

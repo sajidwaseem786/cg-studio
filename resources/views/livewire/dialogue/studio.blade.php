@@ -66,7 +66,7 @@
                         @endif
                         @php($vcfg = \App\Services\Generation\GenerationService::model('voice_models', $tm->effectiveVoice()['model'] ?? null))
                         @php($lest = \App\Services\Generation\GenerationService::estimate($vcfg, mb_strlen((string) $tm->text)))
-                        <button type="button" wire:click="generateLine({{ $l['id'] }})" wire:confirm="Generate this line for {{ $l['label'] }} with a paid fal.ai request ({{ $lest !== null ? 'about ' . \App\Support\Coins::label($lest) : 'price not set' }})? Existing approved audio is kept; the result is a new version." @disabled(! $tm->effectiveVoice() || ! \App\Services\Ai\FalClient::configured())>✦ Generate line audio · {{ $lest !== null ? \App\Support\Coins::label($lest) : '—' }}</button>
+                        <button type="button" wire:click="generateLine({{ $l['id'] }})" wire:confirm="Generate this line for {{ $l['label'] }} with a paid AI request ({{ $lest !== null ? 'about ' . \App\Support\Coins::label($lest) : 'price not set' }})? Existing approved audio is kept; the result is a new version." @disabled(! $tm->effectiveVoice() || ! \App\Services\Ai\FalClient::configured())>✦ Generate line audio · {{ $lest !== null ? \App\Support\Coins::label($lest) : '—' }}</button>
                     </div>
                     @if ($tm->asset?->currentVersion)
                         <audio src="{{ route('assets.file', $tm->asset->currentVersion) }}" controls preload="none" style="width:100%"></audio>
@@ -100,9 +100,9 @@
                 <label>Model<select wire:model.live="lipModel">@foreach ($lipModels as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
                 <label>Line to lip-sync (approved audio only)<select wire:model.live="lineId"><option value="">Choose a line…</option>@foreach ($syncable as $t)<option value="{{ $t->id }}">{{ \Illuminate\Support\Str::title(mb_strtolower((string) $t->character_name)) }} · {{ \Illuminate\Support\Str::limit($t->text, 60) }}</option>@endforeach</select></label>
                 @if ($syncable->isEmpty())<p class="iwarn">! No line has approved audio yet. Generate or upload the line audio in Dialogue &amp; Performance and approve it.</p>@endif
-                <p>Estimated cost: <b>{{ $lipEstimate !== null ? \App\Support\Coins::label($lipEstimate) : 'unknown' }}</b> (fal.ai list price, billed per source second in 5-second steps) · one speaker per request · result is a new pending take · no automatic retry.</p>
+                <p>Estimated cost: <b>{{ $lipEstimate !== null ? \App\Support\Coins::label($lipEstimate) : 'unknown' }}</b> (estimate, billed per source second in 5-second steps) · one speaker per request · result is a new pending take · no automatic retry.</p>
                 <p class="v27hint">ⓘ The model moves the mouth of the visible speaking face to the chosen line. With several faces in frame, check the identity anchors and review the result carefully; repeat for each speaker if needed.</p>
-                <button type="button" class="primary" wire:click="confirmLipSync" wire:confirm="Confirm a paid fal.ai lip-sync request (about {{ $lipEstimate !== null ? \App\Support\Coins::label($lipEstimate) : 'unknown cost' }})?" @disabled(! $lineId || ! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
+                <button type="button" class="primary" wire:click="confirmLipSync" wire:confirm="Confirm a paid AI lip-sync request (about {{ $lipEstimate !== null ? \App\Support\Coins::label($lipEstimate) : 'unknown cost' }})?" @disabled(! $lineId || ! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button>
                 <button type="button" wire:click="$set('quoting', false)">Close</button>
             </div>
         @endif

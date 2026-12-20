@@ -38,7 +38,7 @@ class Index extends Component
         try {
             $n = $service->importFromAnalysis($this->project);
         } catch (RuntimeException $e) {
-            $this->addError('import', $e->getMessage());
+            $this->addError('import', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

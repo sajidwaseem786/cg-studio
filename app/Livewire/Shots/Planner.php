@@ -46,7 +46,7 @@ class Planner extends Component
         try {
             $n = $s->importFromStoryboards($this->project, ! $this->includeUnapproved);
         } catch (RuntimeException $e) {
-            $this->addError('import', $e->getMessage());
+            $this->addError('import', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -62,7 +62,7 @@ class Planner extends Component
         try {
             $shot = $s->create($this->project, strtoupper($this->newScene), $this->newSequence !== '' ? (int) $this->newSequence : null);
         } catch (RuntimeException $e) {
-            $this->addError('newScene', $e->getMessage());
+            $this->addError('newScene', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
