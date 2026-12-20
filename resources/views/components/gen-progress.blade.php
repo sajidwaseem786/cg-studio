@@ -33,7 +33,7 @@
                 <li @class(['done' => in_array($key, $reached, true) && $key !== $now || ($done && $key === 'ready'), 'now' => $key === $now && ! $done && ! $failed])>{{ $text }}</li>
             @endforeach
         </ol>
-        @if ($failed && $gen->error)<p class="note" style="margin:0 12px 12px">{{ $gen->error }}</p>@endif
+        @if ($failed && $gen->error)<p class="note" style="margin:0 12px 12px">{{ \App\Support\ProviderText::neutral($gen->error) }}</p>@endif
         @if (($gen->params['queue_position'] ?? null) !== null && $gen->status === 'submitted')<p class="v141-muted" style="margin:0 14px 10px">Queue position {{ $gen->params['queue_position'] }}</p>@endif
     </details>
 @endif

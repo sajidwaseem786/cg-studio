@@ -27,6 +27,7 @@ class Platform
         'routing' => ['mode' => 'single', 'provider' => 'fal', 'overrides' => []],
         'providers' => ['fal' => ['enabled' => true, 'daily_limit_usd' => null], 'runware' => ['enabled' => true, 'daily_limit_usd' => null]],
         // V1.41 AM-008E: external editing integrations (packages only; no direct API calls).
+        'smart_sliders' => null,         // V1.41.2 AM-024: Smart Slider labels / steps / values override (null = config defaults)
         'integrations' => ['resolve' => true, 'invideo' => true, 'invideo_objectives' => 'Tighten pacing, keep the approved shot order, add titles and music where marked.'],
     ];
 

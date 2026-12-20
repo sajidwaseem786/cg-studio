@@ -23,7 +23,7 @@
             <label class="field">Type<select wire:model.live="purpose"><option value="">All</option>@foreach (\App\Models\AiGeneration::PURPOSES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
             <label class="field">Job ID<input type="search" wire:model.live.debounce.300ms="jobId" placeholder="JOB-202612-…"></label>
             <label class="field">Month<input type="month" wire:model.live="month"></label>
-            <label class="field">Model<select wire:model.live="model"><option value="">All</option>@foreach ($models as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></label>
+            <label class="field">Model<select wire:model.live="model"><option value="">All</option>@foreach ($models as $m)<option value="{{ $m }}">{{ \App\Support\ProviderText::model($m) }}</option>@endforeach</select></label>
         </div>
         @if ($canManage)
             <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center">

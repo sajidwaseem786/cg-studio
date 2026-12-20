@@ -254,7 +254,7 @@ class Library extends Component
         try {
             $p->update(['is_public' => ! $p->is_public]);
         } catch (\RuntimeException $e) {
-            session()->flash('status', $e->getMessage());
+            session()->flash('status', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

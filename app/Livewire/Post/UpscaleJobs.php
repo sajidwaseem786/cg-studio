@@ -54,7 +54,7 @@ class UpscaleJobs extends Component
             $s->resume($this->find($id));
             $this->notice = "Upscale #{$id} resumed.";
         } catch (RuntimeException $e) {
-            $this->addError('jobs', $e->getMessage());
+            $this->addError('jobs', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

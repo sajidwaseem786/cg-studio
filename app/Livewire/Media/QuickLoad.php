@@ -18,6 +18,10 @@ use Livewire\Component;
  *
  * Open from a page: $dispatch('open-quick-load', {target: 'refs', type: 'image', multiple: true, after: assetId, tab: 'load'})
  * The page receives #[On('quick-loaded')] (string $target, array $ids).
+ *
+ * V1.41.1 (AM-018 … AM-021): "Clear" empties the Quick Load search, filters and selection (never the page's inputs or
+ * any media). "Auto-clear on navigation" is the device setting shared with the media monitor (localStorage cg1411.auto,
+ * mirrored into $autoClear by the view): when on, remembered filters are not carried to another page.
  */
 class QuickLoad extends Component
 {
@@ -50,8 +54,16 @@ class QuickLoad extends Component
 
     public string $sort = 'new';
 
+    /** Mirrors the device setting "Auto-clear on navigation" (set by the view, default on). */
+    public bool $autoClear = true;
+
+    /** Page the component was opened on: remembered filters only follow to another page when auto-clear is off. */
+    #[Locked]
+    public string $page = '';
+
     public function mount(?int $projectId = null): void
     {
+        $this->page = '/'.ltrim(request()->path(), '/');
         if ($projectId) {
             $p = Project::findOrFail($projectId);
             abort_unless(auth()->user()->can('view', $p), 403);
@@ -68,6 +80,9 @@ class QuickLoad extends Component
     public function show(string $target, string $type = 'image', bool $multiple = false, ?int $after = null, string $tab = 'load'): void
     {
         $remembered = (array) session('cg141.quickload', []);
+        if ($this->autoClear && ($remembered['page'] ?? null) !== $this->page) {
+            $remembered = [];
+        }
         $this->fill(['q' => (string) ($remembered['q'] ?? ''), 'status' => (string) ($remembered['status'] ?? ''), 'model' => (string) ($remembered['model'] ?? ''),
             'sort' => in_array($remembered['sort'] ?? '', ['new', 'old', 'name', 'rating'], true) ? $remembered['sort'] : 'new']);
         $this->target = mb_substr($target, 0, 40);
@@ -83,8 +98,15 @@ class QuickLoad extends Component
 
     public function close(): void
     {
-        session(['cg141.quickload' => ['q' => $this->q, 'status' => $this->status, 'model' => $this->model, 'sort' => $this->sort]]);
+        session(['cg141.quickload' => ['q' => $this->q, 'status' => $this->status, 'model' => $this->model, 'sort' => $this->sort, 'page' => $this->page]]);
         $this->open = false;
+    }
+
+    /** Clears Quick Load only: search, filters, sort, selection, preview and the compare "before" image. */
+    public function clear(): void
+    {
+        $this->fill(['q' => '', 'status' => '', 'model' => '', 'sort' => 'new', 'picked' => [], 'preview' => null, 'before' => null]);
+        session()->forget('cg141.quickload');
     }
 
     public function pick(int $id): void

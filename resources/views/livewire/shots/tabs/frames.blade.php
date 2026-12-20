@@ -52,7 +52,7 @@
 <p class="muted small-text">ⓘ Both frames must be approved before the shot can be approved. Approving a frame also approves that image in the Asset Library. The storyboard stays on the right for comparison.</p>
 
 <div class="panel">
-    <h4>✦ Generate frames with AI <span class="muted">(fal.ai)</span></h4>
+    <h4>✦ Generate frames with AI</h4>
     @unless ($aiReady)
         <p class="small-text ai-off-inline"><span class="limited">⚠</span> {{ \App\Services\Generation\GenerationService::offMessage() }} Upload frames or choose them from the project meanwhile.</p>
     @endunless
@@ -70,7 +70,7 @@
     </div>
     @foreach ($generations as $g)
         <div class="analysis-item" wire:key="g-{{ $g->id }}"><span><b>#{{ $g->id }}</b> {{ ucfirst($g->params['frame'] ?? 'start') }} frame <span class="status gen-{{ $g->status }}">{{ $g->statusLabel() }}</span> <small class="muted">{{ $g->created_at->diffForHumans() }}</small></span>
-            @if ($g->error)<p class="error">{{ $g->error }}</p>@endif</div>
+            @if ($g->error)<p class="error">{{ \App\Support\ProviderText::neutral($g->error) }}</p>@endif</div>
     @endforeach
 </div>
 @include('partials.cgux-shot-context')

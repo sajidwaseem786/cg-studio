@@ -31,9 +31,6 @@
             ['＋', 'New Project', route('projects.create'), $is('projects.create'), null],
             ['▣', 'Workspace Overview', $pr('projects.show'), $is('projects.show'), null, true],
             ['⚙', 'Project Settings', $pr('projects.edit'), $is('projects.edit'), null, true],
-            ['▧', 'Asset Library', $pr('assets.index'), $is('assets.*'), null, true],
-            ['▤', 'Project Folders', $pr('folders.show'), $is('folders.show'), null, true],
-            ['◫', 'Storage', route('storage.index'), $is('storage.index'), null, true],
             ['◈', 'Spending Watch', $pr('spending.index'), $is('spending.index'), null],
             ['☷', 'Production Overview', $pr('projects.overview'), $is('projects.overview'), null],
         ],
@@ -41,13 +38,12 @@
             ['✎', 'Story & Synopsis', $pr('story.index'), $is('story.*'), 'story'],
             ['≡', 'Screenplay & Analysis', $pr('screenplay.index'), $is('screenplay.analysis'), null, true],
             ['♙', 'Characters', $pr('characters.index'), $is('characters.*'), null, true],
+            ['◇', 'Environments', $pr('environments.index'), $is('environments.*'), null, true], // V1.41.2 AM-022
             ['▦', 'Storyboard Sequences', $pr('storyboards.index'), $is('storyboards.index'), null, true],
             ['≡', 'Script', $pr('screenplay.index'), $is('screenplay.index'), 'script'],
             ['☷', 'Scene Workspace', $pr('shots.index'), $is('shots.index') || ($is('shots.show') && ! in_array($tab, array_merge($shotTabs, ['frames']), true)), 'breakdown'],
             ['▦', 'Storyboard & Animatic', $pr('storyboards.index'), $is('storyboards.board', 'storyboards.panel', 'storyboards.reference'), 'storyboard'],
             ['◎', 'Director Vision', $p ? $shotLink('camera') : null, $is('shots.show') && in_array($tab, $shotTabs, true), 'shot_planning'],
-            ['◇', '3D World, Blocking & Camera Rehearsal', $pr('world.index'), $is('world.*'), null],
-            ['✓', 'Assignments & Assets', $pr('characters.index'), $is('characters.*'), 'assets'],
         ],
         'PRODUCTION' => [
             ['▧', 'Production Assets', $pr('assets.index', ['view' => 'production']), false, null],
@@ -55,8 +51,8 @@
             ['♫', 'Dialogue & Performance', $pr('generation.voices'), $is('generation.voices', 'dialogue.*') || ($is('generation.shot') && in_array($tab, ['audio', 'performance'], true)), null],
             ...(\App\Services\Voice\VoiceStudio::enabled() ? [['♪', 'Character Voice Studio', $pr('voice.studio'), $is('voice.*'), null]] : []),
             ['✦', 'Generation Overview', $pr('generation.overview'), $is('generation.overview'), null, true],
+            ['◎', 'H3 Max Reference Director', $pr('director.reference'), $is('director.reference'), null, true], // V1.41.2 AM-040
             ['▷', 'Final Video', $pr('generation.index'), $is('generation.index', 'generation.jobs') || ($is('generation.shot') && ! in_array($tab, ['audio', 'performance'], true)), null],
-            ['◫', 'Multi-Camera Studio', $pr('multicam.index'), $is('multicam.*'), null],
         ],
         'POST-PRODUCTION' => [
             ['⇄', 'Sequence Continuity', $pr('shots.bridges'), $is('shots.bridges'), null],
@@ -64,6 +60,16 @@
             ['⇩', 'Export for DaVinci Resolve', $pr('post.export'), $is('post.export'), null],
             ['◐', 'Finishing (optional)', $pr('post.index'), $is('post.index', 'post.titles', 'post.proxies'), null],
             ['⇩', 'Delivery (optional)', $pr('post.upscale'), $is('post.upscale', 'post.upscale.jobs'), null],
+        ],
+        // V1.41.2 AM-043: helper tools grouped in a Production Toolbox (prototype order). They are reached from the
+        // menu or in context, are skipped by the previous / next footer, and offer a return to the last stage.
+        'PRODUCTION TOOLBOX' => [
+            ['▧', 'Asset Library', $pr('assets.index'), $is('assets.*'), null, true],
+            ['◫', 'Storage', route('storage.index'), $is('storage.index'), null, true],
+            ['▤', 'Project Folders', $pr('folders.show'), $is('folders.show'), null, true],
+            ['✓', 'Assignments & Assets', $pr('characters.index'), $is('characters.*'), 'assets'],
+            ['◇', '3D World, Blocking & Camera Rehearsal', $pr('world.index'), $is('world.*'), null],
+            ['◫', 'Multi-Camera Studio', $pr('multicam.index'), $is('multicam.*'), null],
         ],
         'PRESET SETTINGS' => [
             ['▦', 'Universal Preset Manager', route('presets.index'), $is('presets.index') && request('control') !== 'camera|movement', null, false, true],
@@ -105,10 +111,22 @@
             if ($it[3]) { if ($seen) { $groups[$g][$i][3] = false; } $seen = true; }
         }
     }
-    // Stage-to-stage footer ("← Previous stage / Next stage →") follows this order.
-    $flat = collect($groups)->flatten(1)->filter(fn ($i) => $i[2])->values();
+    // Previous / next footer follows the menu order of the workflow groups only (moving through the menu never
+    // completes or approves a stage). V1.41.2 AM-043: Production Toolbox items are skipped; on a toolbox page the
+    // footer offers a return to the last workflow page visited in this project.
+    $area = collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]));
+    $flat = collect($groups)->except(['PRODUCTION TOOLBOX', 'PRESET SETTINGS', 'DIRECTOR & COLLABORATION'])->flatten(1)->filter(fn ($i) => $i[2])->values();
     $at = $flat->search(fn ($i) => $i[3]);
-    $GLOBALS['cgStageNav'] = $quickArea ? ['area' => 'quick'] : (($p && $at !== false && $at > 2) ? ['prev' => $flat[$at - 1] ?? null, 'next' => $flat[$at + 1] ?? null, 'area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))] : ['area' => collect($groups)->search(fn ($items) => collect($items)->contains(fn ($i) => $i[3]))]);
+    if ($quickArea) {
+        $GLOBALS['cgStageNav'] = ['area' => 'quick'];
+    } elseif ($p && $at !== false && $at > 2) {
+        session(['cg142.return.'.$p->id => [$flat[$at][1], request()->fullUrl()]]);
+        $GLOBALS['cgStageNav'] = ['prev' => $flat[$at - 1] ?? null, 'next' => $flat[$at + 1] ?? null, 'area' => $area];
+    } elseif ($p && $area === 'PRODUCTION TOOLBOX' && ($back = session('cg142.return.'.$p->id))) {
+        $GLOBALS['cgStageNav'] = ['return' => $back, 'area' => $area];
+    } else {
+        $GLOBALS['cgStageNav'] = ['area' => $area];
+    }
 @endphp
 <nav aria-label="Studio navigation" class="docnav" id="primary-navigation">
     <div class="brand"><div class="brandmark">CG</div><div>CG STUDIO<small>FILMMAKER WORKSPACE</small></div></div>
@@ -151,5 +169,5 @@
         @if ($notesUrl)<a href="{{ $notesUrl }}" wire:navigate @class(['active' => $is('notes.*')]) data-nav-item>ⓘ &nbsp; Release Notes · V1.40</a>@else<a href="#" class="soon" aria-disabled="true" onclick="return false" data-nav-item title="Not built yet">ⓘ &nbsp; Release Notes · V1.40</a>@endif
     </div>
     <p class="no-results" hidden data-nav-empty>No tool matches.</p>
-    <div class="sidefoot">V1.40 · Live AI through fal.ai · coins are a local ledger, no payments</div>
+    <div class="sidefoot">V1.41.2 · Live AI after your confirmation · coins are a local ledger, no payments</div>
 </nav>

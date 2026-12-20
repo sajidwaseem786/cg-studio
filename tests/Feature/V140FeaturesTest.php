@@ -115,7 +115,7 @@ class V140FeaturesTest extends TestCase
             app(\App\Services\Ai\V140Generator::class)->startFill($a, $shot, 'start', $u, 'fal-ai/flux-pro/v1/fill');
             $this->fail('Expected the paid job to be refused.');
         } catch (\RuntimeException $e) {
-            $this->assertStringContainsString('FAL_KEY', $e->getMessage());
+            $this->assertStringContainsString('must connect the AI service', $e->getMessage());
         }
         $this->assertSame(0, \App\Models\AiGeneration::count());
     }

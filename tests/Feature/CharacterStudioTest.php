@@ -149,6 +149,9 @@ class CharacterStudioTest extends TestCase
         $lw->call('startLook')->set('look.name', 'Café night')->call('saveLook');
         $cafe = $maya->looks()->where('name', 'Café night')->first();
         $lw->call('assignLook', '2', (string) $cafe->id);
+        // V1.41.2 AM-035: replacing the look already used in scene 2 lists it and needs confirmation.
+        $this->assertSame('2', $lw->get('pendingAssign')['affected'][0]['key'] ?? null);
+        $lw->call('confirmAssign');
         $rows = app(CharacterService::class)->continuity($maya->fresh());
         $this->assertNull($rows[0]['issue']);
         $this->assertSame('Look not approved yet', $rows[1]['issue']);

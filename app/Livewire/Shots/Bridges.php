@@ -64,7 +64,7 @@ class Bridges extends Component
 
             return;
         } catch (RuntimeException $e) {
-            $this->addError("bridge_{$key}", $e->getMessage());
+            $this->addError("bridge_{$key}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -104,7 +104,7 @@ class Bridges extends Component
             }
             $g->startBridge($bridge, auth()->user(), $this->video[$key] ?? []);
         } catch (RuntimeException $e) {
-            $this->addError("video_{$key}", $e->getMessage());
+            $this->addError("video_{$key}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -118,7 +118,7 @@ class Bridges extends Component
             $s->retry(AiGeneration::where('project_id', $this->project->id)->findOrFail($id), auth()->user());
             $this->notice = "Job #{$id} retried.";
         } catch (RuntimeException $e) {
-            $this->addError('jobs', $e->getMessage());
+            $this->addError('jobs', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

@@ -43,6 +43,7 @@
             @include('livewire.shots.tabs.' . $tab)
         </div>
         <div class="shot-side">
+            @if (in_array($tab, ['camera', 'lighting', 'exposure', 'calibration'], true))<livewire:presets.stack :project="$project" :shot="$shot" :key="'stack-'.$shot->id" />@endif
             @if ($panel)
                 @include('partials.storyboard-reference', ['panel' => $panel, 'project' => $project, 'characterRefs' => $characterRefs])
                 <a class="small-link" href="{{ route('storyboards.panel', [$project, $panel->storyboard_id, $panel]) }}" wire:navigate>Open storyboard panel →</a>

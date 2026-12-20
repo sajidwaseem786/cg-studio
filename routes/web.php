@@ -105,6 +105,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}/screenplay/analyses/{analysis}', ScreenplayWorkspace::class)->name('screenplay.analysis');
     Route::get('/projects/{project}/characters', CharacterIndex::class)->name('characters.index');
     Route::get('/projects/{project}/characters/{character}', CharacterShow::class)->name('characters.show');
+    // V1.41.2 (client directive): environments with the 28-view catalogue, and the H3 Max Reference Director.
+    Route::get('/projects/{project}/environments', \App\Livewire\Environments\Index::class)->name('environments.index');
+    Route::get('/projects/{project}/environments/{environment}', \App\Livewire\Environments\Show::class)->whereNumber('environment')->name('environments.show');
+    Route::get('/projects/{project}/reference-director', \App\Livewire\Director\Reference::class)->name('director.reference');
     Route::get('/projects/{project}/storyboards', StoryboardIndex::class)->name('storyboards.index');
     Route::get('/projects/{project}/storyboards/{storyboard}', StoryboardBoard::class)->name('storyboards.board');
     Route::get('/projects/{project}/storyboards/{storyboard}/panels/{panel}', StoryboardPanelEditor::class)->name('storyboards.panel');

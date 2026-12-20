@@ -1,5 +1,5 @@
-{{-- V1.41 AM-009 Quick Load · AM-010 Compare (current environment only). --}}
-<div>
+{{-- V1.41 AM-009 Quick Load · AM-010 Compare (current environment only) · V1.41.1 Clear + Auto-clear on navigation. --}}
+<div x-data x-init="$wire.autoClear = window.cg1411 ? window.cg1411.autoClear() : true" x-on:cg1411-auto.window="$wire.autoClear = $event.detail">
     @if ($open)
         <div class="v141-ql" role="dialog" aria-modal="true" aria-label="Quick Load" wire:keydown.escape="close">
             <div class="box">
@@ -18,9 +18,11 @@
                 <div class="v141-filters">
                     <label>Search<input type="search" wire:model.live.debounce.300ms="q" placeholder="Name, pre-name or file"></label>
                     <label>Status<select wire:model.live="status"><option value="">All</option>@foreach (\App\Models\Asset::STATUSES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
-                    @if ($models)<label>Model<select wire:model.live="model"><option value="">All models</option>@foreach ($models as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></label>@endif
+                    @if ($models)<label>Model<select wire:model.live="model"><option value="">All models</option>@foreach ($models as $m)<option value="{{ $m }}">{{ \App\Support\ProviderText::model($m) }}</option>@endforeach</select></label>@endif
                     <label>Sort<select wire:model.live="sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="name">Name</option><option value="rating">Rating</option></select></label>
                     <span class="v141-muted">{{ $items->count() }} item(s){{ $items->count() >= 120 ? ' (first 120 — refine the search)' : '' }}</span>
+                    <button type="button" wire:click="clear" title="Clears the search, filters and selection only — loaded inputs and media are not changed">Clear Quick Load</button>
+                    <label class="v141-muted" style="display:flex;align-items:center;gap:6px;min-width:0"><input type="checkbox" @checked($autoClear) x-on:change="window.cg1411 && window.cg1411.setAutoClear($event.target.checked)"> Auto-clear on navigation</label>
                 </div>
 
                 @if ($tab === 'compare')

@@ -32,7 +32,7 @@
                 <label>Month<input type="month" wire:model.live="hMonth"></label>
                 <label>Status<select wire:model.live="hStatus"><option value="">All</option>@foreach (\App\Models\AiGeneration::STATUSES as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
                 <label>Media<select wire:model.live="hType"><option value="">All</option>@foreach (\App\Services\History\HistoryService::MEDIA as $k => $l)<option value="{{ $k }}">{{ $l }}</option>@endforeach</select></label>
-                <label>Model<select wire:model.live="hModel"><option value="">All</option>@foreach ($models as $m)<option value="{{ $m }}">{{ $m }}</option>@endforeach</select></label>
+                <label>Model<select wire:model.live="hModel"><option value="">All</option>@foreach ($models as $m)<option value="{{ $m }}">{{ \App\Support\ProviderText::model($m) }}</option>@endforeach</select></label>
             </div>
             <div class="row" style="gap:12px;flex-wrap:wrap;align-items:center">
                 <label class="v141-toggle"><input type="checkbox" @checked($auto) wire:click="setAuto({{ $auto ? 'false' : 'true' }})"> Automatic deletion after 5 years (rolling, from creation)</label>
@@ -54,7 +54,7 @@
                         <tbody>
                             @foreach ($jobs as $j)
                                 <tr wire:key="job-{{ $j->id }}"><td class="v141-mono">{{ $j->display_id ?? '#'.$j->id }}</td><td>{{ $j->created_at->format('Y-m-d H:i') }}</td>
-                                    <td>{{ $j->purposeLabel() }}</td><td>{{ $j->model }}</td><td>{{ $j->statusLabel() }}</td><td>{{ $j->coins !== null ? number_format($j->coins) : '—' }}</td></tr>
+                                    <td>{{ $j->purposeLabel() }}</td><td>{{ \App\Support\ProviderText::model($j->model) }}</td><td>{{ $j->statusLabel() }}</td><td>{{ $j->coins !== null ? number_format($j->coins) : '—' }}</td></tr>
                             @endforeach
                         </tbody>
                     </table>
@@ -89,12 +89,12 @@
                     <div class="v141-frame" x-data x-bind:class="$store.cgGuides.classes()"><x-quick-media :asset="in_array($item->status, ['generating', 'failed', 'cancelled'], true) ? null : $item->asset" :n="1" /><span class="v141-guides"><i></i></span></div>
                     <x-guides-toggle />
                     <p><span class="tag">{{ \App\Models\QuickCreation::STATUSES[$item->status] ?? $item->status }}</span>
-                        @if ($item->data['model'] ?? null)<span class="tag">{{ $item->data['model'] }}</span>@endif
+                        @if ($item->data['model'] ?? null)<span class="tag">{{ \App\Support\ProviderText::model($item->data['model']) }}</span>@endif
                         @if ($item->generation?->display_id)<span class="tag v141-mono">{{ $item->generation->display_id }}</span>@endif
                         @if (isset($item->data['coins']) || isset($item->data['estimate']))<span class="tag">{{ number_format((int) ($item->data['coins'] ?? \App\Support\Coins::of((float) $item->data['estimate']))) }} coins</span>@endif
                         @if ($item->asset)<span class="tag">{{ $item->asset->versions->count() }} {{ \Illuminate\Support\Str::plural('version', $item->asset->versions->count()) }}</span>@endif</p>
                     @if ($item->generation)<x-gen-progress :gen="$item->generation" />@endif
-                    @if ($item->status === 'failed')<p class="note">{{ $item->generation?->error ?: 'The provider request failed. Nothing was saved.' }}</p>@endif
+                    @if ($item->status === 'failed')<p class="note">{{ \App\Support\ProviderText::neutral($item->generation?->error) ?: 'The AI request failed. Nothing was saved.' }}</p>@endif
                     @if ($item->data['prompt'] ?? null)<p class="muted">{{ \Illuminate\Support\Str::limit($item->data['prompt'], 400) }}</p>@endif
                     @if (in_array($item->kind, ['character', 'environment'], true))
                         <p class="muted">{{ count($item->versions()) }} saved {{ \Illuminate\Support\Str::plural('version', count($item->versions())) }}.</p>

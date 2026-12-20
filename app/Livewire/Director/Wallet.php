@@ -63,7 +63,7 @@ class Wallet extends Component
             $this->alloc = ['kind' => 'Team member', 'recipient' => '', 'amount' => '', 'threshold' => 100];
             $this->notice = 'Purchased coins allocated to the project.';
         } catch (RuntimeException $e) {
-            $this->addError('alloc.amount', $e->getMessage());
+            $this->addError('alloc.amount', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 
@@ -116,7 +116,7 @@ class Wallet extends Component
             }
             $this->ask = null;
         } catch (RuntimeException $e) {
-            $this->addError('askAmount', $e->getMessage());
+            $this->addError('askAmount', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 
@@ -132,7 +132,7 @@ class Wallet extends Component
             CoinWallet::approveRequest(auth()->user(), $this->request($id));
             $this->notice = 'Request approved.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
     }
 

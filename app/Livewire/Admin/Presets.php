@@ -21,8 +21,11 @@ class Presets extends AdminPage
 
     public const DECISIONS = ['public' => 'Approve · publish', 'rejected' => 'Reject', 'flagged' => 'Flag for review', 'private' => 'Unpublish (keep private)'];
 
+    public string $slidersJson = '';
+
     protected function prepare(string $dialog, ?string $subject): void
     {
+        $this->slidersJson = json_encode(config('v1412.smart_sliders'), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
         $this->decision = 'public';
         $this->draftPreset = ['field' => '', 'name' => '', 'value' => ''];
     }
@@ -39,6 +42,26 @@ class Presets extends AdminPage
             'moderation_note' => $reason, 'moderated_by' => auth()->id(), 'moderated_at' => now()])->save();
         Audit::log('Preset moderation: '.self::DECISIONS[$this->decision], 'preset:'.$p->id, $reason, ['status' => [$old, $this->decision]]);
         $this->done('“'.$p->name.'” — '.LibraryPreset::MODERATION[$this->decision].'.');
+    }
+
+    /** V1.41.2 AM-024: Smart Slider ranges, labels, descriptions and value mappings (central configuration). */
+    public function saveSliders(): void
+    {
+        $this->authorizeWrite();
+        $data = json_decode($this->slidersJson, true);
+        $valid = is_array($data) && $data && collect($data)->every(fn ($s) => is_array($s) && filled($s['label'] ?? null) && filled($s['property'] ?? null)
+            && is_array($s['steps'] ?? null) && is_array($s['values'] ?? null) && count($s['steps']) >= 2 && count($s['steps']) === count($s['values'])
+            && is_int($s['default'] ?? null) && $s['default'] >= 1 && $s['default'] <= count($s['steps']));
+        if (! $valid) {
+            $this->addError('slidersJson', 'Each slider needs label, property, steps and values of the same length (2 or more), unit, and a default step number.');
+
+            return;
+        }
+        $reason = $this->requireReason();
+        $old = config('v1412.smart_sliders');
+        \App\Support\Admin\Platform::set('smart_sliders', $data);
+        Audit::log('Smart sliders updated', 'platform:smart_sliders', $reason, ['before' => array_keys($old), 'after' => array_keys($data)]);
+        $this->done('Smart sliders saved. Changing a slider never starts paid generation.');
     }
 
     public function createOfficial(): void

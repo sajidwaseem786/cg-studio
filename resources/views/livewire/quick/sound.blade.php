@@ -23,7 +23,7 @@
                     <label class="field">AI model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
                     <label class="field">Duration (seconds)<input min="{{ $cfg['min_seconds'] ?? 1 }}" max="{{ min($cfg['max_seconds'] ?? 30, 30) }}" type="number" wire:model.live.debounce.400ms="seconds"></label>
                     <label class="field">Output<select wire:model.live="format">@foreach (['wav' => 'WAV', 'mp3' => 'MP3'] as $k => $l)<option value="{{ $k }}" @disabled(! in_array($k, $cfg['formats'] ?? [], true))>{{ $l }}{{ in_array($k, $cfg['formats'] ?? [], true) ? '' : ' (not offered by this model)' }}</option>@endforeach</select></label>
-                    @if ($cfg)<small class="muted">{{ $cfg['help'] }}</small>@endif
+                    @if ($cfg)<small class="muted">{{ \App\Support\ProviderText::neutral($cfg['help']) }}</small>@endif
                     <span class="tag">Quote: {{ $quote === null ? '—' : \App\Services\Voice\VoiceStudio::coins($quote) }} coins</span>
                     <button class="primary studio-action" type="button" wire:click="openQuote">Generate audio</button>
                     @include('livewire.quick.partials.quote', ['label' => 'Audio creation', 'detail' => ($cfg['label'] ?? $model).' · '.(\App\Services\Quick\QuickStudio::SOUND_CATEGORIES[$category] ?? '').' · '.$seconds.' s · '.strtoupper($format)])

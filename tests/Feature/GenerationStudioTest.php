@@ -160,7 +160,7 @@ class GenerationStudioTest extends TestCase
         foreach (['video', 'audio', 'performance', 'takes'] as $tab) {
             $this->get(route('generation.shot', [$this->project, $shot, 'tab' => $tab]))->assertOk()->assertSee($shot->code());
         }
-        $this->get(route('generation.index', $this->project))->assertSee('Ready')->assertSee('add the company fal.ai key as FAL_KEY');
+        $this->get(route('generation.index', $this->project))->assertSee('Ready')->assertSee('The platform administrator must connect the AI service')->assertDontSee('fal.ai');
 
         $this->actingAs(User::factory()->create());
         $this->get(route('generation.index', $this->project))->assertForbidden();
@@ -350,7 +350,7 @@ class GenerationStudioTest extends TestCase
         $this->assertTrue(FalClient::configured());
         config(['cgstudio.ai.enabled' => false]);
         $this->assertFalse(FalClient::configured());
-        $this->assertStringContainsString('CGSTUDIO_AI_ENABLED=false', GenerationService::offMessage());
+        $this->assertStringContainsString('switched off by the platform administrator', GenerationService::offMessage());
     }
 
     public function test_files_are_uploaded_to_fal_storage_and_reused(): void
@@ -462,7 +462,7 @@ class GenerationStudioTest extends TestCase
         $this->assertNotNull($bridge->video_asset_id);
         $this->assertSame($gen->id, $bridge->videoAsset->currentVersion->ai_generation_id);
         $this->assertTrue($bridge->videoAsset->outgoingLinks()->where('linked_asset_id', $in->id)->exists());
-        $lw->assertSee('Bridge video (fal.ai)');
+        $lw->assertSee('Bridge video')->assertDontSee('(fal.ai)');
         Livewire::test(Jobs::class, ['project' => $this->project])->assertSee('Bridge · Sequence 01 → Sequence 02');
     }
 

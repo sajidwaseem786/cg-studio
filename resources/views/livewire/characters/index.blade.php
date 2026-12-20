@@ -61,7 +61,7 @@
                         @endif
                     </div>
                     <div class="character-card-body">
-                        <div class="row between"><b>{{ $c->name }}</b><span class="status status-{{ $c->status }}">{{ $c->statusLabel() }}</span></div>
+                        <div class="row between"><b>{{ $c->label() }}</b><span class="status status-{{ $c->status }}">{{ $c->statusLabel() }}</span></div>
                         <small class="muted">{{ \App\Models\Character::ROLES[$c->role] ?? $c->role }}{{ $c->age_range ? ' · ' . $c->age_range : '' }}</small>
                         <small class="muted">{{ $c->references->count() }} {{ \Illuminate\Support\Str::plural('reference', $c->references->count()) }} · {{ $c->looks->count() }} {{ \Illuminate\Support\Str::plural('look', $c->looks->count()) }} · {{ $c->looks->where('status', 'approved')->count() }} approved</small>
                     </div>

@@ -326,7 +326,7 @@ class Workspace extends Component
         try {
             $result = $service->approve($this->analysis, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('approve', $e->getMessage());
+            $this->addError('approve', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

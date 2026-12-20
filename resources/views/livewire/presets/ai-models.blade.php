@@ -44,7 +44,7 @@
                 </div>
 
                 @if (! $models)
-                    <div class="pm18-empty">{{ $taskInfo[1] }}: no model is connected in CG Studio yet — to confirm which fal.ai model to add.</div>
+                    <div class="pm18-empty">{{ $taskInfo[1] }}: no model is connected in CG Studio yet — to confirm which model to add.</div>
                 @else
                     <div class="cg23-step">
                         <div><small class="p20-kicker">02 / CHOOSE A MODEL</small><h3>Recommended for this task</h3></div>
@@ -54,8 +54,8 @@
                         <div>
                             <small>✦ CG STUDIO SUGGESTION · NO SEARCH REQUIRED</small><br>
                             <b>{{ $models[$recommended]['label'] ?? $recommended }}</b>
-                            <p>{{ $models[$recommended]['help'] ?? 'Connected and tested in CG Studio.' }}</p>
-                            <small>Starting recommendation, not a measured quality ranking. Prices are fal.ai list prices (estimate).</small>
+                            <p>{{ \App\Support\ProviderText::neutral($models[$recommended]['help'] ?? 'Connected and tested in CG Studio.') }}</p>
+                            <small>Starting recommendation, not a measured quality ranking. Prices are estimates.</small>
                         </div>
                         <div><small>Used in</small><br><b>{{ $taskInfo[4] }}</b></div>
                     </div>
@@ -68,7 +68,7 @@
                                 <svg viewBox="0 0 240 110" role="img" aria-label="Illustrative {{ $taskInfo[1] }} reference"><rect width="240" height="110" rx="8" fill="{{ $bg }}"/><circle cx="{{ 130 + $n * 12 }}" cy="30" r="16" fill="#ddba8c"/><path d="M0 86L55 37L95 76L155 46L240 88V110H0Z" fill="#172e3b"/><circle cx="110" cy="62" r="9" fill="#d5b498"/><path d="M99 74h22l5 35H94Z" fill="#8ea9b2"/></svg>
                                 <small>{{ $id === $recommended ? 'Suggested starting point · ' : '' }}{{ \App\Support\AiCatalogue::maker($id) }}</small>
                                 <b>{{ $m['label'] ?? $id }}</b>
-                                <small>{{ $id }}</small>
+                                <small>{{ \App\Support\ProviderText::id($id) }}</small>
                                 <strong>◈ {{ \App\Support\AiCatalogue::price($m) }}</strong>
                                 <span>{{ $model === $id ? '✓ Selected' : '＋ Select model' }}</span>
                             </button>
@@ -97,7 +97,7 @@
                             <button type="button" class="primary" wire:click="save">✓ Save model{{ $creationUrl ? ' & open creation' : '' }}</button>
                             @if (isset($saved[$task]))<span class="p20-muted">Saved choice: {{ $models[$saved[$task]]['label'] ?? $saved[$task] }}</span>@endif
                         </div>
-                        <p class="p20-muted">Saving only sets the starting model in the creation screen. Nothing is generated and nothing is charged here; fal.ai is used only when you start a generation.</p>
+                        <p class="p20-muted">Saving only sets the starting model in the creation screen. Nothing is generated and nothing is charged here; AI is used only when you start a generation.</p>
                     @endif
                 @endif
             @endif

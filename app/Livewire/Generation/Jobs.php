@@ -71,7 +71,7 @@ class Jobs extends Component
             $s->retry(AiGeneration::where('project_id', $this->project->id)->findOrFail($id), auth()->user());
             $this->notice = "Job #{$id} retried.";
         } catch (RuntimeException $e) {
-            $this->addError('jobs', $e->getMessage());
+            $this->addError('jobs', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

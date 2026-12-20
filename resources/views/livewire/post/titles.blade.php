@@ -3,7 +3,7 @@
         <div>
             <div class="eyebrow">PROJECT / {{ strtoupper($project->title) }}</div>
             <h1>Title animation</h1>
-            <p class="muted">Animated title cards made by AI (fal.ai text-to-video) or uploaded from a designer. Every take is a version of the title’s asset in 06 Final Production › Titles. Approved opening and end titles are placed in the DaVinci Resolve timeline automatically.</p>
+            <p class="muted">Animated title cards made by AI (text-to-video) or uploaded from a designer. Every take is a version of the title’s asset in 06 Final Production › Titles. Approved opening and end titles are placed in the DaVinci Resolve timeline automatically.</p>
         </div>
         <span class="pagebadge">Project workspace</span>
     </div>
@@ -63,9 +63,9 @@
                     @endif
                 </div>
                 <div class="stack">
-                    <h4 style="margin:0">Generate with AI (fal.ai)</h4>
+                    <h4 style="margin:0">Generate with AI</h4>
                     <label class="field">Model<select wire:model.live="ai.{{ $t->id }}.model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
-                    @if ($cfg)<small class="muted">{{ $cfg['help'] }}</small>@endif
+                    @if ($cfg)<small class="muted">{{ \App\Support\ProviderText::neutral($cfg['help']) }}</small>@endif
                     <div class="row wrap">
                         <label class="field compact">Length<select wire:model.live="ai.{{ $t->id }}.duration">@foreach ($cfg['durations'] ?? [] as $d)<option value="{{ $d }}">{{ $d }} s</option>@endforeach</select></label>
                         @if (($cfg['adapter'] ?? '') === 'veo_t2v')<label class="field compact">Size<select wire:model.live="ai.{{ $t->id }}.resolution"><option value="1080p">1080p</option><option value="720p">720p</option></select></label>@endif

@@ -91,7 +91,7 @@ class Panel extends Component
         try {
             $s->setImage($this->panel, $this->upload, auth()->user(), 'Uploaded image');
         } catch (RuntimeException $e) {
-            $this->addError('upload', $e->getMessage());
+            $this->addError('upload', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -139,7 +139,7 @@ class Panel extends Component
         try {
             $s->setStatus($this->panel, $status);
         } catch (RuntimeException $e) {
-            $this->addError('status', $e->getMessage());
+            $this->addError('status', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -159,7 +159,7 @@ class Panel extends Component
         try {
             $g->start($this->panel, auth()->user(), $this->ai);
         } catch (RuntimeException $e) {
-            $this->addError('generate', $e->getMessage());
+            $this->addError('generate', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

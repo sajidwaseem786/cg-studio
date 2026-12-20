@@ -137,7 +137,7 @@ class ShotVideoGenerator
         file_put_contents($tmp, $this->fal->download($url));
         try {
             $asset = $this->gen->storeShotVideo($shot, new UploadedFile($tmp, "{$shot->sceneCode()}-{$shot->shotCode()}-ai-g{$gen->id}.mp4", null, null, true),
-                $gen->user ?? $shot->project->user, "AI video (fal.ai {$gen->model}, job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
+                $gen->user ?? $shot->project->user, "AI video (".\App\Support\ProviderText::model($gen->model).", job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
         } finally {
             @unlink($tmp);
         }

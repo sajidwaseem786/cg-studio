@@ -122,7 +122,7 @@ class VoiceStudioTest extends TestCase
     public function test_clone_refuses_without_fal_key_and_charges_nothing(): void
     {
         $p = $this->readyProfile();
-        Livewire::test(Studio::class, ['project' => $this->project, 'profile' => $p])->call('confirmClone')->assertSee('FAL_KEY');
+        Livewire::test(Studio::class, ['project' => $this->project, 'profile' => $p])->call('confirmClone')->assertSee('must connect the AI service')->assertDontSee('FAL_KEY');
         $this->assertSame(0, AiGeneration::count());
     }
 

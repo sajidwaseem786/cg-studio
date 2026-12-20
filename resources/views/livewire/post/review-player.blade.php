@@ -49,7 +49,7 @@
                         <button type="button" wire:key="tv-{{ $v->id }}" @class(['take-chip', 'on' => $v->id === $shown?->id]) wire:click="showVersion({{ $v->id }})">
                             <b>v{{ $v->version }}</b>
                             @if ($v->id === $asset->approved_version_id)<span class="status status-approved">approved</span>@elseif ($v->id === $asset->current_version_id)<span class="chip">current</span>@endif
-                            <small class="muted">{{ $v->generation ? \Illuminate\Support\Str::after($v->generation->model, 'fal-ai/') : 'upload' }} · {{ $v->created_at->format('M j H:i') }}</small>
+                            <small class="muted">{{ $v->generation ? \App\Support\ProviderText::model($v->generation->model) : 'upload' }} · {{ $v->created_at->format('M j H:i') }}</small>
                         </button>
                     @endforeach
                 </div>

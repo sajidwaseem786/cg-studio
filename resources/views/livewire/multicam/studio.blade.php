@@ -90,7 +90,7 @@
         <label class="field">Candidate model<select wire:model.live="quoteModel">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] ?? $id }}</option>@endforeach</select></label>
         <div class="toolbar"><button type="button" class="primary" wire:click="quoteCameras('selected')" @disabled($active === 0)>Quote selected camera</button><button type="button" wire:click="quoteCameras('missing')">Quote missing angles</button></div>
         @if ($quote)<p class="note">{{ $quote }}</p>
-            @if ($quoteWhich)<div class="toolbar"><button type="button" class="primary" wire:click="confirmCameras" wire:confirm="Confirm the paid fal.ai camera request(s)? {{ $quote }}" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('quote', '')">Cancel</button></div>
+            @if ($quoteWhich)<div class="toolbar"><button type="button" class="primary" wire:click="confirmCameras" wire:confirm="Confirm the paid AI camera request(s)? {{ $quote }}" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('quote', '')">Cancel</button></div>
                 @unless (\App\Services\Ai\FalClient::configured())<p class="v27hint">ⓘ {{ \App\Services\Generation\GenerationService::offMessage() }}</p>@endunless
             @endif
         @endif

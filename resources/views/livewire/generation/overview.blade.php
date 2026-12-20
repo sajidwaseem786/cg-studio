@@ -52,15 +52,15 @@
                 </table>
             </div>
             <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap">
-                <div><b>{{ count($selected) }} selected · {{ \App\Support\Coins::label($selTotal) }} est.</b><br><small class="muted">fal.ai list prices; each job shows its exact quote before you confirm it.</small></div>
+                <div><b>{{ count($selected) }} selected · {{ \App\Support\Coins::label($selTotal) }} est.</b><br><small class="muted">Estimates; each job shows its exact quote before you confirm it.</small></div>
                 <button type="button" class="primary" wire:click="$set('confirming', true)" @disabled(! $selected)>Review &amp; confirm generation</button>
             </div>
             @if ($confirming && $selected)
                 <div class="v35-panel" role="dialog" aria-label="Batch quotation" style="margin-top:10px">
-                    <b>Confirm {{ count($selected) }} paid fal.ai job(s) · about {{ \App\Support\Coins::label($selTotal) }}</b>
+                    <b>Confirm {{ count($selected) }} paid AI job(s) · about {{ \App\Support\Coins::label($selTotal) }}</b>
                     <p class="muted">Frames use the default frame model from AI presets (text-only when a shot has no reference images); videos use the default final-video model at the nearest supported duration. Each job is sent once — no automatic retries. Every result arrives as a new pending version for review.</p>
                     @unless (\App\Services\Ai\FalClient::configured())<p class="error">{{ \App\Services\Generation\GenerationService::offMessage() }}</p>@endunless
-                    <div class="toolbar"><button type="button" class="primary" wire:click="confirmBatch" wire:confirm="Spend about {{ \App\Support\Coins::label($selTotal) }} on {{ count($selected) }} fal.ai job(s)?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('confirming', false)">Cancel</button></div>
+                    <div class="toolbar"><button type="button" class="primary" wire:click="confirmBatch" wire:confirm="Spend about {{ \App\Support\Coins::label($selTotal) }} on {{ count($selected) }} AI job(s)?" @disabled(! \App\Services\Ai\FalClient::configured())>Confirm &amp; generate</button><button type="button" wire:click="$set('confirming', false)">Cancel</button></div>
                 </div>
             @endif
             @if ($batchReport)<div class="note" role="status">@foreach ($batchReport as $r)<div>{{ $r }}</div>@endforeach</div>@endif
@@ -86,7 +86,7 @@
         <div class="panel stat"><b>{{ $shots->filter->framesApproved()->count() }} / {{ $shots->count() }}</b><small>Frame readiness</small></div>
         <div class="panel stat"><b>{{ $shots->filter(fn ($s) => $s->videoAsset)->count() }}</b><small>Shots with takes</small></div>
         <div class="panel stat"><b>{{ $approvedTakes }}</b><small>Approved takes</small></div>
-        <div class="panel stat"><b>{{ \App\Services\Ai\FalClient::configured() ? 'Connected' : 'Not connected' }}</b><small>Live jobs · fal.ai</small></div>
+        <div class="panel stat"><b>{{ \App\Services\Ai\FalClient::configured() ? 'Connected' : 'Not connected' }}</b><small>Live AI jobs</small></div>
     </div>
     @include('livewire.generation.partials.shot-table')
 </div>

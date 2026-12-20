@@ -22,6 +22,9 @@ use RuntimeException;
  */
 class VoiceStudio
 {
+    /** V1.41.2 AM-023: longest single microphone recording. */
+    public const MAX_RECORDING_SECONDS = 120;
+
     public const PRESET_CATEGORY = 'character_voice';
 
     public const PRESET_FIELDS = ['voice|identity' => 'Voice identity preset', 'voice|performance' => 'Voice performance preset', 'voice|combined' => 'Combined character voice preset'];
@@ -115,6 +118,13 @@ class VoiceStudio
         $ext = strtolower($original->getClientOriginalExtension());
         if (! in_array($ext, config('cgstudio.voice_studio.formats'), true)) {
             throw new RuntimeException('Unsupported audio format. Use WAV, MP3, M4A, AAC, OGG or FLAC.');
+        }
+        // V1.41.2 AM-023: a microphone recording is at most 120 seconds (measured from the file when possible).
+        if (($meta['source'] ?? '') === 'record') {
+            $secs = \App\Support\MediaDuration::seconds($original->getRealPath(), $ext) ?? (float) ($meta['metrics']['duration'] ?? 0);
+            if ($secs > self::MAX_RECORDING_SECONDS + 0.5) {
+                throw new RuntimeException('A recording can be at most 120 seconds. Record it in shorter takes.');
+            }
         }
         foreach (array_filter([$original, $processed]) as $f) {
             if ($error = $this->assets->validate($f, $user, 'audio')) {

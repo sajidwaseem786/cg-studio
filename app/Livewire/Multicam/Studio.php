@@ -256,7 +256,7 @@ class Studio extends Component
                 $n++;
             }
         } catch (\RuntimeException $e) {
-            $this->notice = ($n ? "{$n} camera request(s) sent, then stopped: " : '').$e->getMessage();
+            $this->notice = ($n ? "{$n} camera request(s) sent, then stopped: " : '').\App\Support\ProviderText::neutral($e->getMessage());
             $this->quoteWhich = '';
 
             return;

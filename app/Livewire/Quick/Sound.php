@@ -89,7 +89,7 @@ class Sound extends QuickPage
             return;
         }
         $this->quoting = false;
-        $this->notice = 'Submitted once to fal.ai. The audio appears below as a Pending creation.';
+        $this->notice = 'Submitted once. The audio appears below as a Pending creation.';
     }
 
     public function render()

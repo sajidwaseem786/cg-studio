@@ -37,7 +37,7 @@ class Voices extends Component
         try {
             $s->setCharacterVoice($c, $this->voices[$id] ?? null);
         } catch (RuntimeException $e) {
-            $this->addError("voice_{$id}", $e->getMessage());
+            $this->addError("voice_{$id}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }
@@ -63,7 +63,7 @@ class Voices extends Component
         try {
             $vs->associate($c, $preset, auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError("voice_{$id}", $e->getMessage());
+            $this->addError("voice_{$id}", \App\Support\ProviderText::neutral($e->getMessage()));
 
             return;
         }

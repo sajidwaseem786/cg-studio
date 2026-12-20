@@ -47,7 +47,7 @@ class Index extends Component
         try {
             $board = $service->createFromBreakdown($this->project, $this->name, $this->scenes, $this->starter);
         } catch (RuntimeException $e) {
-            $this->addError('create', $e->getMessage());
+            $this->addError('create', \App\Support\ProviderText::neutral($e->getMessage()));
 
             return null;
         }

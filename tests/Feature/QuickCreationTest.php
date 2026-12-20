@@ -100,8 +100,8 @@ class QuickCreationTest extends TestCase
     {
         $img = $this->image();
         Livewire::test(Image::class)->set('prompt', 'A harbour at dusk')->call('openQuote')->assertSet('quoting', true)->call('confirm')
-            ->assertSet('quoting', false)->assertSee('FAL_KEY');
-        Livewire::test(Sound::class)->call('openQuote')->call('confirm')->assertSee('FAL_KEY');
+            ->assertSet('quoting', false)->assertSee('must connect the AI service')->assertDontSee('FAL_KEY');
+        Livewire::test(Sound::class)->call('openQuote')->call('confirm')->assertSee('must connect the AI service')->assertDontSee('FAL_KEY');
         $this->assertSame(0, AiGeneration::count());
         $this->assertSame(1, QuickCreation::count()); // only the free upload
         $this->assertSame('uploaded', $img->fresh()->status);

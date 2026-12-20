@@ -134,7 +134,7 @@ class Library extends QuickPage
             $this->quick()->review($qc, $status);
             $this->notice = $status === 'approved' ? 'Approved.' : 'Rejected. It stays in your library and can still be inspected.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
     }
 
@@ -159,7 +159,7 @@ class Library extends QuickPage
         try {
             $res = $t->transfer(auth()->user(), $this->selected, $dest, $this->transferMode, ['shot_id' => $this->transferShot]);
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -182,7 +182,7 @@ class Library extends QuickPage
             $asset = $t->importUpload(auth()->user(), $this->importFile, $this->envProject(), ['shot_id' => $this->transferShot]);
             $this->notice = 'Imported as '.\App\Services\Media\MediaNaming::display($asset).' (free). It needs its own approval here.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         } finally {
             $this->importFile = null;
         }

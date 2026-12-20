@@ -15,6 +15,23 @@
         $stages = $project->stages->sortBy(fn ($s) => array_search($s->stage, array_keys(\App\Models\Project::STAGES), true));
     @endphp
 
+    {{-- V1.41.2 AM-043: the five main workflow stages, readiness from real production data (shared readiness service). --}}
+    @php $wf = \App\Services\Workflow\Readiness::for($project, auth()->user())->all(); @endphp
+    <div class="panel">
+        <div class="sc-kicker">Guided film production</div>
+        <h3>Five main stages</h3>
+        <div class="cg142-stages">
+            @foreach ($wf as $st)
+                <a class="cg142-stagecard cg142-st-{{ $st['status'] }}" href="{{ $st['destination'] }}" wire:navigate>
+                    <small>STAGE {{ $st['number'] }}</small><b>{{ $st['name'] }}</b>
+                    <span class="cg142-meter" aria-hidden="true"><i style="width: {{ $st['percent'] }}%"></i></span>
+                    <small>{{ ['completed' => '✓ Completed', 'not_started' => 'Not started', 'blocked' => count($st['blocking_issues']).' item(s) missing', 'ready' => 'Ready to complete'][$st['status']] }} · {{ $st['percent'] }}%</small>
+                </a>
+            @endforeach
+        </div>
+        <p class="muted small-text">Progress counts real production records only. Use “Complete stage &amp; continue” at the bottom of a stage page; menu links never complete a stage.</p>
+    </div>
+
     <div class="panel">
         <div class="sc-kicker">Production planning</div>
         <h3>Scene Workspace</h3>

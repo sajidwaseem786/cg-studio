@@ -30,7 +30,7 @@
                     <div class="row between wrap">
                         <div>
                             <h3 style="margin:0">Upscale #{{ $current->id }} · {{ $current->scope_label }}</h3>
-                            <small class="muted">{{ $current->scopeName() }} · {{ \Illuminate\Support\Str::after($current->model, 'fal-ai/') }} · {{ $current->settings['enhancer'] ?? '' }} → {{ $current->settings['target'] ?? '' }}p @if ($current->settings['fps'] ?? null)· {{ $current->settings['fps'] }} fps @endif · by {{ $current->user?->name }}</small>
+                            <small class="muted">{{ $current->scopeName() }} · {{ \App\Support\ProviderText::model($current->model) }} · {{ $current->settings['enhancer'] ?? '' }} → {{ $current->settings['target'] ?? '' }}p @if ($current->settings['fps'] ?? null)· {{ $current->settings['fps'] }} fps @endif · by {{ $current->user?->name }}</small>
                         </div>
                         <div class="row wrap">
                             @if ($current->isActive())<button type="button" wire:click="pause({{ $current->id }})">❚❚ Pause</button>@endif
@@ -39,7 +39,7 @@
                                 <button type="button" class="small" wire:click="nudge({{ $current->id }})" title="Check progress now">↻</button>@endif
                         </div>
                     </div>
-                    @if ($current->settings['demo'] ?? false)<p class="note small-text"><span class="limited">DEMO</span> Simulated job from the demo data — nothing was sent to fal.ai and nothing was charged. @if ($current->error){{ $current->error }}@endif</p>@endif
+                    @if ($current->settings['demo'] ?? false)<p class="note small-text"><span class="limited">DEMO</span> Simulated job from the demo data — nothing was sent for generation and nothing was charged. @if ($current->error){{ \App\Support\ProviderText::neutral($current->error) }}@endif</p>@endif
                     <div class="stat-row">
                         <div class="stat"><b>{{ $current->percent() }}%</b><small>processed · {{ $current->items_done }} of {{ $current->workTotal() }} clips upscaled</small></div>
                         <div class="stat"><b>{{ $current->items_failed }}</b><small>failed / cancelled</small></div>
@@ -65,8 +65,8 @@
                                         <td>{{ $it->upscale_factor ? '×' . rtrim(rtrim(number_format($it->upscale_factor, 2), '0'), '.') : '—' }}</td>
                                         <td>
                                             <span class="status item-{{ $it->status }}">{{ $it->statusLabel() }}</span>
-                                            @if ($it->status === 'running')<div class="meter indeterminate"><i></i></div><small class="muted">attempt {{ $it->attempts }} · {{ $it->generation?->status === 'submitted' ? 'in fal.ai queue' : 'upscaling' }}</small>@endif
-                                            @if ($it->error)<p @class(['small-text', 'error' => $it->status === 'failed', 'muted' => $it->status !== 'failed'])>{{ $it->error }}</p>@endif
+                                            @if ($it->status === 'running')<div class="meter indeterminate"><i></i></div><small class="muted">attempt {{ $it->attempts }} · {{ $it->generation?->status === 'submitted' ? 'in the AI queue' : 'upscaling' }}</small>@endif
+                                            @if ($it->error)<p @class(['small-text', 'error' => $it->status === 'failed', 'muted' => $it->status !== 'failed'])>{{ \App\Support\ProviderText::neutral($it->error) }}</p>@endif
                                         </td>
                                         <td>@if ($it->resultVersion)<a href="{{ route('assets.show', [$project, $it->result_asset_id]) }}" wire:navigate>v{{ $it->resultVersion->version }}</a>@endif</td>
                                         <td class="nowrap">{{ $it->estimated_cost !== null ? \App\Support\Coins::label($it->estimated_cost) : '' }}</td>

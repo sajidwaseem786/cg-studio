@@ -53,5 +53,5 @@
             <div class="empty-state panel"><h2>No characters yet</h2><p class="muted">Create characters in <a href="{{ route('characters.index', $project) }}" wire:navigate>Characters</a> first.</p></div>
         @endforelse
     </div>
-    <p class="muted small-text">Voice samples are not played here: previewing a voice is itself a paid fal.ai call. Generate one short line on a shot to hear it.</p>
+    <p class="muted small-text">Voice samples are not played here: previewing a voice is itself a paid AI call. Generate one short line on a shot to hear it.</p>
 </div>

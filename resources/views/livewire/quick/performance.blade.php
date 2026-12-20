@@ -28,7 +28,7 @@
                         @endforeach
                     </div>
                     <label class="field">AI model<select wire:model.live="model">@foreach ($models as $id => $m)<option value="{{ $id }}">{{ $m['label'] }}</option>@endforeach</select></label>
-                    @if ($cfg)<label class="field">Resolution<select wire:model.live="resolution">@foreach ($cfg['resolutions'] as $r)<option>{{ $r }}</option>@endforeach</select></label><small class="muted">{{ $cfg['help'] }}</small>@endif
+                    @if ($cfg)<label class="field">Resolution<select wire:model.live="resolution">@foreach ($cfg['resolutions'] as $r)<option>{{ $r }}</option>@endforeach</select></label><small class="muted">{{ \App\Support\ProviderText::neutral($cfg['help']) }}</small>@endif
                     @if ($targetA)<div class="tag">Target: {{ \Illuminate\Support\Str::limit($targetA->title, 40) }}</div>@endif
                     <label class="check"><input type="checkbox" wire:model.live="consent"> I have consent for this reference.</label>
                     <button class="primary studio-action" type="button" wire:click="openQuote">Request performance transfer</button>

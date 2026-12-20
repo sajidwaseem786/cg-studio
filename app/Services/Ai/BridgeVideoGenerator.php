@@ -76,7 +76,7 @@ class BridgeVideoGenerator extends ShotVideoGenerator
         file_put_contents($tmp, $this->fal->download($url));
         try {
             $asset = $this->gen->storeBridgeVideo($bridge, new UploadedFile($tmp, "bridge-{$bridge->id}-ai-g{$gen->id}.mp4", null, null, true),
-                $gen->user ?? $bridge->project->user, "AI bridge video (fal.ai {$gen->model}, job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
+                $gen->user ?? $bridge->project->user, "AI bridge video (".\App\Support\ProviderText::model($gen->model)." · job #{$gen->id})", $gen, $gen->reference_asset_ids ?? []);
         } finally {
             @unlink($tmp);
         }

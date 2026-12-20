@@ -85,7 +85,7 @@ class Export extends Component
         } catch (ValidationException $e) {
             $this->addError('export', collect($e->errors())->flatten()->first());
         } catch (\RuntimeException $e) {
-            $this->addError('export', $e->getMessage());
+            $this->addError('export', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 

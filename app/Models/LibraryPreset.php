@@ -25,14 +25,19 @@ class LibraryPreset extends Model
         'character_voice' => ['♪', 'Character voice presets'], // V1.40.1 I12
     ];
 
-    protected $fillable = ['user_id', 'category', 'field', 'field_label', 'name', 'value', 'tags', 'svg', 'meta', 'media', 'is_public', 'position'];
+    protected $fillable = ['user_id', 'category', 'field', 'field_label', 'name', 'value', 'version', 'tags', 'svg', 'meta', 'media', 'is_public', 'position'];
 
     /** Admin Panel moderation states (PR-10): sharing a custom preset submits it; only "public" is visible to others. */
     public const MODERATION = ['private' => 'Private', 'pending' => 'Pending review', 'public' => 'Public', 'rejected' => 'Rejected', 'flagged' => 'Flagged'];
 
     protected static function booted(): void
     {
+        static::creating(fn (self $p) => $p->version ??= 1);
         static::saving(function (self $p) {
+            // V1.41.2 AM-024: canonical id (preset:{id}) + version; any content change is a new version.
+            if ($p->exists && $p->isDirty(['name', 'value', 'svg', 'media', 'meta']) && ! $p->isDirty('version')) {
+                $p->version = (int) $p->getOriginal('version') + 1;
+            }
             if ($p->user_id === null || $p->isDirty('moderation_status')) {
                 return; // standard presets and moderator decisions
             }

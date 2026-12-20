@@ -25,9 +25,25 @@ class Character extends Model
     protected $fillable = [
         'project_id', 'analysis_character_id', 'folder_id', 'name', 'role', 'age_range', 'description', 'personality',
         'appearance', 'continuity_notes', 'status', 'approved_at', 'approved_by', 'position', 'voice', 'default_voice_preset_id',
+        'display_code', 'origin', // V1.41.2 AM-028 / AM-030
     ];
 
-    protected $casts = ['approved_at' => 'datetime', 'voice' => 'array'];
+    protected $casts = ['approved_at' => 'datetime', 'voice' => 'array', 'origin' => 'array'];
+
+    protected static function booted(): void
+    {
+        static::creating(fn (self $c) => \App\Support\DisplayCodes::assign($c, 'CHR')); // AM-028
+    }
+
+    public function label(): string
+    {
+        return \App\Support\DisplayCodes::label($this->display_code, $this->name);
+    }
+
+    public function lookAssignments(): HasMany
+    {
+        return $this->hasMany(LookAssignment::class);
+    }
 
     public function project(): BelongsTo
     {

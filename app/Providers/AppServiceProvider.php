@@ -11,7 +11,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // V1.41.2 AM-040: simulated sessions unless the owner switched live sessions on (CG_H3_LIVE).
+        $this->app->bind(\App\Services\Realtime\RealtimeDriver::class, fn () => config('v1412.h3.live')
+            ? new \App\Services\Realtime\LiveRealtimeDriver
+            : new \App\Services\Realtime\MockRealtimeDriver);
     }
 
     /**
@@ -19,6 +22,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // V1.41.2 AM-024: Smart Slider definitions edited in the Admin Panel override the configured defaults.
+        $sliders = \App\Support\Admin\Platform::get('smart_sliders');
+        if (is_array($sliders) && $sliders) {
+            config(['v1412.smart_sliders' => $sliders]);
+        }
         // Admin Panel: platform settings, model availability and versioned prices for this request.
         \App\Support\Admin\Platform::flush();
         \App\Support\Admin\PriceBook::boot();

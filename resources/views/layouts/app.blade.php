@@ -54,10 +54,22 @@
                         </aside>
                     @endif
                     <div class="studio-screen">{{ $slot }}</div>
+                    {{-- Menu navigation only (V1.41.2 AM-024–031 / AM-043): it never completes, approves or validates a stage. --}}
+                    @php
+                        // V1.41.2 AM-031: "Complete stage & continue" is separate from menu navigation and validates readiness.
+                        $wfProject = request()->route('project');
+                        $wfProject = $wfProject && ! is_object($wfProject) ? \App\Models\Project::find($wfProject) : $wfProject;
+                        $wfStage = $wfProject && $wfProject->kind !== 'quick' && auth()->user()?->can('view', $wfProject) ? \App\Services\Workflow\Readiness::stageForRoute(request()->route()?->getName()) : null;
+                    @endphp
                     @if (! empty($stageNav['prev']) || ! empty($stageNav['next']))
-                        <nav class="stagefooter" aria-label="Stages">
-                            @if (! empty($stageNav['prev']))<a class="btn" href="{{ $stageNav['prev'][2] }}" wire:navigate>← Previous stage</a>@else<span></span>@endif
-                            @if (! empty($stageNav['next']))<a class="btn" href="{{ $stageNav['next'][2] }}" wire:navigate>Next stage →</a>@endif
+                        <nav class="stagefooter" aria-label="Previous and next menu item">
+                            @if (! empty($stageNav['prev']))<a class="btn" href="{{ $stageNav['prev'][2] }}" wire:navigate title="Menu navigation — does not complete this stage">← {{ $stageNav['prev'][1] }}</a>@else<span></span>@endif
+                            @if ($wfStage)<livewire:workflow.stage-complete :project="$wfProject" :stage="$wfStage" :key="'wf-'.$wfStage.'-'.$wfProject->id" />@endif
+                            @if (! empty($stageNav['next']))<a class="btn" href="{{ $stageNav['next'][2] }}" wire:navigate title="Menu navigation — does not complete this stage">{{ $stageNav['next'][1] }} →</a>@endif
+                        </nav>
+                    @elseif (! empty($stageNav['return']))
+                        <nav class="stagefooter" aria-label="Return from the Production Toolbox">
+                            <a class="btn" href="{{ $stageNav['return'][1] }}" wire:navigate data-cg-return>↩ Return to {{ $stageNav['return'][0] }}</a><span></span>
                         </nav>
                     @endif
                 </div>

@@ -26,7 +26,7 @@ class Subscriptions extends Component
             CoinWallet::changePlan(auth()->user(), $i);
             $this->notice = 'Demo plan changed. No payment collected.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
     }
 

@@ -104,8 +104,16 @@ class Video extends QuickPage
             $this->quick()->ownedAsset(auth()->user(), $assetId, 'image');
             $this->{$this->slot === 'end' ? 'end' : 'start'} = $assetId;
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
+        $this->quoting = false;
+        $this->quoteId = null;
+    }
+
+    /** V1.41.1: clears only the start frame input (the end frame, settings and media are untouched). */
+    public function clearStart(): void
+    {
+        $this->start = null;
         $this->quoting = false;
         $this->quoteId = null;
     }
@@ -179,7 +187,7 @@ class Video extends QuickPage
             $q = app(\App\Services\Generation\QuoteService::class)->issue(auth()->user(), null, 'quick_image', $o['model'], QuickGenerator::imageInputs($o),
                 QuickGenerator::imageQuote($o['model'], 0), \App\Services\Generation\QuoteService::coins(QuickGenerator::imageQuote($o['model'], 0), $cfg));
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
 
             return;
         }
@@ -198,7 +206,7 @@ class Video extends QuickPage
             $qc = $g->startImage(auth()->user(), $this->frameSettings($slot) + ['quote' => $this->frameQuoteId]);
             $this->notice = ucfirst($slot).' frame requested ('.$qc->generation?->display_id.'). Review it, then choose “Use this frame”.';
         } catch (RuntimeException $e) {
-            $this->notice = $e->getMessage();
+            $this->notice = \App\Support\ProviderText::neutral($e->getMessage());
         }
         $this->frameQuoting = null;
         $this->frameQuoteId = null;

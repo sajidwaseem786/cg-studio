@@ -106,7 +106,7 @@ class Titles extends Component
             $gen = $g->start($t, auth()->user(), $this->aiFor($t));
             $this->notice = "Title animation job #{$gen->id} started (est. ".\App\Support\Coins::label((float) $gen->estimated_cost).').';
         } catch (RuntimeException $e) {
-            $this->addError("ai.{$id}", $e->getMessage());
+            $this->addError("ai.{$id}", \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 
@@ -119,7 +119,7 @@ class Titles extends Component
             unset($this->upload[$id]);
             $this->notice = 'Title animation uploaded.';
         } catch (RuntimeException $e) {
-            $this->addError("upload.{$id}", $e->getMessage());
+            $this->addError("upload.{$id}", \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 
@@ -147,7 +147,7 @@ class Titles extends Component
         try {
             $s->retry(AiGeneration::where('project_id', $this->project->id)->where('purpose', 'title_animation')->findOrFail($id), auth()->user());
         } catch (RuntimeException $e) {
-            $this->addError('jobs', $e->getMessage());
+            $this->addError('jobs', \App\Support\ProviderText::neutral($e->getMessage()));
         }
     }
 
