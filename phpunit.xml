@@ -30,6 +30,8 @@
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="FAL_KEY" value=""/>
         <env name="OPENAI_API_KEY" value=""/>
+        <env name="OPENAI_PRICE_INPUT_PER_MTOK" value=""/>
+        <env name="OPENAI_PRICE_OUTPUT_PER_MTOK" value=""/>
         <env name="CG_WRITING_LIVE" value="false"/>
         <env name="CGSTUDIO_AI_MEDIA_INPUT" value="fal_storage"/>
         <env name="SESSION_DRIVER" value="array"/>

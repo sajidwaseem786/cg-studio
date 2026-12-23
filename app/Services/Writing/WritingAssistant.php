@@ -187,7 +187,18 @@ class WritingAssistant
         if (! $done || $op->status !== 'completed') {
             return $op;
         }
-        // Same validation and review pipeline as the free paths.
+        return $this->importOutput($op, $source, $pins);
+    }
+
+    /**
+     * Same validation and review pipeline as the free paths. Also used to re-import an already paid, stored answer
+     * after a validation fix (cgstudio:writing-reimport): no request, no coins, never a resubmission.
+     */
+    public function importOutput(AiTextOperation $op, ?string $source = null, array $pins = []): AiTextOperation
+    {
+        if ($op->status !== 'completed' || $op->prepared_import_id) {
+            return $op;
+        }
         $decoded = ImportContract::decode((string) $op->output);
         try {
             if (isset($decoded['error'])) {
@@ -195,7 +206,7 @@ class WritingAssistant
             }
             $doc = $decoded['json'] ?? ImportContract::fromRecognized((new ScreenplayRecognizer)->recognize($decoded['screenplay']), $decoded['screenplay']);
             $imp = $this->preparer->preview($op->project ?? Project::find($op->project_id), User::find($op->user_id), $doc, 'integrated', $source, $pins, [], $op->id);
-            $op->update(['prepared_import_id' => $imp->id]);
+            $op->update(['prepared_import_id' => $imp->id, 'error' => null]);
         } catch (PreparationRejected $e) {
             $op->update(['error' => 'The result did not pass validation (no paid retry): '.implode(' ', array_slice($e->errors, 0, 5))]);
         }

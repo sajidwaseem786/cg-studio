@@ -149,7 +149,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -259,7 +260,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -295,7 +297,8 @@
                         }
                     },
                     "character": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in characters."
                     },
                     "name": {
                         "type": "string"
@@ -372,7 +375,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -464,7 +468,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -515,7 +520,8 @@
                     "held_by": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in characters."
                             },
                             {
                                 "type": "null"
@@ -558,7 +564,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -609,7 +616,8 @@
                     "environment": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in environments."
                             },
                             {
                                 "type": "null"
@@ -699,7 +707,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -735,7 +744,8 @@
                         }
                     },
                     "scene": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in scenes."
                     },
                     "number": {
                         "type": "string"
@@ -887,7 +897,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -923,12 +934,14 @@
                         }
                     },
                     "scene": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in scenes."
                     },
                     "shot": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in shots."
                             },
                             {
                                 "type": "null"
@@ -936,7 +949,8 @@
                         ]
                     },
                     "character": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in characters."
                     },
                     "text": {
                         "type": "string"
@@ -1007,7 +1021,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -1043,7 +1058,8 @@
                         }
                     },
                     "scene": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in scenes."
                     },
                     "cue": {
                         "type": "string"
@@ -1080,7 +1096,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -1118,7 +1135,8 @@
                     "scene": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in scenes."
                             },
                             {
                                 "type": "null"
@@ -1147,7 +1165,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -1183,12 +1202,14 @@
                         }
                     },
                     "scene": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of an item in scenes."
                     },
                     "character": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in characters."
                             },
                             {
                                 "type": "null"
@@ -1226,7 +1247,8 @@
                 ],
                 "properties": {
                     "ref": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40."
                     },
                     "origin": {
                         "type": "string",
@@ -1296,7 +1318,8 @@
                 ],
                 "properties": {
                     "target": {
-                        "type": "string"
+                        "type": "string",
+                        "description": "The ref of the item this is about, or \"project\" for a project-level field."
                     },
                     "field": {
                         "type": "string"
@@ -1331,7 +1354,8 @@
                     "target": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of the item this is about, or \"project\" for a project-level field."
                             },
                             {
                                 "type": "null"
@@ -1368,7 +1392,8 @@
                     "target": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of the item this is about, or \"project\" for a project-level field."
                             },
                             {
                                 "type": "null"
@@ -1407,7 +1432,8 @@
                     "scene": {
                         "anyOf": [
                             {
-                                "type": "string"
+                                "type": "string",
+                                "description": "The ref of an item in scenes."
                             },
                             {
                                 "type": "null"

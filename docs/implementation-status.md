@@ -149,4 +149,4 @@ Full report: `docs/v1.43-delivery-report.md`. Decisions 75–86.
 | Owner decision 2: character and look approval from Preparation through `CharacterService` (same checks, version token, audit) | Done; tested |
 | Owner decision 3: unique compatible preset preselected as an editable draft (swap / clear before Quick Fill) | Done; tested |
 | Client demo fixture `demo/example.txt` (3 / 2 / 2 / 1 / 4 / 2) through the real parser | Done; tested |
-| Paid synthetic test, capped at US$1.40 (`--max-usd`) | Cap enforced in code; **not run** (no server key, live off, no price) |
+| Paid synthetic test, capped at US$1.40 (`--max-usd`) | **Run once 23 Dec 2026**: completed, US$0.1238, 17 of 176 coins; validator fixed and stored answer re-imported (preview #14) without resubmission; live off again |

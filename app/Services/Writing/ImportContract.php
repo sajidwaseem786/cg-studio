@@ -31,6 +31,12 @@ class ImportContract
         'paid', 'permission', 'permissions', 'access', 'admin', 'is_admin', 'database_id', 'db_id', 'record_id', 'asset_id', 'url', 'storage_url'];
 
     /** Fields shared by entity groups. */
+    /** Item ids only link items inside one document: any short safe id (V1.43 live test, 23 Dec 2026: descriptive ids such as char_maya are valid). */
+    /** Reserved target for project-level missing facts, conflicts and suggestions (V1.43 live test, 23 Dec 2026). */
+    public const PROJECT_TARGET = 'project';
+
+    public const REF_PATTERN = '/^[A-Za-z][A-Za-z0-9_-]{0,39}$/';
+
     private const ENTITY = ['ref' => ['ref', true], 'origin' => ['enum', true, self::ORIGINS], 'evidence' => ['evidence', false]];
 
     public static function version(): string
@@ -147,7 +153,7 @@ class ImportContract
         $t = match ($type) {
             'string' => "text, max {$extra} characters",
             'enum' => 'one of '.implode('|', $extra),
-            'ref' => $extra === '*' ? 'ref of any item' : 'ref to '.$extra,
+            'ref' => $extra === '*' ? 'ref of any item, or "project" for a project-level field' : 'ref to '.$extra,
             'refs' => 'list of refs to '.$extra,
             'number' => 'number '.$extra[0].'–'.$extra[1],
             'bool' => 'true or false',
@@ -174,7 +180,7 @@ class ImportContract
         foreach (self::groups() as $g => [, $fields, $entity]) {
             $item = [];
             if ($entity) {
-                $item['ref'] = ['type' => 'string'];
+                $item['ref'] = ['type' => 'string', 'description' => 'Short id, unique in this response, used by other items to refer to this one (e.g. c1, s2). Letters, digits, _ or -, at most 40.'];
                 $item['origin'] = ['type' => 'string', 'enum' => self::ORIGINS];
                 $item['evidence'] = $evidence;
             }
@@ -184,6 +190,8 @@ class ImportContract
                     'refs' => ['type' => 'array', 'items' => ['type' => 'string']],
                     'number' => ['type' => 'number'],
                     'bool' => ['type' => 'boolean'],
+                    'ref' => ['type' => 'string', 'description' => ($spec[2] ?? null) === '*'
+                        ? 'The ref of the item this is about, or "project" for a project-level field.' : 'The ref of an item in '.($spec[2] ?? 'this response').'.'],
                     default => ['type' => 'string'],
                 };
                 $item[$name] = $nullable($s, $spec[1]);
@@ -336,8 +344,8 @@ class ImportContract
                 $clean = [];
                 if ($entity) {
                     $ref = is_string($item['ref'] ?? null) ? trim($item['ref']) : '';
-                    if (! preg_match('/^[a-z]{1,3}[0-9]{1,6}$/', $ref)) {
-                        $errors[] = "{$path}: ref is missing or invalid (use e.g. c1, s2).";
+                    if (! preg_match(self::REF_PATTERN, $ref)) {
+                        $errors[] = "{$path}: ref is missing or invalid (a short id such as c1 or scene_02: letters, digits, _ or -, at most 40).";
                     } elseif (isset($refs[$ref])) {
                         $errors[] = "Duplicate ref “{$ref}” ({$refs[$ref]} and {$g}).";
                     } else {
@@ -370,6 +378,9 @@ class ImportContract
                         continue;
                     }
                     foreach ((array) ($spec[0] === 'ref' ? array_filter([$item[$name]]) : $item[$name]) as $r) {
+                        if ($r === self::PROJECT_TARGET && ($spec[2] ?? null) === '*') {
+                            continue;   // a note or suggestion about the project itself
+                        }
                         if (! isset($refs[$r])) {
                             $errors[] = "{$g}[{$i}].{$name}: “{$r}” does not refer to any item (dangling reference).";
                         } elseif ($spec[2] !== '*' && $refs[$r] !== $spec[2]) {
