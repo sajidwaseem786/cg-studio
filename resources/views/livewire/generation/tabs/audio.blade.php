@@ -118,3 +118,4 @@
     <button type="submit">＋ Add track</button>
     @error('newTrack')<span class="error">{{ $message }}</span>@enderror
 </form>
+@include('livewire.writing.partials.cues', ['cues' => \App\Models\ProductionCue::forShot($shot)->whereIn('department', ['sound', 'music'])->values(), 'title' => 'Sound & music cues for this shot', 'kind' => 'audio'])

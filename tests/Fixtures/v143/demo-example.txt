@@ -1,0 +1,20 @@
+Title: The Last Ferry
+Synopsis: A captain waits for a message before sailing.
+INT. RADIO ROOM - NIGHT
+A radio crackles.
+Prop: Radio
+Camera: Close-up
+MAYA
+(quietly)
+Èske w tande m?
+JONAS (V.O.)
+Wi, m la.
+
+EXT. PIER - NIGHT
+MAYA
+N ap tann ou.
+
+INT. RADIO ROOM - NIGHT
+Prop: Radio
+JONAS
+Mwen rive.

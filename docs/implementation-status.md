@@ -131,3 +131,22 @@ Built from the client's implementation directive. Detail, traceability, tests an
 - **Workflow**: five main stages with one readiness service, "Complete stage & continue" on stage pages, stage cards on Production Overview, toolbox return restores scroll.
 - **H3 Max Reference Director**: native page with quote, reservation, bounded session and reconciliation — simulated only.
 - Tests: `tests/Feature/V1412MissingRequirementsTest.php` (28). Migration: `2026_12_26_100000_v1412_missing_requirements`.
+
+## V1.43 — AM-045I prompt injection + AM-047 automatic preparation (22 Dec 2026)
+Full report: `docs/v1.43-delivery-report.md`. Decisions 75–86.
+
+| Area | Status |
+|---|---|
+| ChatGPT composer drawer (Story & Synopsis, Quick Load, Quick Creation), managed block, Settings preview / edit / copy / apply | Done; verified in tests and a real browser |
+| Writing templates in Admin → Prompts (versioned, publish / rollback, audited) | Done; tested |
+| Import contract `cg-import/1.0` (strict schema, validation, fixtures; `php artisan cgstudio:import-contract`) | Done; tested |
+| Preparation preview → Quick Fill All → drafts, reimport diff, rollback | Done; tested and browser-checked |
+| Review: counts, exceptions, Fine-tune / Swap / Suggest / Edit / Restore / Next / Approve & Next, bulk changes | Done; tested |
+| DOOR SLAMS fix + uncertain cue queue | Done; regression test failed before the fix and passes after |
+| Integrated OpenAI path | Simulation only. Live adapter built, but off (`CG_WRITING_LIVE`); no live call made |
+| Live smoke test (`cgstudio:writing-smoke`) | Skipped; pending owner authorisation |
+| Owner decision 1: scenes saved in screenplay scene records; sound, music and blocking in `production_cues` (shown in the shot audio tab and the 3D World) | Done (23 Dec 2026); tested |
+| Owner decision 2: character and look approval from Preparation through `CharacterService` (same checks, version token, audit) | Done; tested |
+| Owner decision 3: unique compatible preset preselected as an editable draft (swap / clear before Quick Fill) | Done; tested |
+| Client demo fixture `demo/example.txt` (3 / 2 / 2 / 1 / 4 / 2) through the real parser | Done; tested |
+| Paid synthetic test, capped at US$1.40 (`--max-usd`) | Cap enforced in code; **not run** (no server key, live off, no price) |

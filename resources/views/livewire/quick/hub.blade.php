@@ -11,6 +11,16 @@
             @endforeach
         </div>
         <div class="note">Standalone creations · saved to your library · copy or import into a project from My creations</div>
+        {{-- V1.43 AM-047: the same writing preparation, optional and standalone (never a full screenplay requirement). --}}
+        <div class="panel cg143-entry-panel"><h4>✦ Prepare from writing <small class="muted">optional</small></h4>
+            <p>Develop an idea, or pull characters, environments and props out of a short text. Prepared drafts stay in your Quick Creation space until you transfer them to a project.</p>
+            <div class="row" style="gap:8px;flex-wrap:wrap">
+                <button type="button" x-on:click="Livewire.dispatch('open-writing-composer', {tab: 'write', insert: 'create'})">Create Writing</button>
+                <button type="button" x-on:click="Livewire.dispatch('open-writing-composer', {tab: 'write', insert: 'analyse'})">Analyse Writing</button>
+            </div>
+        </div>
         <div class="panel"><h4>My creations</h4><p>Review and reuse your saved creations.@if ($count) {{ $count }} saved.@endif</p><a class="btn" href="{{ route('quick.library') }}" wire:navigate>Open library →</a></div>
     </div>
+    <livewire:writing.composer :project="$quickProject" wire:key="w143-quick" />
+    <livewire:media.quick-load wire:key="ql-quick-hub" />
 </div>

@@ -15,6 +15,10 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(\App\Services\Realtime\RealtimeDriver::class, fn () => config('v1412.h3.live')
             ? new \App\Services\Realtime\LiveRealtimeDriver
             : new \App\Services\Realtime\MockRealtimeDriver);
+        // V1.43 writing assistant: simulation unless live mode AND a server-side key are configured.
+        $this->app->bind(\App\Services\Writing\Drivers\TextDriver::class, fn () => \App\Services\Writing\Drivers\OpenAiTextDriver::available()
+            ? new \App\Services\Writing\Drivers\OpenAiTextDriver
+            : new \App\Services\Writing\Drivers\MockTextDriver);
     }
 
     /**

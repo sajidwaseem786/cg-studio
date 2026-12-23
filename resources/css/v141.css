@@ -160,3 +160,62 @@
 .cg142-icon:disabled,.cg142-icon[aria-disabled=true]{opacity:.45;cursor:not-allowed}.cg142-icon.primary{background:var(--accent);color:#102820;border-color:var(--accent)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0}
 .cg142-view .cg142-icon svg,.cg142-icon svg{width:18px;height:18px;min-height:0;background:none;border-radius:0;flex:none}
+
+/* ---------------------------------------------------------------- V1.43 AM-045I / AM-047 (app additions, prototype palette) */
+.cg143-entry{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 12px;padding:8px 12px;border:1px solid #334a57;border-radius:10px;background:#142530}
+.cg143-entry>span{flex:1 1 240px;min-width:0}
+.cg143-entry button,.cg143-entry-panel button{min-height:40px}
+.cg143-rec,.cg143-mode.recommended{border-color:var(--accent)!important;box-shadow:0 0 0 1px var(--accent) inset}
+.cg143-tabs{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+.cg143-tabs button{flex:1 1 0;min-height:44px}
+.cg143-tabs button[aria-selected=true]{background:#203a36;color:var(--accent);border-color:#416c61}
+.cg143-modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.cg143-mode{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;min-height:64px;padding:10px;white-space:normal}
+.cg143-mode small{color:#9fb3bf;font-size:11px}
+.cg143-mode em{font-style:normal;font-size:10px;letter-spacing:.06em;color:var(--accent);text-transform:uppercase}
+.cg143-mode.active{background:#203a36}
+.cg143-help{color:#9fb3bf;font-size:12px;margin:6px 0 10px}
+.cg143-flag{color:#f3c969;font-size:12px;margin:6px 0}
+.cg143-errors{border:1px solid #a4524f;background:#2a1719;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.cg143-errors ul{margin:4px 0 0 18px;padding:0}
+.cg143-errors:focus{outline:2px solid var(--accent)}
+.cg143-diff{border:1px solid #477a72;border-radius:8px;padding:8px;margin:8px 0;background:#10202a}
+.cg143-diff pre{max-height:240px;overflow:auto;font-size:11px;white-space:pre-wrap;margin:6px 0}
+.cg143-diff .add{display:block;background:#173a2c;color:#9ff0c9}
+.cg143-diff .del{display:block;background:#3a1a1c;color:#f2a4a0;text-decoration:line-through}
+.cg143-files{margin:8px 0;display:flex;flex-direction:column;gap:6px}
+.cg143-files .cg142-tag{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;max-width:100%;overflow-wrap:anywhere}
+.cg143-preview{white-space:pre-wrap;max-height:46vh;overflow:auto;font-size:12px;background:#0f1c25;border:1px solid #334a57;border-radius:8px;padding:10px}
+.cg143-copy{margin:10px 0;display:flex;flex-direction:column;gap:6px}
+.cg143-copy textarea{width:100%;font-size:12px}
+.cg143-quote{border:1px solid #416c61;background:#14302b;border-radius:8px;padding:10px;margin:8px 0}
+.cg143-meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.cg143-warn{margin:0 0 10px;font-size:13px}
+.cg143-cue{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;border-top:1px solid #2c3f4b;padding:8px 0}
+.cg143-cue pre{white-space:pre-wrap;font-size:12px;margin:4px 0;max-width:100%;overflow-wrap:anywhere}
+.cg143-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.cg143-list li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border:1px solid #2c3f4b;border-radius:8px;min-width:0;overflow-wrap:anywhere}
+.cg143-list li.excluded{opacity:.55}
+.cg143-list li.current{border-color:var(--accent)}
+.cg143-list input[type=checkbox]{width:20px;height:20px}
+.cg143-dept{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#9fb3bf}
+.cg143-issue{font-size:11px;border-radius:999px;padding:2px 8px;background:#2b2a17;color:#f3c969}
+.cg143-issue.conflict{background:#3a1a1c;color:#f2a4a0}
+.cg142-tag.sugg{border-style:dashed}
+.cg143-fields{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:4px 10px;font-size:13px;margin:8px 0}
+.cg143-fields dt{color:#9fb3bf;text-transform:capitalize}.cg143-fields dd{margin:0;overflow-wrap:anywhere}
+.cg143-cards{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.cg143-cards fieldset{border:1px solid #2c3f4b;border-radius:8px;display:flex;flex-wrap:wrap;gap:6px;padding:8px}
+.cg143-cards legend{text-transform:capitalize;font-size:12px;color:#9fb3bf}
+.cg143-cards button{min-height:40px}
+.cg143-cards button[aria-pressed=true]{background:#203a36;color:var(--accent);border-color:#416c61}
+.cg143-bulk{margin-top:8px;font-size:13px}
+.cg143-edit{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.linklike{background:none;border:0;padding:0;color:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:2px;min-height:auto}
+@media(max-width:740px){.cg143-entry>span{flex-basis:100%}.cg143-fields{grid-template-columns:1fr}.cg143-list li{align-items:flex-start}}
+.cg143-drawer .cgux-close{min-width:44px;min-height:44px;height:44px}
+/* V1.43 owner decisions: preset preselection table, approval details, module cue lists */
+.cg143-presets{margin-top:12px}
+.cg143-presets select{max-width:100%}
+.cg143-approval{border:1px solid var(--line,#3a5563);border-radius:8px;padding:8px 10px;margin:8px 0}
+.cg143-cuelist .cg143-list li{flex-wrap:wrap}

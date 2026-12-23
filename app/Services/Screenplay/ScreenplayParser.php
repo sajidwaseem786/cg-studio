@@ -30,9 +30,79 @@ class ScreenplayParser
         'suit', 'gown', 'apron', 'sweater', 'hoodie', 'tie', 'gloves', 'jeans', 'skirt', 'makeup', 'scar', 'tattoo', 'wig', 'beard', 'moustache',
         'mustache', 'bandage', 'blood', 'bloody', 'wet', 'soaked', 'torn', 'muddy', 'bruise', 'bruised', 'ponytail', 'braids', 'veil', 'cloak', 'robe'];
 
+    /**
+     * V1.43 §09 (DOOR SLAMS): uppercase text alone does not establish a speaker. A cue is confirmed by a character
+     * extension (V.O. / O.S. / CONT'D), a parenthetical on the next line, a name already known (introduced in action as
+     * "NAME (30s)", given by the project, or resolved by the director) or a clean name-like line. Lines ending like a
+     * sentence or ending in an action verb ("DOOR SLAMS.", "PHONE RINGS") go to a review queue and stay action until
+     * the director chooses Action, Speaker or Ignore (settings['cue_resolutions'][key]).
+     */
+    private const ACTION_VERBS = ['SLAMS', 'SLAM', 'OPENS', 'CLOSES', 'RINGS', 'RING', 'BANGS', 'CRASHES', 'EXPLODES', 'BEGINS', 'STOPS', 'FALLS',
+        'BURSTS', 'SHATTERS', 'BUZZES', 'BEEPS', 'KNOCKS', 'CREAKS', 'THUDS', 'BOOMS', 'ROARS', 'SCREECHES', 'HOWLS', 'BLARES', 'FLICKERS',
+        'GOES', 'DIES', 'ENDS', 'CONTINUES', 'SILENCE', 'BLACKOUT', 'BLACK', 'MONTAGE', 'LATER', 'SHOTS', 'GUNSHOT', 'GUNSHOTS', 'THUNDER',
+        'LIGHTNING', 'EXPLOSION', 'ARRIVES', 'LEAVES', 'APPEARS', 'VANISHES', 'SHUTS', 'BREAKS', 'SPLASHES', 'HISSES', 'WHISTLES', 'DROPS'];
+
+    /** V1.43 follow-up: single-line labelled metadata inside a scene ("Prop: Radio", "Camera: Close-up"). It ends a speech block. */
+    public const META_LINE = '/^(Prop|Props|Camera|Sound|SFX|Music|Lighting|Weather)\s*:\s*(.+)$/i';
+
+    /** @var array<int,array> uncertain cues of the last parse */
+    private array $uncertain = [];
+
     public function __construct(private array $settings = [])
     {
-        $this->settings += ['numbering' => 'script', 'caps_props' => true, 'keyword_props' => true, 'continuity' => true];
+        $this->settings += ['numbering' => 'script', 'caps_props' => true, 'keyword_props' => true, 'continuity' => true,
+            'cue_resolutions' => [], 'known_characters' => []];
+    }
+
+    public static function hasExtension(string $t): bool
+    {
+        return (bool) preg_match('/\((V\.?O\.?|O\.?S\.?|O\.?C\.?|CONT(\'|’)?D|CONTINUING)\)/i', $t);
+    }
+
+    /** Stable key of a cue line: line number + content, so a resolution never applies to a different line after edits. */
+    public static function cueKey(int $line, string $text): string
+    {
+        return 'L'.($line + 1).':'.substr(md5(trim($text)), 0, 8);
+    }
+
+    private function knownNames(array $lines): array
+    {
+        $known = [];
+        foreach ((array) $this->settings['known_characters'] as $k) {
+            $known[mb_strtoupper(trim((string) $k))] = true;
+        }
+        foreach ($lines as $l) {
+            if (preg_match_all('/\b(\p{Lu}[\p{Lu}\'’\-]+(?: \p{Lu}[\p{Lu}\'’\-]+)?)\s*\((?!V\.?O|O\.?S|O\.?C|CONT)[^)]{1,20}\)/u', $l, $mm) && mb_strtoupper(trim($l)) !== trim($l)) {
+                foreach ($mm[1] as $nm) {
+                    $known[$nm] = true;
+                }
+            }
+        }
+
+        return $known;
+    }
+
+    /** 'speaker' | 'action' | 'ignore' for a line that is shaped like a character cue. */
+    private function cueVerdict(string $t, string $name, string $next, int $line, array $known, array $lines): string
+    {
+        $key = self::cueKey($line, $t);
+        $resolved = $this->settings['cue_resolutions'][$key] ?? null;
+        if (in_array($resolved, ['speaker', 'action', 'ignore'], true)) {
+            return $resolved;
+        }
+        $words = preg_split('/\s+/', trim($name, ' .!?'));
+        $certain = self::hasExtension($t) || str_starts_with($next, '(') || isset($known[$name])
+            || (! preg_match('/[.!?]$/', $name) && ! in_array(end($words), self::ACTION_VERBS, true)
+                && ! array_intersect($words, ['SLAMS', 'RINGS', 'EXPLODES', 'CRASHES', 'BANGS']));
+        if ($certain) {
+            return 'speaker';
+        }
+        $this->uncertain[] = ['key' => $key, 'line' => $line + 1, 'text' => $t, 'next' => Str::limit($next, 160),
+            'before' => Str::limit(trim($lines[$line - 1] ?? '') ?: trim($lines[$line - 2] ?? ''), 160),
+            'reason' => preg_match('/[.!?]$/', $name) ? 'ends like a sentence' : 'reads like an action or sound cue',
+            'choices' => ['action', 'speaker', 'ignore']];
+
+        return 'action';
     }
 
     public static function isHeading(string $t): ?array
@@ -93,14 +163,18 @@ class ScreenplayParser
         $hasIndent = collect($lines)->filter(fn ($l) => preg_match('/^ {8,}\S/', $l))->count() >= 3;
         $elements = [];
         $title = null;
+        $synopsis = null;
         $i = 0;
         $n = count($lines);
 
         // Fountain title page: "Title: ..." key/value block before the first blank line.
         if ($n && preg_match('/^\s*(title|credit|author|authors|source|draft date|contact)\s*:/i', $lines[0])) {
-            while ($i < $n && trim($lines[$i]) !== '') {
+            // The block ends at the first blank line or at a scene heading (a script may start a scene right after it).
+            while ($i < $n && trim($lines[$i]) !== '' && ! self::isHeading($lines[$i])) {
                 if (preg_match('/^\s*title\s*:\s*(.+)$/i', $lines[$i], $m)) {
                     $title = trim(strip_tags(str_replace(['_', '*'], '', $m[1])));
+                } elseif (preg_match('/^\s*synopsis\s*:\s*(.+)$/i', $lines[$i], $m)) {
+                    $synopsis = trim($m[1]);
                 }
                 $elements[] = ['type' => 'title_page', 'text' => trim($lines[$i]), 'line' => $i];
                 $i++;
@@ -109,6 +183,8 @@ class ScreenplayParser
 
         $prevBlank = true;
         $seenHeading = false;
+        $known = $this->knownNames($lines);
+        $this->uncertain = [];
         while ($i < $n) {
             $raw = $lines[$i];
             $t = trim($raw);
@@ -122,17 +198,35 @@ class ScreenplayParser
             if (self::isHeading($t)) {
                 $elements[] = ['type' => 'heading', 'text' => $t, 'line' => $i];
                 $seenHeading = true;
+                $prevBlank = true;   // a cue may follow a heading directly
+                $i++;
+
+                continue;
+            } elseif ($seenHeading && preg_match(self::META_LINE, $t, $mm)) {
+                $elements[] = ['type' => 'action', 'text' => $t, 'line' => $i, 'meta' => [mb_strtolower($mm[1]), trim($mm[2])]];
+                $prevBlank = true;   // labelled metadata ends a block; a cue may follow it directly
+                $i++;
+
+                continue;
             } elseif (self::isTransition($t)) {
                 $elements[] = ['type' => 'transition', 'text' => ltrim($t, '> '), 'line' => $i];
-            } elseif (($name = $this->cueName($t)) !== null && ($prevBlank || ($hasIndent && $indent >= 15))
-                && $i + 1 < $n && trim($lines[$i + 1]) !== '' && ! self::isHeading($lines[$i + 1])) {
+            } elseif (($name = $this->cueName($t)) !== null && ($prevBlank || ($hasIndent && $indent >= 15) || self::hasExtension($t))
+                && $i + 1 < $n && trim($lines[$i + 1]) !== '' && ! self::isHeading($lines[$i + 1])
+                && ($verdict = $this->cueVerdict($t, $name, trim($lines[$i + 1]), $i, $known, $lines)) !== 'action') {
+                if ($verdict === 'ignore') {
+                    $i++;
+
+                    continue;
+                }
+                $known[$name] = true;
                 $elements[] = ['type' => 'character', 'text' => $t, 'name' => $name, 'line' => $i];
                 $i++;
                 while ($i < $n && trim($lines[$i]) !== '') {
                     $dl = $lines[$i];
                     $dt = trim($dl);
                     $dIndent = strlen($dl) - strlen(ltrim($dl, ' '));
-                    if (self::isHeading($dt) || self::isTransition($dt) || ($hasIndent && $dIndent < 6)
+                    if (self::isHeading($dt) || self::isTransition($dt) || ($hasIndent && $dIndent < 6) || preg_match(self::META_LINE, $dt)
+                        || (! str_starts_with($dt, '(') && self::hasExtension($dt) && $this->cueName($dt) !== null)
                         || ($hasIndent && $dIndent >= 15 && $this->cueName($dt) !== null && ! str_starts_with($dt, '('))) {
                         break;
                     }
@@ -152,7 +246,7 @@ class ScreenplayParser
             $i++;
         }
 
-        return $this->breakdown($title, $lines, $elements);
+        return $this->breakdown($title, $lines, $elements) + ['synopsis' => $synopsis];
     }
 
     private function breakdown(?string $title, array $lines, array $elements): array
@@ -236,6 +330,15 @@ class ScreenplayParser
         foreach ($scenes as $idx => &$s) {
             $found = [];
             foreach ($s['action'] as $line) {
+                if (preg_match(self::META_LINE, $line, $mm)) {   // labelled metadata: only "Prop:" names props
+                    if (in_array(mb_strtolower($mm[1]), ['prop', 'props'], true)) {
+                        foreach (array_filter(array_map('trim', explode(',', $mm[2]))) as $pr) {
+                            $found[Str::title(mb_strtolower($pr))] = true;
+                        }
+                    }
+
+                    continue;
+                }
                 if ($this->settings['caps_props'] && mb_strtoupper($line) !== $line) {
                     preg_match_all('/\b(\p{Lu}[\p{Lu}\-]{2,}(?: \p{Lu}[\p{Lu}\-]{2,})?)\b(?!\s*\()/u', $line, $mm);
                     foreach ($mm[1] as $word) {
@@ -300,6 +403,7 @@ class ScreenplayParser
             'locations' => $locations,
             'props' => $props,
             'notes' => $notes,
+            'uncertain' => $this->uncertain,
             'stats' => [
                 'scenes' => count($scenes),
                 'characters' => count($characters),

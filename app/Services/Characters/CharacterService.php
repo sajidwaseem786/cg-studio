@@ -192,13 +192,34 @@ class CharacterService
         $ref->update(['is_primary' => true]);
     }
 
-    public function approveLook(CharacterLook $look, User $user): void
+    /** Why a look cannot be approved yet (shared by the Characters module and Preparation — V1.43 owner decision 2). */
+    public function lookApprovalProblem(CharacterLook $look): ?string
     {
         $look->load('references.asset');
-        $primary = $look->primaryReference();
-        if (! $primary) {
-            throw new RuntimeException("Add at least one reference image to “{$look->name}” before approving it.");
+
+        return $look->primaryReference() ? null : "Add at least one reference image to “{$look->name}” before approving it.";
+    }
+
+    /** Why a character cannot be approved yet (shared by the Characters module and Preparation). */
+    public function characterApprovalProblem(Character $character): ?string
+    {
+        $default = $character->looks()->where('is_default', true)->first();
+        if (! $default || $default->status !== 'approved') {
+            return 'Approve the default look (with its main reference image) before approving the character.';
         }
+        if (! $character->role || ! $character->name) {
+            return 'Name and role are required.';
+        }
+
+        return null;
+    }
+
+    public function approveLook(CharacterLook $look, User $user): void
+    {
+        if ($why = $this->lookApprovalProblem($look)) {
+            throw new RuntimeException($why);
+        }
+        $primary = $look->primaryReference();
         DB::transaction(function () use ($look, $primary) {
             // Approving the look is the review of its key image.
             if ($primary->asset->status !== 'approved') {
@@ -214,14 +235,8 @@ class CharacterService
 
     public function setStatus(Character $character, string $status, User $user): void
     {
-        if ($status === 'approved') {
-            $default = $character->looks()->where('is_default', true)->first();
-            if (! $default || $default->status !== 'approved') {
-                throw new RuntimeException('Approve the default look (with its main reference image) before approving the character.');
-            }
-            if (! $character->role || ! $character->name) {
-                throw new RuntimeException('Name and role are required.');
-            }
+        if ($status === 'approved' && ($why = $this->characterApprovalProblem($character))) {
+            throw new RuntimeException($why);
         }
         $character->update([
             'status' => $status,

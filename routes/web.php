@@ -70,6 +70,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/create/performance', \App\Livewire\Quick\Performance::class)->name('quick.performance');
     Route::get('/create/sound', \App\Livewire\Quick\Sound::class)->name('quick.sound');
     Route::get('/create/library', \App\Livewire\Quick\Library::class)->name('quick.library');
+    Route::get('/create/preparation/{prepared}', \App\Livewire\Writing\Preparation::class)->name('quick.preparation'); // V1.43 AM-047
     Route::get('/projects', ProjectIndex::class)->name('projects.index');
     Route::get('/projects/new', ProjectCreate::class)->name('projects.create');
     Route::get('/projects/{project}', ProjectWorkspace::class)->whereNumber('project')->name('projects.show');
@@ -102,6 +103,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/projects/{project}/assets', AssetLibrary::class)->name('assets.index');
     Route::get('/projects/{project}/assets/{asset}', AssetShow::class)->name('assets.show');
     Route::get('/projects/{project}/screenplay', ScreenplayIndex::class)->name('screenplay.index');
+    Route::get('/projects/{project}/preparation/{prepared}', \App\Livewire\Writing\Preparation::class)->name('preparation.show'); // V1.43 AM-047
     Route::get('/projects/{project}/screenplay/analyses/{analysis}', ScreenplayWorkspace::class)->name('screenplay.analysis');
     Route::get('/projects/{project}/characters', CharacterIndex::class)->name('characters.index');
     Route::get('/projects/{project}/characters/{character}', CharacterShow::class)->name('characters.show');
