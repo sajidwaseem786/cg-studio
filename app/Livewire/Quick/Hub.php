@@ -13,6 +13,7 @@ class Hub extends QuickPage
 {
     public function render()
     {
-        return view('livewire.quick.hub', ['count' => QuickCreation::where('user_id', auth()->id())->count()]);
+        return view('livewire.quick.hub', ['count' => QuickCreation::where('user_id', auth()->id())->count(),
+            'quickProject' => \App\Models\Project::quickFor(auth()->user())]);
     }
 }

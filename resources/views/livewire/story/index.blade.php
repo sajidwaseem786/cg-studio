@@ -6,6 +6,15 @@
         <div class="note" style="margin:0 0 12px">{{ $notice }}</div>
     @endif
 
+    {{-- V1.43 AM-045I: one-click prompt injection (free; nothing is sent or charged). --}}
+    <div class="cg143-entry" role="group" aria-label="ChatGPT prompt">
+        <span><b>✦ ChatGPT prompt</b> <small class="muted">{{ $canEdit ? 'Insert project-aware instructions, then copy or send them.' : 'View only.' }}</small></span>
+        @php $rec = $project->analyses()->exists() ? 'analyse' : 'create'; @endphp
+        <button type="button" @class(['small', 'cg143-rec' => $rec === 'create']) x-on:click="Livewire.dispatch('open-writing-composer', {tab: 'write', insert: 'create'})" @disabled(! $canEdit)>Create Writing</button>
+        <button type="button" @class(['small', 'cg143-rec' => $rec === 'analyse']) x-on:click="Livewire.dispatch('open-writing-composer', {tab: 'write', insert: 'analyse'})" @disabled(! $canEdit)>Analyse Writing</button>
+        <button type="button" class="small" x-on:click="Livewire.dispatch('open-writing-composer', {tab: 'write'})">Open</button>
+    </div>
+
     <form wire:submit="save">
         <div class="split">
             <div>
@@ -96,4 +105,7 @@
             <p class="c14help">Manual configuration is free. Saved with the project as versioned story planning; the Script stage follows once the story is approved.</p>
         </div>
     </form>
+
+    <livewire:writing.composer :project="$project" wire:key="w143-{{ $project->id }}" />
+    <livewire:media.quick-load :project-id="$project->id" wire:key="ql-story-{{ $project->id }}" />
 </div>

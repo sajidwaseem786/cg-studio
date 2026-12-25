@@ -11,6 +11,9 @@
                     <div class="tabs" role="tablist">
                         <button type="button" role="tab" aria-pressed="{{ $tab === 'load' ? 'true' : 'false' }}" wire:click="$set('tab', 'load')">Quick Load</button>
                         <button type="button" role="tab" aria-pressed="{{ $tab === 'compare' ? 'true' : 'false' }}" wire:click="$set('tab', 'compare')" @disabled(! $afterAsset) title="{{ $afterAsset ? '' : 'Compare needs a current result' }}">Compare</button>
+                        {{-- V1.43 AM-045I: the ChatGPT prompt is reachable from Quick Load. --}}
+                        <a class="btn" href="{{ $projectId ? route('story.index', $projectId).'?composer=1' : route('quick.index').'?composer=1' }}" data-cg143-ql-entry
+                            x-on:click="if (document.querySelector('[data-cg143-composer]')) { $event.preventDefault(); $wire.close(); Livewire.dispatch('open-writing-composer', {tab: 'write'}) }">✦ ChatGPT prompt</a>
                         <button type="button" wire:click="close" aria-label="Close">✕</button>
                     </div>
                 </div>

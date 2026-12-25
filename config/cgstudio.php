@@ -182,6 +182,15 @@ return [
         // Module 7 — upscaling of approved takes. Price per second of video, by OUTPUT height:
         // up to 720p $0.01, 720p–1080p $0.02, above 1080p $0.08; doubled for 60 fps output; half for Gaia 2.
         // (fal.ai's pricing API does not list Topaz — prices copied from fal.ai/models/fal-ai/topaz/upscale/video.)
+        // V1.43 integrated writing assistant (Create / Analyse Writing). Prices per 1M tokens are set by an administrator
+        // (Admin Panel → Pricing) or .env; with no price the assistant cannot be quoted, so nothing can be charged.
+        'text_models' => [
+            'openai/responses' => [
+                'label' => 'Writing assistant', 'adapter' => 'openai', 'price_unit' => '1M tokens',
+                'model' => env('OPENAI_TEXT_MODEL', 'gpt-6.3-astra'),
+                'prices' => ['input' => env('OPENAI_PRICE_INPUT_PER_MTOK'), 'output' => env('OPENAI_PRICE_OUTPUT_PER_MTOK')],
+            ],
+        ],
         'upscale_models' => [
             'fal-ai/topaz/upscale/video' => [
                 'label' => 'Topaz Video Upscale',

@@ -30,6 +30,7 @@ class PriceBook
         'sts_models' => ['cgstudio.voice_studio.sts_models', 'Voice & Dialogue'],
         'sound_models' => ['cgstudio.ai.sound_models', 'Sound & Audio'],
         'upscale_models' => ['cgstudio.ai.upscale_models', 'Other Tools'],
+        'text_models' => ['cgstudio.ai.text_models', 'Other Tools'], // V1.43 writing assistant
     ];
 
     private static ?array $original = null;

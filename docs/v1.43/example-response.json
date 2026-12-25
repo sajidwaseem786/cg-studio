@@ -1,0 +1,362 @@
+{
+    "schemaVersion": "cg-import/1.0",
+    "mode": "analyse",
+    "project": {
+        "title": null,
+        "language": null,
+        "duration_minutes": null,
+        "production_type": null
+    },
+    "logline": null,
+    "synopsis": null,
+    "story": null,
+    "screenplay": null,
+    "characters": [
+        {
+            "ref": "c1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "MAYA"
+                }
+            ],
+            "name": "MAYA",
+            "role": null,
+            "age_range": null,
+            "description": "MAYA (30s), soaked, sets an old lantern down beside the stove.",
+            "appearance": null,
+            "voice_suggestion": null
+        },
+        {
+            "ref": "c2",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "ELI"
+                }
+            ],
+            "name": "ELI",
+            "role": null,
+            "age_range": null,
+            "description": "ELI (60s) walks the pier holding the lantern.",
+            "appearance": null,
+            "voice_suggestion": null
+        }
+    ],
+    "looks": [],
+    "environments": [
+        {
+            "ref": "e1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "INT. LIGHTHOUSE KITCHEN - NIGHT"
+                }
+            ],
+            "name": "LIGHTHOUSE KITCHEN",
+            "setting": "INT",
+            "description": null,
+            "era": null
+        },
+        {
+            "ref": "e2",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s2",
+                    "quote": "EXT. HARBOUR - DAWN"
+                }
+            ],
+            "name": "HARBOUR",
+            "setting": "EXT",
+            "description": null,
+            "era": null
+        }
+    ],
+    "props": [
+        {
+            "ref": "p1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "lantern"
+                }
+            ],
+            "name": "Lantern",
+            "description": null,
+            "held_by": null,
+            "scenes": [
+                "s1",
+                "s2",
+                "s3"
+            ]
+        },
+        {
+            "ref": "p2",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "DOOR"
+                }
+            ],
+            "name": "Door",
+            "description": null,
+            "held_by": null,
+            "scenes": [
+                "s1"
+            ]
+        }
+    ],
+    "scenes": [
+        {
+            "ref": "s1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "INT. LIGHTHOUSE KITCHEN - NIGHT"
+                }
+            ],
+            "number": "1",
+            "heading": "INT. LIGHTHOUSE KITCHEN - NIGHT",
+            "environment": "e1",
+            "time_of_day": "NIGHT",
+            "weather": null,
+            "summary": "Rain hammers the roof. MAYA (30s), soaked, sets an old lantern down beside the stove.",
+            "characters": [
+                "c1",
+                "c2"
+            ],
+            "props": [
+                "p1",
+                "p2"
+            ]
+        },
+        {
+            "ref": "s2",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s2",
+                    "quote": "EXT. HARBOUR - DAWN"
+                }
+            ],
+            "number": "2",
+            "heading": "EXT. HARBOUR - DAWN",
+            "environment": "e2",
+            "time_of_day": "DAWN",
+            "weather": null,
+            "summary": "ANGLE ON the empty pier. ELI (60s) walks the pier holding the lantern.",
+            "characters": [
+                "c2"
+            ],
+            "props": [
+                "p1"
+            ]
+        },
+        {
+            "ref": "s3",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s3",
+                    "quote": "INT. LIGHTHOUSE KITCHEN - DAY"
+                }
+            ],
+            "number": "3",
+            "heading": "INT. LIGHTHOUSE KITCHEN - DAY",
+            "environment": "e1",
+            "time_of_day": "DAY",
+            "weather": null,
+            "summary": "Maya sits alone. The lantern glows beside her.",
+            "characters": [
+                "c1"
+            ],
+            "props": [
+                "p1"
+            ]
+        }
+    ],
+    "shots": [
+        {
+            "ref": "sh1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s2",
+                    "quote": "ANGLE ON the empty pier. ELI (60s) walks the pier holding the lantern."
+                }
+            ],
+            "scene": "s2",
+            "number": "1",
+            "supplied": true,
+            "duration_seconds": null,
+            "framing": null,
+            "angle": null,
+            "movement": null,
+            "lighting": null,
+            "emotion": null,
+            "description": "ANGLE ON the empty pier. ELI (60s) walks the pier holding the lantern.",
+            "start_frame": null,
+            "end_frame": null
+        }
+    ],
+    "dialogue": [
+        {
+            "ref": "d1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "Who's there?"
+                }
+            ],
+            "scene": "s1",
+            "shot": null,
+            "character": "c1",
+            "text": "Who's there?",
+            "parenthetical": null,
+            "mode": "on_screen",
+            "language": null,
+            "delivery": null,
+            "intensity": null
+        },
+        {
+            "ref": "d2",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s1",
+                    "quote": "Only the wind, Maya."
+                }
+            ],
+            "scene": "s1",
+            "shot": null,
+            "character": "c2",
+            "text": "Only the wind, Maya.",
+            "parenthetical": null,
+            "mode": "voice_over",
+            "language": null,
+            "delivery": null,
+            "intensity": null
+        },
+        {
+            "ref": "d3",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s2",
+                    "quote": "She kept the light burning."
+                }
+            ],
+            "scene": "s2",
+            "shot": null,
+            "character": "c2",
+            "text": "She kept the light burning.",
+            "parenthetical": "quietly",
+            "mode": "on_screen",
+            "language": null,
+            "delivery": null,
+            "intensity": null
+        },
+        {
+            "ref": "d4",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s3",
+                    "quote": "Then I will keep it burning."
+                }
+            ],
+            "scene": "s3",
+            "shot": null,
+            "character": "c1",
+            "text": "Then I will keep it burning.",
+            "parenthetical": null,
+            "mode": "on_screen",
+            "language": null,
+            "delivery": null,
+            "intensity": null
+        }
+    ],
+    "sound": [],
+    "music": [],
+    "blocking": [
+        {
+            "ref": "b1",
+            "origin": "extracted",
+            "evidence": [
+                {
+                    "scene": "s3",
+                    "quote": "Maya sits alone. The lantern glows beside her."
+                }
+            ],
+            "scene": "s3",
+            "character": "c1",
+            "note": "Maya sits alone. The lantern glows beside her.",
+            "rehearsal": null
+        }
+    ],
+    "continuity": [
+        {
+            "ref": "n1",
+            "origin": "suggested",
+            "evidence": [],
+            "subject": "MAYA",
+            "note": "MAYA: “MAYA (30s), soaked, sets an old lantern down beside the stove.” — keep consistent in SC03.",
+            "scenes": []
+        },
+        {
+            "ref": "n2",
+            "origin": "suggested",
+            "evidence": [],
+            "subject": "Lantern",
+            "note": "Lantern appears in SC01, SC02, SC03 — use the same physical prop and track its state between scenes.",
+            "scenes": []
+        },
+        {
+            "ref": "n3",
+            "origin": "suggested",
+            "evidence": [],
+            "subject": "MAYA",
+            "note": "MAYA appears in SC01, SC03 — keep identity, hair, makeup and wardrobe consistent unless the script changes them.",
+            "scenes": []
+        },
+        {
+            "ref": "n4",
+            "origin": "suggested",
+            "evidence": [],
+            "subject": "ELI",
+            "note": "ELI appears in SC01, SC02 — keep identity, hair, makeup and wardrobe consistent unless the script changes them.",
+            "scenes": []
+        },
+        {
+            "ref": "n5",
+            "origin": "suggested",
+            "evidence": [],
+            "subject": "LIGHTHOUSE KITCHEN",
+            "note": "LIGHTHOUSE KITCHEN is used at NIGHT (SC01), DAY (SC03) — plan lighting and set dressing for each time of day.",
+            "scenes": []
+        }
+    ],
+    "suggestions": [],
+    "missing": [
+        {
+            "target": "s1",
+            "field": "camera",
+            "note": "Scene 1: the screenplay gives no camera direction."
+        },
+        {
+            "target": "s3",
+            "field": "camera",
+            "note": "Scene 3: the screenplay gives no camera direction."
+        }
+    ],
+    "conflicts": [],
+    "unmapped": []
+}

@@ -97,8 +97,8 @@ class ScreenplayRecognizer
             unset($s);
         }
 
-        return ['title' => $p['title'], 'scenes' => array_values($scenes), 'characters' => $p['characters'], 'props' => $p['props'], 'notes' => $p['notes'],
-            'warnings' => [], 'unrecognized' => []];
+        return ['title' => $p['title'], 'synopsis' => $p['synopsis'] ?? null, 'scenes' => array_values($scenes), 'characters' => $p['characters'], 'props' => $p['props'], 'notes' => $p['notes'],
+            'warnings' => [], 'unrecognized' => [], 'uncertain_cues' => $p['uncertain'] ?? []];
     }
 
     private function mode(string $cue): ?string
@@ -377,6 +377,9 @@ class ScreenplayRecognizer
             }
         }
         unset($s);
+        foreach ($r['uncertain_cues'] ?? [] as $u) {
+            $warnings[] = ['scene' => null, 'text' => "Line {$u['line']}: “{$u['text']}” {$u['reason']} — choose Action, Speaker or Ignore. No character is created until you decide."];
+        }
         if (! $r['scenes']) {
             $warnings[] = ['scene' => null, 'text' => 'No scenes were recognised. Check the format, or read the screenplay formatting guide.'];
         }
@@ -395,9 +398,10 @@ class ScreenplayRecognizer
         }
 
         return [
-            'format' => $format, 'detected' => $detected, 'title' => $r['title'],
+            'format' => $format, 'detected' => $detected, 'title' => $r['title'], 'synopsis' => $r['synopsis'] ?? null,
             'scenes' => array_values($r['scenes']), 'characters' => $r['characters'], 'locations' => $locations, 'props' => $r['props'],
             'notes' => $r['notes'], 'warnings' => $warnings, 'unrecognized' => $r['unrecognized'], 'similar_characters' => $similar,
+            'uncertain_cues' => $r['uncertain_cues'] ?? [],
             'blocking' => $r['scenes'] ? [] : ['No scenes recognised'],
             'stats' => [
                 'scenes' => count($r['scenes']), 'characters' => count($r['characters']), 'locations' => count($locations), 'props' => count($r['props']),

@@ -35,4 +35,10 @@ return [
         ],
     ],
 
+    // V1.43 integrated writing assistant — server-side only, never sent to the browser or written to logs.
+    'openai' => [
+        'key' => env('OPENAI_API_KEY'),
+        'url' => env('OPENAI_BASE_URL', 'https://api.openai.com/v1'),
+    ],
+
 ];
